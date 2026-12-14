@@ -2,7 +2,7 @@ package com.devondeck.backend.entity;
 import jakarta.persistence.*;
 import java.util.List;
 import java.util.ArrayList;
-import com.devondeck.backend.dto.ProfileInput;
+import com.devondeck.backend.dto.ProfileDTO.ProfileInput;
 @Entity
 @Table(name = "developer_profiles")
 public class Developer 

@@ -2,11 +2,14 @@ package com.devondeck.backend.controller;
 
 import com.devondeck.backend.entity.DeveloperActivity.Kind;
 import com.devondeck.backend.entity.DeveloperCv;
-import com.devondeck.backend.entity.CvEntry;
+import com.devondeck.backend.entity.DeveloperCv.CvEntry;
 import com.devondeck.backend.repository.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 import java.io.IOException;
+import java.io.Writer;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.List;
@@ -77,7 +80,7 @@ public class DeveloperWorkspaceController {
 
     @PutMapping(value = "/cv/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE) @Transactional
     public CvView upload(Principal principal, @RequestParam("file") MultipartFile file) throws IOException {
-        if (file.getSize() > 5 * 1024 * 1024) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
+        if (file.getSize() > 5 * 1024 * 1024) throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE);
         byte[] data = file.getBytes();
         if (data.length < 5 || !new String(data, 0, 5, StandardCharsets.US_ASCII).equals("%PDF-"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a PDF file.");
@@ -108,6 +111,30 @@ public class DeveloperWorkspaceController {
     public ResponseEntity<String> cvText(Principal principal) {
         byte[] document = savedDocument(principal).document;
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(com.devondeck.backend.service.CvPdfText.extract(document));
+                .body(extractPdfText(document));
+    }
+
+    private static String extractPdfText(byte[] document) {
+        try (PDDocument pdf = PDDocument.load(document)) {
+            if (!pdf.getCurrentAccessPermission().canExtractContent()) {
+                throw new IOException("Text extraction is restricted.");
+            }
+            PDFTextStripper stripper = new PDFTextStripper();
+            stripper.setSortByPosition(true);
+            stripper.setEndPage(40);
+            StringBuilder text = new StringBuilder();
+            Writer destination = new Writer() {
+                @Override public void write(char[] chars, int start, int length) throws IOException {
+                    if (length > 80000 - text.length()) throw new IOException("CV text exceeds the import limit.");
+                    text.append(chars, start, length);
+                }
+                @Override public void flush() {}
+                @Override public void close() {}
+            };
+            stripper.writeText(pdf, destination);
+            return text.toString();
+        } catch (IOException e) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "Cannot extract text from this PDF.", e);
+        }
     }
 }

@@ -142,7 +142,14 @@ class ProfileFlowTests {
         mvc.perform(csrf(put(ME), developer).contentType("application/json").content(PROFILE))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.workExperience.role").value("Intern"));
         mvc.perform(get(ME).session(other)).andExpect(jsonPath("$.biography").isEmpty());
-        mvc.perform(get("/api/profiles").session(recruiter)).andExpect(status().isOk());
+        String row = "$[?(@.id == " + id + ")]";
+        mvc.perform(get("/api/developers")).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".email").isNotEmpty())
+                .andExpect(jsonPath(row + ".workExperience").isEmpty());
+        mvc.perform(get("/api/profiles")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/profiles").session(recruiter)).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".workExperience.role").value(org.hamcrest.Matchers.hasItem("Intern")))
+                .andExpect(jsonPath(row + ".email").isEmpty());
         mvc.perform(get("/api/profiles/" + id).session(recruiter)).andExpect(jsonPath("$.featuredLanguages[0]").value("Python"))
                 .andExpect(jsonPath("$.password").doesNotExist()).andExpect(jsonPath("$.email").doesNotExist());
         mvc.perform(csrf(post(ME), developer).contentType("application/json").content(PROFILE)).andExpect(status().isConflict());

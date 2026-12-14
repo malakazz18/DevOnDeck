@@ -1,6 +1,6 @@
 package com.devondeck.backend.service;
 
-import com.devondeck.backend.dto.*;
+import com.devondeck.backend.dto.ProfileDTO.*;
 import com.devondeck.backend.entity.Developer;
 import com.devondeck.backend.repository.*;
 import org.springframework.stereotype.Service;
@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.*;
 import java.util.List;
+import java.util.function.Function;
 
 @Service
 @Transactional(readOnly = true)
@@ -29,8 +30,8 @@ public class ProfileService {
 
     public ProfileView mine(long userId) { return ProfileView.from(own(userId)); }
 
-    public List<ProfileView> directory() {
-        return developers.findAll().stream().map(ProfileView::from).toList();
+    public <T> List<T> directory(Function<Developer, T> toResponse) {
+        return developers.findAll().stream().map(toResponse).toList();
     }
 
     @Transactional
