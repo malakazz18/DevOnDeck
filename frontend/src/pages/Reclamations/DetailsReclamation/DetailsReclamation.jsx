@@ -1,5 +1,4 @@
 import { useState } from "react";
-import useVerrouillageDefilement from "../../../hooks/useVerrouillageDefilement.js";
 import styles from "./DetailsReclamation.module.css";
 import { statuts, libelleStatut } from "../../../data/statutsReclamation.js";
 

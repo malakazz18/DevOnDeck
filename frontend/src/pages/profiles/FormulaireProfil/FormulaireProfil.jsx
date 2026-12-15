@@ -1,5 +1,4 @@
 import { useState } from "react";
-import useVerrouillageDefilement from "../../../hooks/useVerrouillageDefilement.js";
 import styles from "./FormulaireProfil.module.css";
 
 function FormulaireProfil(props) {
