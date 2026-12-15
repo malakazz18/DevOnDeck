@@ -215,6 +215,7 @@ export default function RecruiterOverview({ user }) {
         {/* RIGHT COLUMN */}
         <aside className="recruiter-side-column">
 
+          {/* APPLICATION OVERVIEW */}
           <section className="recruiter-panel">
             <span className="panel-eyebrow">
               RECRUITMENT HEALTH
@@ -253,41 +254,6 @@ export default function RecruiterOverview({ user }) {
               Application statistics are based on your
               organization's job listings.
             </p>
-          </section>
-
-          <section className="recruiter-panel">
-            <span className="panel-eyebrow">
-              QUICK ACCESS
-            </span>
-
-            <h2>Manage Your Workspace</h2>
-
-            <button
-              className="quick-action"
-              onClick={() =>
-                navigate("/recruiter-dashboard/profile")
-              }
-            >
-              Company Profile →
-            </button>
-
-            <button
-              className="quick-action"
-              onClick={() =>
-                navigate("/recruiter-dashboard/developers")
-              }
-            >
-              Find Developers →
-            </button>
-
-            <button
-              className="quick-action"
-              onClick={() =>
-                navigate("/recruiter-dashboard/messages")
-              }
-            >
-              Messages →
-            </button>
           </section>
 
         </aside>
