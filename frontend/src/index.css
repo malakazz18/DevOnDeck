@@ -1,0 +1,44 @@
+
+/* Importation des polices Google */
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* Réinitialisation des styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Couleurs et styles généraux */
+:root {
+  --blue: #C4DAE8;
+  --butter: #FEEFB8;
+  --chocolate: #432F2E;
+}
+
+/* Style de la page */
+body {
+  font-family: "Manrope", sans-serif;
+  background-color: #FFFFFF;
+  color: var(--chocolate);
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* Styles des boutons et champs */
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+/* Liens */
+a {
+  text-decoration: none;
+}
+
+/* Images */
+img {
+  max-width: 100%;
+  display: block;
+}

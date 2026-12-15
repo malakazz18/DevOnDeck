@@ -1,0 +1,54 @@
+
+/* ================================
+   DEVONDECK - RECRUITER THEME
+================================ */
+
+.recruiter-page .signup-left {
+  background: #B8D9C5;
+}
+
+.recruiter-page .welcome-tag {
+  background: #F5E8A8;
+  color: #76534D;
+}
+
+.recruiter-page .left-decoration span {
+  background: #FFFEFC;
+  border-color: rgba(118, 83, 77, 0.12);
+}
+
+.recruiter-signup {
+  border-top: 4px solid #B8D9C5;
+}
+
+.recruiter-signup .form-tag {
+  color: #76534D;
+}
+
+.recruiter-signup .role-card.active {
+  background: #EAF4ED;
+  border-color: #91BCA0;
+  box-shadow: 0 4px 12px rgba(145, 188, 160, 0.15);
+}
+
+.recruiter-signup .section-title {
+  border-bottom-color: #D5E7D9;
+}
+
+.recruiter-signup .form-group input:focus,
+.recruiter-signup .form-group textarea:focus {
+  border-color: #91BCA0;
+  box-shadow: 0 0 0 3px rgba(145, 188, 160, 0.15);
+}
+
+.recruiter-signup .form-group .PhoneInput:focus-within {
+  border-color: #91BCA0;
+}
+
+.recruiter-signup .signup-button {
+  background: #76534D;
+}
+
+.recruiter-signup .signup-button:hover {
+  background: #60423D;
+}
