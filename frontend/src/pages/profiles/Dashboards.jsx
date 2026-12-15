@@ -11,6 +11,7 @@ import DeveloperWorkspace from "./DeveloperWorkspace";
 import ProfilRecruteur from "./ProfilRecruiter/ProfilRecruteur";
 import Postuler from "../Offres/Postuler/Postuler";
 import EnvoyerReclamation from "../Reclamations/EnvoyerReclamation/EnvoyerReclamation";
+import RecruiterOverview from "./RecruiterOverview";
 function useResource(path, allowMissing = false) {
   const [state, setState] = useState({});
   useEffect(() => {
@@ -43,17 +44,52 @@ export function Dashboard({ role, children }) {
   }
   if (developer) return <DeveloperHome user={user} logout={logout} sessionError={error} />;
   return <div className="profile-shell">
-    <aside className="profile-sidebar"><div><Logo /></div>
-      <span>{developer ? "Developer workspace" : "Recruiter workspace"}</span>
-      <Link to="/">Home</Link>
-      <Link to={home}>{developer ? "My dashboard" : "Developer directory"}</Link>
-      <Link to="/recruiter-dashboard/messages">Messages</Link>
-      <Link to="/recruiter-dashboard/profile">Company profile</Link>
-    </aside>
+    <aside className="profile-sidebar">
+  <div><Logo /></div>
+
+  <span>Organization workspace</span>
+
+  <Link to="/">Home</Link>
+
+  <Link to="/recruiter-dashboard">
+    Overview
+  </Link>
+
+  <Link to="/recruiter-dashboard/jobs">
+    Manage jobs
+  </Link>
+
+  <Link to="/recruiter-dashboard/applications">
+    Applications
+  </Link>
+
+  <Link to="/recruiter-dashboard/developers">
+    Talent search
+  </Link>
+
+  <Link to="/recruiter-dashboard/messages">
+    Messages
+  </Link>
+
+  <Link to="/recruiter-dashboard/profile">
+    Company profile
+  </Link>
+</aside>
     
     <main><header className="profile-top"><span>{developer ? "My workspace" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
-      <div className="profile-content">{error && <p role="alert">{error}</p>}
-{pathname.endsWith("/messages") ? <Messages user={user}/> : pathname.endsWith("/profile") ? <ProfilRecruteur /> : <DeveloperDirectory base="/recruiter-dashboard" />}</div>    </main></div>;
+      <div className="profile-content">
+  {error && <p role="alert">{error}</p>}
+
+  {pathname.endsWith("/messages") ? (
+    <Messages user={user} />
+  ) : pathname.endsWith("/profile") ? (
+    <ProfilRecruteur />
+  ) : pathname.startsWith("/recruiter-dashboard/developers") ? (
+    <DeveloperDirectory base="/recruiter-dashboard" />
+  ) : (
+    <RecruiterOverview user={user} />
+  )}
+</div>    </main></div>;
 }
 
 const groups = [["featuredLanguages", "Featured languages"], ["otherLanguages", "Other languages"], ["frameworks", "Frameworks"], ["libraries", "Libraries"]];

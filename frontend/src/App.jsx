@@ -28,8 +28,10 @@ function App() {
         <Route path="/visitor" element={<Visitor />} />
         <Route path="/auth-choice" element={<AuthChoice />} />
         <Route path="/admin-dashboard" element={<Dashboard role="ADMIN"><GererReclamations /></Dashboard>} />
-<Route path="/recruiter-dashboard/reclamations" element={<Dashboard role="RECRUITER" />} />        <Route path="/developer-dashboard/organizations" element={<Dashboard role="DEVELOPER" />}/>
+        <Route path="/recruiter-dashboard/reclamations" element={<Dashboard role="RECRUITER" />} />        <Route path="/developer-dashboard/organizations" element={<Dashboard role="DEVELOPER" />}/>
         <Route path="/developer-dashboard/organizations/:id" element={<Dashboard role="DEVELOPER" />}/>
+        <Route path="/recruiter-dashboard/jobs" element={<Dashboard role="RECRUITER" />}/>
+        <Route path="/recruiter-dashboard/applications" element={<Dashboard role="RECRUITER" />}/>
       </Routes>
     </BrowserRouter>
   );

@@ -44,3 +44,21 @@ export async function profileRequest(path, method, body) {
   }
   return response.status === 204 ? null : response.json();
 }
+
+export async function recruiterDashboardRequest() {
+  const response = await sessionRequest("/recruiter/dashboard");
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      window.location.replace("/signin");
+    }
+
+    if (response.status === 404) {
+      throw new Error("Recruiter profile not found.");
+    }
+
+    throw new Error("Unable to load the recruitment dashboard.");
+  }
+
+  return response.json();
+}
