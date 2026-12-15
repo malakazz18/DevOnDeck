@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import "./Visitor.css";
 import { getAllJobs } from "../../services/jobsApi";
 import { getDevelopers } from "../../data/developers";
-import { sessionRequest } from "../../services/profileApi";
+import { profileRequest, sessionRequest } from "../../services/profileApi";
 
 
 
@@ -37,6 +37,21 @@ function Visitor({ section = "Overview" }) {
   const [searchDevelopers, setSearchDevelopers] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
   const [selectedDeveloper, setSelectedDeveloper] = useState(null);
+  const [signingOut, setSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+
+  async function logout() {
+    setSigningOut(true);
+    setLogoutError("");
+    try {
+      await profileRequest("/auth/logout", "POST");
+      window.location.replace("/");
+    } catch (error) {
+      setLogoutError(error.message);
+      setSigningOut(false);
+    }
+  }
+
   const [jobs, setJobs] = useState([]);
   const [loadingJobs, setLoadingJobs] = useState(true);
   const [jobsError, setJobsError] = useState("");
@@ -264,9 +279,10 @@ const handleApply = () => {
 
           <button
             className="visitor-nav-item"
-           onClick={() => handleNavigation("Create account")}
+            disabled={signingOut}
+            onClick={accountPath ? logout : () => handleNavigation("Create account")}
           >
-            Create account
+            {accountPath ? "Sign out" : "Create account"}
           </button>
 
         </nav>
@@ -312,14 +328,16 @@ const handleApply = () => {
 
             <button
             className="visitor-register-button"
-            onClick={() => handleNavigation("Create account")}
+            disabled={signingOut}
+            onClick={accountPath ? logout : () => handleNavigation("Create account")}
             >
-              Join DevOnDeck
+              {accountPath ? "Sign out" : "Join DevOnDeck"}
               </button>
 
           </div>
 
         </header>
+        {logoutError && !selectedDeveloper && <p role="alert">{logoutError}</p>}
 
         {/* HERO */}
         <section
@@ -863,9 +881,15 @@ const handleApply = () => {
               ×
             </button>
 
-            <span className="visitor-eyebrow">
-              PUBLIC DEVELOPER PROFILE
-            </span>
+            <div className="visitor-profile-heading">
+              <span className="visitor-eyebrow">PUBLIC DEVELOPER PROFILE</span>
+              {accountPath && (
+                <button type="button" className="visitor-login-button" disabled={signingOut} onClick={logout}>
+                  Sign out
+                </button>
+              )}
+            </div>
+            {logoutError && <p role="alert">{logoutError}</p>}
 
             <div className="visitor-modal-header">
 

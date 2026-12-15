@@ -61,7 +61,6 @@ export default function DeveloperWorkspace({ user, photo, page, go, edit, logout
             <strong>{user.firstName} {user.lastName}</strong>
             <span>Developer</span>
           </span>
-          <button className="logout" onClick={logout} title="Sign out" aria-label="Sign out">↩</button>
         </div>
       </aside>
 
@@ -82,7 +81,7 @@ export default function DeveloperWorkspace({ user, photo, page, go, edit, logout
 
             <button className="bell" onClick={() => go("Notifications")} aria-label="Notifications">●</button>
             <button className="avatar top-avatar" onClick={() => go("My profile")} aria-label="My profile">{avatar}</button>
-            <button className="logout mobile-logout" onClick={logout} aria-label="Sign out">↩</button>
+            <button type="button" className="logout" onClick={logout}>Sign out</button>
           </div>
         </header>
 

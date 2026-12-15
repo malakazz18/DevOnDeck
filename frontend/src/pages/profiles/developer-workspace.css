@@ -37,8 +37,8 @@
     .side-user-copy{min-width:0;flex:1;display:flex;flex-direction:column}
     .side-user-copy strong{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .side-user-copy span{font-size:9px;color:rgba(251,244,230,.48);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .logout{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(251,244,230,.17);border-radius:5px;background:none;color:rgba(251,244,230,.6);font-size:14px}
-    .logout:hover{background:rgba(255,255,255,.08);color:#fff}
+    .logout{min-height:36px;padding:0 12px;border:1px solid var(--choco);border-radius:7px;background:var(--choco);color:var(--butter);font-size:13px;font-weight:700;white-space:nowrap}
+    .logout:hover{background:var(--butter);color:var(--choco)}
 
     .app-main{min-width:0}
     .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px;padding:0 27px;border-bottom:1px solid var(--line);background:rgba(247,242,231,.9);backdrop-filter:blur(10px)}
@@ -186,7 +186,8 @@
     }
     @media(max-width:600px){
       .topbar{height:56px;padding:0 13px}
-      .view-switch button{font-size:9px;padding:0 5px}
+      .view-switch{display:none}
+      .logout{padding:0 8px}
       .bell{display:none}
       .content{padding:17px 13px}
       .dash-head{flex-direction:column;align-items:flex-start;gap:13px}
@@ -208,7 +209,6 @@
   .content {max-width:none}
   .top-avatar {border:0}
   .sidebar .avatar {background:var(--butter)}
-  .mobile-logout {display:none}
   .profile-form button,.profile-controls button {border:1px solid var(--line);border-radius:6px;background:var(--butter);padding:8px 14px}
   .profile-controls {display:flex;gap:8px;margin:12px 0}
   .overview:not([data-section="Overview"]) {
@@ -218,7 +218,9 @@
     .text-link {display:none}
   }
   .overview[data-section="Jobs"] .jobs,.overview[data-section="Applications"] .applications,.overview[data-section="Messages"] .messages {display:block}
-  @media(max-width:860px){.mobile-logout{display:inline-block}.topbar-right{gap:5px}}
+  @media(max-width:860px){.topbar-right{gap:5px}}
+  @media(max-width:360px){.topbar{gap:6px;padding:0 8px}}
+  @media(min-width:861px) and (max-width:960px){.view-switch{display:none}}
 }
 
 .dev-workspace .mobile-workspace-nav { display: none; }
