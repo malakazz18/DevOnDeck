@@ -1,4 +1,5 @@
 import { useState } from "react";
+import useVerrouillageDefilement from "../../../hooks/useVerrouillageDefilement.js";
 import styles from "./FormulaireProfil.module.css";
 
 function FormulaireProfil(props) {
@@ -12,6 +13,9 @@ function FormulaireProfil(props) {
   const [description, setDescription] = useState(props.profil.description || "");
   const [erreurs, setErreurs] = useState({});
 
+  // Phone: the page behind stops scrolling, Esc closes the popup
+  useVerrouillageDefilement(props.onAnnuler);
+
   function effacerErreur(champ) {
     setErreurs((prev) => {
       const nouvellesErreurs = { ...prev };
@@ -24,22 +28,22 @@ function FormulaireProfil(props) {
     let erreursTemp = {};
 
     if (prenom.trim() === "") {
-      erreursTemp.prenom = "Le prénom est obligatoire";
+      erreursTemp.prenom = "First name is required";
     }
     if (nom.trim() === "") {
-      erreursTemp.nom = "Le nom est obligatoire";
+      erreursTemp.nom = "Last name is required";
     }
     if (entreprise.trim() === "") {
-      erreursTemp.entreprise = "Le nom de l'entreprise est obligatoire";
+      erreursTemp.entreprise = "Company name is required";
     }
     if (telephone.trim() !== "" && !/^[0-9+ ]{8,15}$/.test(telephone.trim())) {
-      erreursTemp.telephone = "Le téléphone doit contenir entre 8 et 15 chiffres";
+      erreursTemp.telephone = "Phone number must contain 8 to 15 digits";
     }
     if (siteWeb.trim() !== "" && !/^https?:\/\/.+/.test(siteWeb.trim())) {
-      erreursTemp.siteWeb = "Le site web doit commencer par http:// ou https://";
+      erreursTemp.siteWeb = "Website must start with http:// or https://";
     }
     if (description.length > 2000) {
-      erreursTemp.description = "La description ne doit pas dépasser 2000 caractères";
+      erreursTemp.description = "Description must not exceed 2000 characters";
     }
 
     setErreurs(erreursTemp);
@@ -51,7 +55,7 @@ function FormulaireProfil(props) {
 
     if (!validerFormulaire()) return;
 
-    // On envoie les noms de champs attendus par le backend (ProfileUpdate)
+    // Field names expected by the backend (ProfileUpdate)
     props.onEnregistrer({
       firstName: prenom,
       lastName: nom,
@@ -66,35 +70,51 @@ function FormulaireProfil(props) {
 
   return (
     <div className={styles.overlay}>
-      <form className={styles.popup} onSubmit={handleSubmit} noValidate>
-        <h3>Modifier mon profil</h3>
+      <form
+        className={styles.popup}
+        onSubmit={handleSubmit}
+        noValidate
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titre-profil"
+      >
+        <h3 id="titre-profil">Edit my profile</h3>
 
-        <div className={styles.formGroup}>
-          <label>Prénom : </label>
-          <input
-            type="text"
-            className={erreurs.prenom ? styles.inputError : ""}
-            value={prenom}
-            onChange={(e) => { setPrenom(e.target.value); effacerErreur("prenom"); }}
-          />
-          {erreurs.prenom && <span className={styles.errorMessage}>{erreurs.prenom}</span>}
+        <div className={styles.deux}>
+          <div className={styles.formGroup}>
+            <label htmlFor="profil-prenom">First name</label>
+            <input
+              id="profil-prenom"
+              type="text"
+              autoComplete="given-name"
+              className={erreurs.prenom ? styles.inputError : ""}
+              value={prenom}
+              onChange={(e) => { setPrenom(e.target.value); effacerErreur("prenom"); }}
+            />
+            {erreurs.prenom && <span className={styles.errorMessage}>{erreurs.prenom}</span>}
+          </div>
+
+          <div className={styles.formGroup}>
+            <label htmlFor="profil-nom">Last name</label>
+            <input
+              id="profil-nom"
+              type="text"
+              autoComplete="family-name"
+              className={erreurs.nom ? styles.inputError : ""}
+              value={nom}
+              onChange={(e) => { setNom(e.target.value); effacerErreur("nom"); }}
+            />
+            {erreurs.nom && <span className={styles.errorMessage}>{erreurs.nom}</span>}
+          </div>
         </div>
 
         <div className={styles.formGroup}>
-          <label>Nom : </label>
+          <label htmlFor="profil-telephone">Phone</label>
           <input
+            id="profil-telephone"
             type="text"
-            className={erreurs.nom ? styles.inputError : ""}
-            value={nom}
-            onChange={(e) => { setNom(e.target.value); effacerErreur("nom"); }}
-          />
-          {erreurs.nom && <span className={styles.errorMessage}>{erreurs.nom}</span>}
-        </div>
-
-        <div className={styles.formGroup}>
-          <label>Téléphone : </label>
-          <input
-            type="text"
+            inputMode="tel"
+            autoComplete="tel"
             className={erreurs.telephone ? styles.inputError : ""}
             value={telephone}
             onChange={(e) => { setTelephone(e.target.value); effacerErreur("telephone"); }}
@@ -103,39 +123,51 @@ function FormulaireProfil(props) {
         </div>
 
         <div className={styles.formGroup}>
-          <label>Entreprise : </label>
+          <label htmlFor="profil-entreprise">Company</label>
           <input
+            id="profil-entreprise"
             type="text"
+            autoComplete="organization"
             className={erreurs.entreprise ? styles.inputError : ""}
             value={entreprise}
             onChange={(e) => { setEntreprise(e.target.value); effacerErreur("entreprise"); }}
           />
           {erreurs.entreprise && <span className={styles.errorMessage}>{erreurs.entreprise}</span>}
         </div>
-                <div className={styles.formGroup}>
-          <label>Domaine d'activité : </label>
-          <input
-            type="text"
-            placeholder="Ex : Développement web, Data, Cybersécurité"
-            value={domaine}
-            onChange={(e) => setDomaine(e.target.value)}
-          />
+
+        <div className={styles.deux}>
+          <div className={styles.formGroup}>
+            <label htmlFor="profil-domaine">Industry</label>
+            <input
+              id="profil-domaine"
+              type="text"
+              placeholder="e.g. Web development"
+              value={domaine}
+              onChange={(e) => setDomaine(e.target.value)}
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label htmlFor="profil-localisation">Location</label>
+            <input
+              id="profil-localisation"
+              type="text"
+              placeholder="e.g. Tunis, Tunisia"
+              autoComplete="address-level2"
+              value={localisation}
+              onChange={(e) => setLocalisation(e.target.value)}
+            />
+          </div>
         </div>
 
         <div className={styles.formGroup}>
-          <label>Localisation : </label>
+          <label htmlFor="profil-site">Website</label>
           <input
+            id="profil-site"
             type="text"
-            placeholder="Ex : Tunis, Tunisie"
-            value={localisation}
-            onChange={(e) => setLocalisation(e.target.value)}
-          />
-        </div>
-        <div className={styles.formGroup}>
-          <label>Site web : </label>
-          <input
-            type="text"
-            placeholder="https://www.exemple.com"
+            inputMode="url"
+            autoCapitalize="none"
+            placeholder="https://www.example.com"
             className={erreurs.siteWeb ? styles.inputError : ""}
             value={siteWeb}
             onChange={(e) => { setSiteWeb(e.target.value); effacerErreur("siteWeb"); }}
@@ -144,19 +176,21 @@ function FormulaireProfil(props) {
         </div>
 
         <div className={styles.formGroup}>
-          <label>Description de l'entreprise : </label>
+          <label htmlFor="profil-description">Company description</label>
           <textarea
+            id="profil-description"
             rows="5"
             className={erreurs.description ? styles.inputError : ""}
             value={description}
             onChange={(e) => { setDescription(e.target.value); effacerErreur("description"); }}
           />
+          <span className={styles.compteur}>{description.length} / 2000</span>
           {erreurs.description && <span className={styles.errorMessage}>{erreurs.description}</span>}
         </div>
 
         <div className={styles.buttons}>
-          <button type="submit" className={styles.submitButton}>Enregistrer</button>
-          <button type="button" className={styles.resetButton} onClick={props.onAnnuler}>Annuler</button>
+          <button type="submit" className={styles.submitButton}>Save</button>
+          <button type="button" className={styles.resetButton} onClick={props.onAnnuler}>Cancel</button>
         </div>
       </form>
     </div>

@@ -8,7 +8,8 @@ import { profileRequest } from "../../../services/profileApi";
 import { statuts, libelleStatut } from "../../../data/statutsReclamation.js";
 import styles from "./GererReclamations.module.css";
 
-// Administrateur : consulter, suivre et traiter les réclamations
+// Administrator: view, track and process complaints
+// DEV-29: mobile version (2x2 tracking cards, single-column list, see the CSS)
 function GererReclamations() {
   const navigate = useNavigate();
   const [reclamations, setReclamations] = useState(null);
@@ -30,7 +31,7 @@ function GererReclamations() {
       const miseAJour = await updateReclamationStatus(selection.id, nouveauStatut);
       setReclamations(reclamations.map((r) => (r.id === miseAJour.id ? miseAJour : r)));
       setSelection(null);
-      setMessage("Statut mis à jour : " + libelleStatut(nouveauStatut) + ".");
+      setMessage("Status updated: " + libelleStatut(nouveauStatut) + ".");
     } catch (e) {
       setSelection(null);
       setErreur(e.message);
@@ -45,7 +46,7 @@ function GererReclamations() {
     }
   }
 
-  if (!reclamations && !erreur) return <p role="status">Chargement…</p>;
+  if (!reclamations && !erreur) return <p role="status">Loading…</p>;
 
   const liste = reclamations || [];
   const affichees = filtre === "TOUTES" ? liste : liste.filter((r) => r.status === filtre);
@@ -54,36 +55,49 @@ function GererReclamations() {
   return (
     <div className={styles.page}>
       <header className={styles.topbar}>
-        <Logo />
-        <strong>Administration</strong>
-        <button onClick={deconnecter}>Se déconnecter</button>
+        <div className={styles.marque}>
+          <Logo />
+          <span className={styles.etiquette}>Administration</span>
+        </div>
+        <button className={styles.deconnexion} onClick={deconnecter}>Log out</button>
       </header>
 
       <section className={styles.container}>
-        <h1 className={styles.title}>Gestion des réclamations</h1>
+        <span className={styles.surtitre}>User support</span>
+        <h1 className={styles.title}>Complaint management</h1>
+        <p className={styles.intro}>
+          Review the complaints sent by users, track their processing status
+          and update it.
+        </p>
 
         {erreur && <p className={styles.erreur} role="alert">{erreur}</p>}
         {message && <p className={styles.succes} role="status">{message}</p>}
 
-        <div className={styles.filtres}>
+        <div className={styles.stats} role="group" aria-label="Filter by status">
           <button
-            className={filtre === "TOUTES" ? styles.actif : ""}
+            className={`${styles.stat} ${styles.toutes} ${filtre === "TOUTES" ? styles.actif : ""}`}
+            aria-pressed={filtre === "TOUTES"}
             onClick={() => setFiltre("TOUTES")}
           >
-            Toutes ({liste.length})
+            <span>All</span>
+            <strong>{liste.length}</strong>
           </button>
           {statuts.map((s) => (
             <button
               key={s.valeur}
-              className={filtre === s.valeur ? styles.actif : ""}
+              className={`${styles.stat} ${styles[s.valeur]} ${filtre === s.valeur ? styles.actif : ""}`}
+              aria-pressed={filtre === s.valeur}
               onClick={() => setFiltre(s.valeur)}
             >
-              {s.libelle} ({compter(s.valeur)})
+              <span>{s.libelle}</span>
+              <strong>{compter(s.valeur)}</strong>
             </button>
           ))}
         </div>
 
-        {affichees.length === 0 && <p>Aucune réclamation dans cette catégorie.</p>}
+        {affichees.length === 0 && (
+          <p className={styles.vide}>No complaints in this category.</p>
+        )}
 
         <div className={styles.reclamations}>
           {affichees.map((r) => (

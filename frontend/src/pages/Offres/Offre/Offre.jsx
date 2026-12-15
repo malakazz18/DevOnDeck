@@ -4,9 +4,14 @@ import styles from "./Offre.module.css";
 function Offre(props) {
   const [afficher, setAfficher] = useState(false);
 
+  function swap() {
+    setAfficher(!afficher);
+  }
+
   const competences = props.competences
     ? props.competences.split(",").map((c) => c.trim()).filter(Boolean)
     : [];
+
   const infos = [props.lieu, props.contrat, props.mode].filter(Boolean);
   const initiale = (props.entreprise || props.titre || "?").charAt(0).toUpperCase();
 
@@ -21,20 +26,24 @@ function Offre(props) {
       </div>
 
       <div className={styles.infos}>
-        {infos.length === 0 && <span className={styles.puce}>Informations non précisées</span>}
-        {infos.map((info) => <span key={info} className={styles.puce}>{info}</span>)}
+        {infos.length === 0 && <span className={styles.puce}>No details provided</span>}
+        {infos.map((info) => (
+          <span key={info} className={styles.puce}>{info}</span>
+        ))}
       </div>
 
       {competences.length > 0 && (
         <div className={styles.competences}>
-          {competences.map((c) => <span key={c}>{c}</span>)}
+          {competences.map((c) => (
+            <span key={c}>{c}</span>
+          ))}
         </div>
       )}
 
       {afficher && <p className={styles.description}>{props.description}</p>}
 
-      <button type="button" className={styles.lien} onClick={() => setAfficher(!afficher)}>
-        {afficher ? "Masquer la description" : "Afficher la description"}
+      <button type="button" className={styles.lien} onClick={swap} aria-expanded={afficher}>
+        {afficher ? "Hide description" : "Show description"}
       </button>
 
       <div className={styles.actions}>{props.children}</div>

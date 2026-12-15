@@ -1,15 +1,19 @@
 import { useState } from "react";
+import useVerrouillageDefilement from "../../../hooks/useVerrouillageDefilement.js";
 import styles from "./FormulairePostuler.module.css";
 
 function FormulairePostuler(props) {
   const [lettre, setLettre] = useState("");
   const [erreur, setErreur] = useState("");
 
+  // Phone: the page behind stops scrolling, Esc closes the popup
+  useVerrouillageDefilement(props.onAnnuler);
+
   function handleSubmit(e) {
     e.preventDefault();
 
     if (lettre.length > 3000) {
-      setErreur("La lettre de motivation ne doit pas dépasser 3000 caractères");
+      setErreur("The cover letter must not exceed 3000 characters");
       return;
     }
     props.onEnvoyer(lettre);
@@ -17,29 +21,41 @@ function FormulairePostuler(props) {
 
   return (
     <div className={styles.overlay}>
-      <form className={styles.popup} onSubmit={handleSubmit} noValidate>
-        <h3>Postuler : {props.offre.title}</h3>
-        <p>{props.offre.companyName}</p>
+      <form
+        className={styles.popup}
+        onSubmit={handleSubmit}
+        noValidate
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titre-postuler"
+      >
+        <div className={styles.offre}>
+          <span className={styles.surtitre}>Application</span>
+          <h3 id="titre-postuler">{props.offre.title}</h3>
+          {props.offre.companyName && <p>{props.offre.companyName}</p>}
+        </div>
 
         <div className={styles.formGroup}>
-          <label>Lettre de motivation (facultatif) : </label>
+          <label htmlFor="lettre-motivation">Cover letter (optional)</label>
           <textarea
-            rows="6"
+            id="lettre-motivation"
+            rows="7"
             className={erreur ? styles.inputError : ""}
             value={lettre}
             onChange={(e) => { setLettre(e.target.value); setErreur(""); }}
-            placeholder="Présentez-vous en quelques lignes"
+            placeholder="Introduce yourself in a few lines"
           />
+          <span className={styles.compteur}>{lettre.length} / 3000</span>
           {erreur && <span className={styles.errorMessage}>{erreur}</span>}
         </div>
 
         <p className={styles.note}>
-          Le CV enregistré dans « Mon CV » sera envoyé avec votre candidature.
+          Your CV saved in “My CV” will be sent with your application.
         </p>
 
         <div className={styles.buttons}>
-          <button type="submit" className={styles.submitButton}>Envoyer ma candidature</button>
-          <button type="button" className={styles.resetButton} onClick={props.onAnnuler}>Annuler</button>
+          <button type="submit" className={styles.submitButton}>Send my application</button>
+          <button type="button" className={styles.resetButton} onClick={props.onAnnuler}>Cancel</button>
         </div>
       </form>
     </div>

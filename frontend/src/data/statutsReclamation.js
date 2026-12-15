@@ -1,8 +1,8 @@
-// Les 3 statuts d'une réclamation (valeur = ce que le backend attend)
+// Complaint statuses (value = what the backend expects)
 export const statuts = [
-  { valeur: "EN_ATTENTE", libelle: "En attente" },
-  { valeur: "EN_COURS", libelle: "En cours de traitement" },
-  { valeur: "RESOLUE", libelle: "Résolue" },
+  { valeur: "EN_ATTENTE", libelle: "Pending" },
+  { valeur: "EN_COURS", libelle: "In progress" },
+  { valeur: "RESOLUE", libelle: "Resolved" },
 ];
 
 export function libelleStatut(valeur) {

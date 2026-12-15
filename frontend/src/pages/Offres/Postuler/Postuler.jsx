@@ -4,8 +4,10 @@ import FormulairePostuler from "../FormulairePostuler/FormulairePostuler.jsx";
 import { getAllJobs, getMyApplications, applyToJob } from "../../../services/jobsApi.js";
 import styles from "./Postuler.module.css";
 
-const libellesStatut = { SENT: "Envoyée" };
+const libellesStatut = { SENT: "Sent" };
 
+// DEV-6: apply to job offers
+// DEV-24: mobile version (one-column grid, full-screen form panel)
 function Postuler() {
   const [offres, setOffres] = useState(null);
   const [candidatures, setCandidatures] = useState([]);
@@ -22,6 +24,7 @@ function Postuler() {
       .catch((e) => setErreur(e.message));
   }, []);
 
+  // ids of the offers I already applied to
   const dejaPostule = candidatures.map((c) => c.jobId);
 
   async function envoyer(lettre) {
@@ -29,36 +32,39 @@ function Postuler() {
     setMessage("");
     try {
       await applyToJob(offreChoisie.id, lettre);
-      setMessage("Candidature envoyée pour « " + offreChoisie.title + " ».");
+      setMessage("Application sent for “" + offreChoisie.title + "”.");
       setOffreChoisie(null);
       setCandidatures(await getMyApplications());
     } catch (e) {
       setOffreChoisie(null);
       setErreur(e.message);
     }
+    // On phones the page is long: scroll up to see the confirmation
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  if (!offres && !erreur) return <p role="status">Chargement…</p>;
+  if (!offres && !erreur) return <p role="status">Loading…</p>;
 
   return (
     <section className={styles.page}>
       <header className={styles.entete}>
-        <span className={styles.surtitre}>Opportunités</span>
-        <h1 className={styles.titre}>Offres d'<em>emploi</em></h1>
+        <span className={styles.surtitre}>Opportunities</span>
+        <h1 className={styles.titre}>Job offers</h1>
         <p className={styles.intro}>
-          Consultez les offres publiées et postulez en quelques clics.
-          Votre CV enregistré est envoyé avec votre candidature.
+          Browse the published offers and apply in a few clicks.
+          Your saved CV is sent with your application.
         </p>
       </header>
 
       {erreur && <p className={styles.erreur} role="alert">{erreur}</p>}
       {message && <p className={styles.succes} role="status">{message}</p>}
 
-      {offres && offres.length === 0 && <p className={styles.vide}>Aucune offre disponible pour le moment.</p>}
+      {offres && offres.length === 0 && (
+        <p className={styles.vide}>No offers available at the moment.</p>
+      )}
       {offres && offres.length > 0 && (
         <p className={styles.compte}>
-          {offres.length} offre{offres.length > 1 ? "s" : ""} disponible{offres.length > 1 ? "s" : ""}
+          {offres.length} offer{offres.length > 1 ? "s" : ""} available
         </p>
       )}
 
@@ -74,15 +80,19 @@ function Postuler() {
             competences={offre.requiredSkills}
             description={offre.description}
           >
-            {dejaPostule.includes(offre.id)
-              ? <button disabled>Déjà postulé</button>
-              : <button onClick={() => setOffreChoisie(offre)}>Postuler</button>}
+            {dejaPostule.includes(offre.id) ? (
+              <button disabled>Already applied</button>
+            ) : (
+              <button onClick={() => setOffreChoisie(offre)}>Apply</button>
+            )}
           </Offre>
         ))}
       </div>
 
-      <h2 className={styles.sousTitre}>Mes candidatures</h2>
-      {candidatures.length === 0 && <p className={styles.vide}>Vous n'avez pas encore postulé.</p>}
+      <h2 className={styles.sousTitre}>My applications</h2>
+      {candidatures.length === 0 && (
+        <p className={styles.vide}>You haven't applied yet.</p>
+      )}
       <ul className={styles.candidatures}>
         {candidatures.map((c) => (
           <li key={c.id}>
@@ -92,7 +102,7 @@ function Postuler() {
             </div>
             <div className={styles.suivi}>
               <span className={styles.statut}>{libellesStatut[c.status] || c.status}</span>
-              <small>{new Date(c.appliedAt).toLocaleDateString("fr-FR")}</small>
+              <small>{new Date(c.appliedAt).toLocaleDateString("en-GB")}</small>
             </div>
           </li>
         ))}

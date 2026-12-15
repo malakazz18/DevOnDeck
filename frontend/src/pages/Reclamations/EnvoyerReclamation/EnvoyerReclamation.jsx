@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { createReclamation } from "../../../services/reclamationApi.js";
@@ -15,9 +16,10 @@ function EnvoyerReclamation() {
     setInfo("");
     setErreur("");
     setEnvoi(true);
+
     try {
       await createReclamation(sujet, message);
-      setInfo("Votre réclamation a été envoyée. Nous la traiterons rapidement.");
+      setInfo("Your complaint has been submitted successfully. We will review it as soon as possible.");
       setSujet("");
       setMessage("");
     } catch (err) {
@@ -30,21 +32,22 @@ function EnvoyerReclamation() {
   return (
     <div className={styles.page}>
       <form className={styles.carte} onSubmit={handleSubmit}>
-        <h1 className={styles.titre}>Envoyer une réclamation</h1>
+        <h1 className={styles.titre}>Submit a Complaint</h1>
+
         <p className={styles.intro}>
-          Un problème ? Décrivez-le ci-dessous, l'administrateur vous répondra.
+          Having an issue? Describe it below, and the administrator will get back to you.
         </p>
 
         {erreur && <p className={styles.erreur} role="alert">{erreur}</p>}
         {info && <p className={styles.succes} role="status">{info}</p>}
 
         <div className={styles.groupe}>
-          <label htmlFor="sujet">Sujet</label>
+          <label htmlFor="sujet">Subject</label>
           <input
             id="sujet"
             value={sujet}
             onChange={(e) => setSujet(e.target.value)}
-            placeholder="Ex : Problème de connexion"
+            placeholder="e.g. Login issue"
             maxLength={255}
             required
           />
@@ -56,7 +59,7 @@ function EnvoyerReclamation() {
             id="message"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Expliquez votre problème en détail…"
+            placeholder="Describe your issue in detail..."
             maxLength={3000}
             required
           />
@@ -64,7 +67,7 @@ function EnvoyerReclamation() {
         </div>
 
         <button type="submit" className={styles.bouton} disabled={envoi}>
-          {envoi ? "Envoi…" : "Envoyer"}
+          {envoi ? "Submitting..." : "Submit"}
         </button>
       </form>
     </div>

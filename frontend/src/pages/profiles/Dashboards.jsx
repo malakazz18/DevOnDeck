@@ -10,6 +10,7 @@ import DeveloperOverview from "./DeveloperOverview";
 import DeveloperWorkspace from "./DeveloperWorkspace";
 import ProfilRecruteur from "./ProfilRecruiter/ProfilRecruteur";
 import Postuler from "../Offres/Postuler/Postuler";
+import EnvoyerReclamation from "../Reclamations/EnvoyerReclamation/EnvoyerReclamation";
 function useResource(path, allowMissing = false) {
   const [state, setState] = useState({});
   useEffect(() => {

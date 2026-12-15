@@ -3,6 +3,8 @@ import FormulaireProfil from "../FormulaireProfil/FormulaireProfil.jsx";
 import { getRecruiterProfile, updateRecruiterProfile } from "../../../services/recruiterApi.js";
 import styles from "./ProfilRecruteur.module.css";
 
+// DEV-15: manage the recruiter profile (view + edit)
+// DEV-26: mobile version (stacked header and cards, see the CSS)
 function ProfilRecruteur() {
   const [profil, setProfil] = useState(null);
   const [enEdition, setEnEdition] = useState(false);
@@ -21,7 +23,7 @@ function ProfilRecruteur() {
     try {
       setProfil(await updateRecruiterProfile(nouveauProfil));
       setEnEdition(false);
-      setMessage("Profil mis à jour avec succès.");
+      setMessage("Profile updated successfully.");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       setEnEdition(false);
@@ -29,72 +31,67 @@ function ProfilRecruteur() {
     }
   }
 
-  if (!profil && !erreur) return <p role="status">Chargement…</p>;
+  if (!profil && !erreur) return <p role="status">Loading…</p>;
 
+  const initiale = profil?.companyName?.charAt(0).toUpperCase() || "C";
   const siteValide = profil?.website && /^https?:\/\//i.test(profil.website);
 
   return (
     <section className={styles.page}>
-      <header className={styles.tete}>
-        <div>
-          <span className={styles.surtitre}>Espace organisation</span>
-          <h1 className={styles.titre}>
-            {profil ? profil.companyName : "Profil"} <em>— profil</em>
-          </h1>
-          <p className={styles.sous}>
-            Présentez votre entreprise aux développeurs et gardez vos informations à jour.
-          </p>
-        </div>
-        {profil && (
-          <button className={styles.modifier} onClick={() => { setEnEdition(true); setMessage(""); }}>
-            Modifier mon profil
-          </button>
-        )}
-      </header>
-
       {erreur && <p className={styles.erreur} role="alert">{erreur}</p>}
       {message && <p className={styles.succes} role="status">{message}</p>}
 
       {profil && (
         <>
-          <div className={styles.stats}>
-            <div className={`${styles.stat} ${styles.bleu}`}>
-              <span>Domaine</span>
-              <strong>{profil.domain || "Non renseigné"}</strong>
+          <header className={styles.entete}>
+            <div className={styles.logo} aria-hidden="true">{initiale}</div>
+
+            <div className={styles.identite}>
+              <span className={styles.surtitre}>Company profile</span>
+              <h1 className={styles.nom}>{profil.companyName}</h1>
+              <p>{profil.domain || "Industry not provided"}</p>
+              <p>{profil.location || "Location not provided"}</p>
             </div>
-            <div className={`${styles.stat} ${styles.beurre}`}>
-              <span>Localisation</span>
-              <strong>{profil.location || "Non renseignée"}</strong>
-            </div>
-            <div className={styles.stat}>
-              <span>Téléphone</span>
-              <strong>{profil.phone || "Non renseigné"}</strong>
-            </div>
-            <div className={styles.stat}>
-              <span>Site web</span>
-              <strong>
-                {siteValide
-                  ? <a href={profil.website} target="_blank" rel="noreferrer">{profil.website}</a>
-                  : (profil.website || "Non renseigné")}
-              </strong>
-            </div>
-          </div>
+
+            <button
+              className={styles.modifier}
+              onClick={() => { setEnEdition(true); setMessage(""); }}
+            >
+              Edit my profile
+            </button>
+          </header>
 
           <div className={styles.grille}>
             <article className={styles.carte}>
-              <span className={styles.etiquette}>À propos</span>
-              <h2>Description de l'entreprise</h2>
+              <h2>About the company</h2>
               <p className={styles.description}>
-                {profil.description || "Aucune description pour le moment."}
+                {profil.description || "No description yet."}
               </p>
             </article>
 
             <article className={styles.carte}>
-              <span className={styles.etiquette}>Contact</span>
-              <h2>Responsable du recrutement</h2>
+              <h2>Information</h2>
               <dl className={styles.infos}>
-                <div><dt>Nom</dt><dd>{profil.firstName} {profil.lastName}</dd></div>
-                <div><dt>E-mail</dt><dd>{profil.email}</dd></div>
+                <div>
+                  <dt>Contact person</dt>
+                  <dd>{profil.firstName} {profil.lastName}</dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd>{profil.email}</dd>
+                </div>
+                <div>
+                  <dt>Phone</dt>
+                  <dd>{profil.phone || "Not provided"}</dd>
+                </div>
+                <div>
+                  <dt>Website</dt>
+                  <dd>
+                    {siteValide
+                      ? <a href={profil.website} target="_blank" rel="noreferrer">{profil.website}</a>
+                      : (profil.website || "Not provided")}
+                  </dd>
+                </div>
               </dl>
             </article>
           </div>

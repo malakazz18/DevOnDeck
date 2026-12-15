@@ -2,10 +2,10 @@ import { sessionRequest } from "./profileApi";
 
 // Messages affichés selon le code d'erreur renvoyé par le serveur
 const messages = {
-  400: "Vérifiez les champs saisis. Pour postuler, votre CV doit être enregistré dans « My CV ».",
-  403: "Vous n'avez pas le droit d'effectuer cette action.",
-  404: "Cette offre est introuvable (elle a peut-être été supprimée).",
-  409: "Vous avez déjà postulé à cette offre.",
+  400: "Please check the fields. To apply, your CV must be saved in “My CV”.",
+  403: "You are not allowed to perform this action.",
+  404: "This offer was not found (it may have been deleted).",
+  409: "You have already applied to this offer.",
 };
 
 // Appel API avec session + CSRF (déjà gérés par sessionRequest)

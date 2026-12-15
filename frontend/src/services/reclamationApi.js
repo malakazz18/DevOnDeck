@@ -2,9 +2,9 @@ import { sessionRequest } from "./profileApi";
 
 // Messages affichés selon le code d'erreur renvoyé par le serveur
 const messages = {
-  400: "Statut invalide.",
-  403: "Cette page est réservée aux administrateurs.",
-  404: "Réclamation introuvable.",
+  400: "Invalid status.",
+  403: "This page is reserved for administrators.",
+  404: "Complaint not found.",
 };
 
 // Appel API avec session + CSRF (déjà gérés par sessionRequest)

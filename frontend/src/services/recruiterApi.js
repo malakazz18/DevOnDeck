@@ -1,10 +1,11 @@
 import { sessionRequest } from "./profileApi";
 // Messages affichés selon le code d'erreur renvoyé par le serveur
 const messages = {
- 400: "Vérifiez les champs (entreprise obligatoire, site web en http:// ou https://).",
- 403: "Votre compte n'a pas accès à cette page.",
- 404: "Profil recruteur introuvable.",
+  400: "Please check the fields (company name is required, website must start with http:// or https://).",
+  403: "Your account cannot access this page.",
+  404: "Recruiter profile not found.",
 };
+
 // Appel API avec session + CSRF (déjà gérés par sessionRequest)
 async function call(path, method = "GET", body) {
  const response = await sessionRequest(path, method, body);

@@ -2,10 +2,10 @@ import styles from "./Reclamation.module.css";
 import { libelleStatut } from "../../../data/statutsReclamation.js";
 
 function Reclamation(props) {
-  const date = new Date(props.date).toLocaleDateString("fr-FR");
+  const date = new Date(props.date).toLocaleDateString("en-GB");
 
   return (
-    <div className={styles.reclamation}>
+    <article className={styles.reclamation}>
       <div className={styles.entete}>
         <h2 className={styles.sujet}>{props.sujet}</h2>
         <span className={`${styles.badge} ${styles[props.statut]}`}>
@@ -14,10 +14,10 @@ function Reclamation(props) {
       </div>
 
       <p className={styles.auteur}>{props.auteur}</p>
-      <p className={styles.date}>Reçue le {date}</p>
+      <p className={styles.date}>Received on {date}</p>
 
-      <button onClick={props.onVoir}>Voir les détails</button>
-    </div>
+      <button className={styles.voir} onClick={props.onVoir}>View details</button>
+    </article>
   );
 }
 
