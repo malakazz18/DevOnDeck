@@ -1,74 +1,140 @@
 .page {
     min-height: 100vh;
-    background-color: #f7f5f0;
+    background: var(--paper, #f7f2e7);
+    color: var(--chocolate, #432F2E);
 }
 
+/* ---------- Barre du haut ---------- */
 .topbar {
-    flex-wrap: wrap;
-    gap: 12px;
-    display: flex;
-    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: 14px 24px;
-    background-color: white;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    gap: 12px;
+    min-height: 62px;
+    padding: 0 28px;
+    background: rgba(247, 242, 231, 0.92);
+    border-bottom: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    backdrop-filter: blur(10px);
 }
 
+.topbar strong {
+    padding: 4px 10px;
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 4px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.topbar > button {
+    justify-self: end;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid rgba(67, 47, 46, 0.35);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--chocolate, #432F2E);
+    font: 800 12px/1 "Manrope", sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.topbar > button:hover {
+    background: rgba(254, 239, 184, 0.6);
+    border-color: var(--chocolate, #432F2E);
+}
+
+/* ---------- Contenu ---------- */
 .container {
     max-width: 1100px;
     margin: 0 auto;
-    padding: 24px 20px;
+    padding: 34px 28px 56px;
 }
 
 .title {
-    margin-bottom: 20px;
+    margin: 0 0 22px;
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-size: clamp(32px, 4vw, 46px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
 }
 
+.erreur,
+.succes {
+    margin: 0 0 16px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.erreur { background: #fdecea; color: #b3261e; }
+.succes { background: #e6f0d5; color: #54682e; }
+
+/* ---------- Filtres par statut ---------- */
 .filtres {
     display: flex;
-    gap: 10px;
     flex-wrap: wrap;
-    margin-bottom: 20px;
+    gap: 8px;
+    margin-bottom: 24px;
 }
 
-.actif {
-    background-color: #432F2E;
-    color: white;
+.filtres button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid rgba(67, 47, 46, 0.3);
+    border-radius: 999px;
+    background: var(--card, #fffdf7);
+    color: var(--chocolate, #432F2E);
+    font: 800 13px/1 "Manrope", sans-serif;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
 }
 
+.filtres button:hover {
+    background: rgba(254, 239, 184, 0.6);
+    border-color: var(--chocolate, #432F2E);
+}
+
+.filtres .actif,
+.filtres .actif:hover {
+    background: var(--chocolate, #432F2E);
+    border-color: var(--chocolate, #432F2E);
+    color: var(--butter, #FEEFB8);
+}
+
+/* ---------- Liste ---------- */
 .reclamations {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 20px;
-    align-items: start;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    align-items: stretch;
 }
 
-.erreur {
-    background-color: #fdecea;
-    color: #d62828;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
-}
+/* ---------- Téléphone ---------- */
+@media (max-width: 600px) {
+    .topbar {
+        grid-template-columns: auto 1fr auto;
+        min-height: 56px;
+        padding: 0 14px;
+    }
+    .topbar strong { justify-self: center; font-size: 10px; }
+    .topbar > button { min-height: 42px; padding: 0 12px; }
 
-.succes {
-    background-color: #e8f6ee;
-    color: #1b7f4b;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
-}
+    .container { padding: 22px 16px 44px; }
 
-/* Mobile : une seule colonne, boutons faciles à toucher */
-@media (max-width: 768px) {
-    .container {
-        padding: 16px;
+    .filtres {
+        flex-wrap: nowrap;
+        margin-right: -16px;
+        padding-right: 16px;
+        overflow-x: auto;
     }
-    .reclamations {
-        grid-template-columns: 1fr;
-    }
-    .filtres button,
-    .reclamations button {
-        min-height: 44px;
-    }
+    .filtres button { flex: none; min-height: 44px; }
+
+    .reclamations { grid-template-columns: 1fr; }
 }

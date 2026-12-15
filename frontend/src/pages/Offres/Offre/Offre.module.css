@@ -1,50 +1,161 @@
 .offre {
-    background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
-    padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
+    min-width: 0;
+    padding: 18px;
+    background: var(--card, #fffdf7);
+    color: var(--chocolate, #432F2E);
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 12px;
+    box-shadow: 0 22px 50px -38px rgba(67, 47, 46, 0.45);
+}
+
+.entete {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--butter, #FEEFB8);
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.titres {
+    min-width: 0;
 }
 
 .titre {
-    color: #432F2E;
-    font-size: 22px;
     margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
 }
 
 .entreprise {
-    font-weight: bold;
-    margin: 0;
+    margin: 2px 0 0;
+    color: var(--muted, #7d6b64);
+    font-size: 13px;
 }
 
+/* Lieu / contrat / mode de travail */
 .infos {
-    color: #6b5b59;
-    margin: 0;
-}
-
-.competences {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
 }
 
+.puce {
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #f5ead5;
+    color: #7c6544;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* Compétences demandées */
+.competences {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
 .competences span {
-    background-color: #FEEFB8;
-    border-radius: 8px;
-    padding: 3px 10px;
-    font-size: 14px;
+    padding: 3px 7px;
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 4px;
+    background: #f8f3e8;
+    color: #72605a;
+    font-size: 11px;
 }
 
 .description {
-    line-height: 1.6;
-    white-space: pre-line;
     margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    color: #665752;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* "Afficher la description" : lien souligné, comme les .text-link de l'équipe */
+.offre .lien {
+    align-self: flex-start;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--chocolate, #432F2E);
+    font: 800 12px/1.2 "Manrope", sans-serif;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.offre .lien:hover {
+    opacity: 0.65;
 }
 
 .actions {
     display: flex;
-    gap: 10px;
     flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+}
+
+/* Boutons injectés par le parent (ex : Postuler).
+   Sélecteur à 2 classes : plus fort que `.dev-workspace button` de l'équipe,
+   sinon le texte hérite de la couleur du fond. */
+.offre .actions button {
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--chocolate, #432F2E);
+    border-radius: 8px;
+    background: var(--chocolate, #432F2E);
+    color: var(--butter, #FEEFB8);
+    font: 800 13px/1 "Manrope", sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.offre .actions button:hover:not(:disabled) {
+    background: #2e1e1d;
+    transform: translateY(-1px);
+}
+
+/* "Déjà postulé" */
+.offre .actions button:disabled {
+    border-color: var(--line, rgba(67, 47, 46, 0.22));
+    background: transparent;
+    color: var(--muted, #7d6b64);
+    cursor: default;
+}
+
+@media (max-width: 600px) {
+    .offre {
+        padding: 16px;
+    }
+
+    .offre .actions button {
+        flex: 1;
+        min-height: 46px;
+        font-size: 14px;
+    }
+
+    .offre .lien {
+        padding: 8px 0;
+        font-size: 13px;
+    }
 }

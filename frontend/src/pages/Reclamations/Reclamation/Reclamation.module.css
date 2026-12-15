@@ -1,54 +1,81 @@
 .reclamation {
-    background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
-    padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
+    min-width: 0;
+    padding: 20px;
+    background: var(--card, #fffdf7);
+    color: var(--chocolate, #432F2E);
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 12px;
+    box-shadow: 0 22px 50px -38px rgba(67, 47, 46, 0.45);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.reclamation:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 26px 50px -34px rgba(67, 47, 46, 0.55);
 }
 
 .entete {
     display: flex;
-    justify-content: space-between;
     align-items: flex-start;
+    justify-content: space-between;
     gap: 10px;
 }
 
 .sujet {
-    color: #432F2E;
-    font-size: 20px;
     margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
 }
 
 .auteur {
-    font-weight: bold;
-    margin: 0;
+    margin: 6px 0 0;
+    font-size: 13px;
+    font-weight: 700;
 }
 
 .date {
-    color: #6b5b59;
     margin: 0;
+    color: var(--muted, #7d6b64);
+    font-size: 12px;
 }
 
 .badge {
-    border-radius: 999px;
-    padding: 3px 12px;
-    font-size: 13px;
+    flex: none;
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 800;
     white-space: nowrap;
 }
 
-.EN_ATTENTE {
-    background-color: #FEEFB8;
-    color: #7a5a00;
+.EN_ATTENTE { background: #f3e8df; color: #876d55; }
+.EN_COURS   { background: #e4edf5; color: #4a6479; }
+.RESOLUE    { background: #e6f0d5; color: #54682e; }
+
+.reclamation button {
+    align-self: flex-start;
+    min-height: 40px;
+    margin-top: 10px;
+    padding: 0 16px;
+    border: 1px solid var(--chocolate, #432F2E);
+    border-radius: 8px;
+    background: var(--chocolate, #432F2E);
+    color: var(--butter, #FEEFB8);
+    font: 800 13px/1 "Manrope", sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
 }
 
-.EN_COURS {
-    background-color: #dbe8ff;
-    color: #1d4ed8;
+.reclamation button:hover {
+    background: #2e1e1d;
 }
 
-.RESOLUE {
-    background-color: #e8f6ee;
-    color: #1b7f4b;
+@media (max-width: 600px) {
+    .reclamation { padding: 16px; }
+    .reclamation button { align-self: stretch; min-height: 46px; font-size: 14px; }
 }

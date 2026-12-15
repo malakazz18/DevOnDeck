@@ -1,73 +1,205 @@
-.container {
-    padding: 20px 0;
-    max-width: 720px;
+
+.page {
+    width: 100%;
+    max-width: 1100px;
+    color: var(--chocolate, #432F2E);
 }
 
-.title {
-    margin-bottom: 20px;
-}
-
-.carte {
-    background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.entreprise {
-    color: #432F2E;
-    font-size: 24px;
-    margin: 0;
-}
-
-.ligne {
-    display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 10px;
-    align-items: start;
-    border-bottom: 1px solid #eee;
-    padding-bottom: 10px;
-}
-
-.ligne span {
-    color: #6b5b59;
-}
-
-.ligne p {
-    margin: 0;
-    white-space: pre-line;
-    line-height: 1.6;
+.erreur,
+.succes {
+    margin: 0 0 14px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .erreur {
     background-color: #fdecea;
-    color: #d62828;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
+    color: #b3261e;
 }
 
 .succes {
-    background-color: #e8f6ee;
-    color: #1b7f4b;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
+    background-color: #e6f0d5;
+    color: #54682e;
 }
 
-/* DEV-26 : mobile, chaque information passe sur 2 lignes (titre puis valeur) */
-@media (max-width: 768px) {
-    .carte {
-        padding: 16px;
-    }
-    .ligne {
+/* ---------- En-tête ---------- */
+
+.entete {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 26px;
+    background: var(--card, #fffdf7);
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 16px;
+    box-shadow: 0 22px 50px -38px rgba(67, 47, 46, 0.45);
+}
+
+.logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 76px;
+    height: 76px;
+    border-radius: 14px;
+    background: var(--butter, #FEEFB8);
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.identite {
+    flex: 1;
+    min-width: 0;
+}
+
+.identite p {
+    margin: 2px 0 0;
+    color: var(--muted, #8d7b70);
+    font-size: 14px;
+}
+
+.surtitre {
+    display: block;
+    color: var(--muted, #8d7b70);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.entete .nom {
+    margin: 6px 0 6px;
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-size: clamp(26px, 3.2vw, 38px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+}
+
+/* Les boutons du tableau de bord recruteur sont stylés globalement
+   (.profile-shell button) : on double la classe pour garder la main. */
+.entete .modifier {
+    flex: none;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--chocolate, #432F2E);
+    border-radius: 8px;
+    background: var(--chocolate, #432F2E);
+    color: var(--butter, #FEEFB8);
+    font: 800 13px/1 "Manrope", sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.entete .modifier:hover {
+    background: #2e1e1d;
+    transform: translateY(-1px);
+}
+
+/* ---------- Cartes ---------- */
+
+.grille {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+    align-items: start;
+}
+
+.carte {
+    padding: 22px;
+    background: var(--card, #fffdf7);
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 14px;
+}
+
+.carte h2 {
+    margin: 0 0 14px;
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+}
+
+.description {
+    margin: 0;
+    color: #665752;
+    line-height: 1.7;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.infos {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+}
+
+.infos dt {
+    margin-bottom: 3px;
+    color: var(--muted, #8d7b70);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.infos dd {
+    margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.infos a {
+    color: #76534d;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* ---------- Tablette (comme le reste de l'équipe : 860px) ---------- */
+
+@media (max-width: 860px) {
+    .grille {
         grid-template-columns: 1fr;
-        gap: 2px;
     }
-    .carte button {
-        min-height: 44px;
+}
+
+/* ---------- Téléphone : DEV-26 ---------- */
+
+@media (max-width: 600px) {
+    .entete {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 18px;
+    }
+
+    .logo {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        font-size: 24px;
+    }
+
+    .identite {
+        flex: 1 1 calc(100% - 72px);
+    }
+
+    /* Bouton pleine largeur, facile à toucher */
+    .entete .modifier {
+        width: 100%;
+        min-height: 46px;
+        font-size: 14px;
+    }
+
+    .carte {
+        padding: 18px;
+    }
+
+    .infos {
+        gap: 14px;
     }
 }

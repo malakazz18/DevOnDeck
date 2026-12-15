@@ -1,58 +1,171 @@
-.container {
-    padding: 20px 0;
+.page {
+    width: 100%;
+    color: var(--chocolate, #432F2E);
 }
 
-.title {
-    margin-bottom: 20px;
+.entete {
+    margin-bottom: 18px;
 }
 
-.sousTitre {
-    margin: 32px 0 12px;
+.surtitre {
+    display: block;
+    color: var(--muted, #7d6b64);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.titre {
+    margin: 6px 0 8px;
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-size: clamp(32px, 3.4vw, 44px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+}
+
+.intro {
+    max-width: 520px;
+    margin: 0;
+    color: var(--muted, #7d6b64);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.compte {
+    margin: 0 0 12px;
+    color: var(--muted, #7d6b64);
+    font-size: 13px;
+}
+
+.vide {
+    margin: 0 0 14px;
+    padding: 18px;
+    border: 1px dashed var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 12px;
+    color: var(--muted, #7d6b64);
+    font-size: 14px;
+}
+
+.erreur,
+.succes {
+    margin: 0 0 14px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.erreur {
+    background-color: #fdecea;
+    color: #b3261e;
+}
+
+.succes {
+    background-color: #e6f0d5;
+    color: #54682e;
 }
 
 .offres {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-    align-items: start;
+    gap: 14px;
+    align-items: stretch;
 }
 
+.sousTitre {
+    margin: 34px 0 12px;
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-size: 24px;
+    letter-spacing: -0.03em;
+}
+
+/* ---------- Mes candidatures ---------- */
+
 .candidatures {
-    list-style: none;
-    padding: 0;
     display: grid;
-    gap: 10px;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .candidatures li {
-    background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
-    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--card, #fffdf7);
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 10px;
 }
 
-.erreur {
-    background-color: #fdecea;
-    color: #d62828;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
+.candidature {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
 }
 
-.succes {
-    background-color: #e8f6ee;
-    color: #1b7f4b;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
+.candidature strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
 }
 
-/* DEV-24 : mobile */
-@media (max-width: 768px) {
+.candidature span {
+    color: var(--muted, #7d6b64);
+    font-size: 13px;
+}
+
+.suivi {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.statut {
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #e6f0d5;
+    color: #54682e;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.suivi small {
+    color: #a3948d;
+    font-size: 11px;
+}
+
+/* ---------- Tablette ---------- */
+
+@media (max-width: 860px) {
+    .offres {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    }
+}
+
+/* ---------- Téléphone : DEV-24 ---------- */
+
+@media (max-width: 600px) {
+    .titre {
+        font-size: 34px;
+    }
+
     .offres {
         grid-template-columns: 1fr;
     }
-    .offres button {
-        min-height: 44px;
+
+    .sousTitre {
+        margin-top: 26px;
+        font-size: 21px;
+    }
+
+    .candidatures li {
+        padding: 12px 14px;
     }
 }

@@ -1,40 +1,48 @@
 .page {
     min-height: 100vh;
-    background-color: #f7f5f0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
     padding: 40px 16px;
-}
-
-.retour {
-    display: inline-block;
-    max-width: 560px;
-    width: 100%;
-    margin: 0 auto 14px;
-    color: #432F2E;
-    text-decoration: none;
-    font-weight: 600;
+    background: var(--paper, #f7f2e7);
+    color: var(--chocolate, #432F2E);
 }
 
 .carte {
-    max-width: 560px;
-    margin: 0 auto;
-    background-color: white;
-    border-radius: 12px;
-    padding: 28px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
     display: flex;
     flex-direction: column;
     gap: 16px;
+    width: 100%;
+    max-width: 620px;
+    padding: 28px;
+    background: var(--card, #fffdf7);
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 16px;
+    box-shadow: 0 22px 50px -38px rgba(67, 47, 46, 0.45);
+}
+
+.retour {
+    align-self: flex-start;
+    color: var(--muted, #7d6b64);
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .titre {
     margin: 0;
-    font-size: 1.6rem;
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-size: clamp(30px, 3.4vw, 40px);
+    line-height: 1.05;
+    letter-spacing: -0.05em;
 }
 
 .intro {
-    margin: 0;
-    color: #6b5a59;
-    line-height: 1.5;
+    margin: -6px 0 0;
+    color: var(--muted, #7d6b64);
+    font-size: 13px;
+    line-height: 1.6;
 }
 
 .groupe {
@@ -44,17 +52,23 @@
 }
 
 .groupe label {
-    font-weight: 600;
+    color: var(--muted, #7d6b64);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 .groupe input,
 .groupe textarea {
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font: inherit;
     width: 100%;
-    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 7px;
+    background: var(--card, #fffdf7);
+    color: var(--chocolate, #432F2E);
+    font: inherit;
+    font-size: 15px;
 }
 
 .groupe textarea {
@@ -65,48 +79,82 @@
 .groupe input:focus,
 .groupe textarea:focus {
     outline: none;
-    border-color: #432F2E;
-    box-shadow: 0 0 0 3px rgba(67, 47, 46, 0.15);
+    border-color: var(--chocolate, #432F2E);
+    box-shadow: 0 0 0 3px rgba(196, 218, 232, 0.8);
 }
 
 .compteur {
     align-self: flex-end;
-    font-size: 0.8rem;
-    color: #8a7a79;
+    color: var(--muted, #7d6b64);
+    font-size: 12px;
 }
 
-.bouton {
-    background-color: #432F2E;
-    color: white;
-    border: none;
+.erreur,
+.succes {
+    margin: 0;
+    padding: 11px 14px;
     border-radius: 8px;
-    padding: 13px;
-    font: inherit;
+    font-size: 14px;
     font-weight: 600;
-    cursor: pointer;
-}
-
-.bouton:hover {
-    opacity: 0.9;
-}
-
-.bouton:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
 }
 
 .erreur {
-    background-color: #fdecea;
-    color: #d62828;
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin: 0;
+    background: #fdecea;
+    color: #b3261e;
 }
 
 .succes {
-    background-color: #e8f6ee;
-    color: #1b7f4b;
+    background: #e6f0d5;
+    color: #54682e;
+}
+
+.carte .bouton {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--chocolate, #432F2E);
     border-radius: 8px;
-    padding: 10px 14px;
-    margin: 0;
+    background: var(--chocolate, #432F2E);
+    color: var(--butter, #FEEFB8);
+    font: 800 13px/1 "Manrope", sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.carte .bouton:hover:not(:disabled) {
+    background: #2e1e1d;
+    transform: translateY(-1px);
+}
+
+.carte .bouton:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* ---------- Téléphone : DEV-29 ---------- */
+
+@media (max-width: 600px) {
+    .page {
+        padding: 0;
+        background: var(--card, #fffdf7);
+    }
+
+    .carte {
+        max-width: none;
+        min-height: 100vh;
+        padding: 22px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /* 16px minimum : évite le zoom automatique d'iOS */
+    .groupe input,
+    .groupe textarea {
+        font-size: 16px;
+    }
+
+    .carte .bouton {
+        min-height: 48px;
+        font-size: 14px;
+    }
 }
