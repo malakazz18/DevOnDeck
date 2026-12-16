@@ -1,22 +1,11 @@
 
-const API_URL = "http://localhost:8080/api/offers";
+import { sessionRequest } from "./profileApi";
 
-// ID temporaire pour les tests locaux.
-// On le remplacera par le vrai ID du recruteur connecté.
-const RECRUITER_ID = 1;
-
-const headers = {
-  "Content-Type": "application/json",
-  "X-Recruiter-Id": String(RECRUITER_ID),
-};
+const API_URL = "/offers";
 
 // Publier une offre
 export async function createOffer(data) {
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(data),
-  });
+  const response = await sessionRequest(API_URL, "POST", data);
 
   if (!response.ok) {
     const error = await response.text();
@@ -28,9 +17,7 @@ export async function createOffer(data) {
 
 // Récupérer mes offres
 export async function getMyOffers() {
-  const response = await fetch(`${API_URL}/mine`, {
-    headers,
-  });
+  const response = await sessionRequest(`${API_URL}/mine`);
 
   if (!response.ok) {
     throw new Error("Impossible de récupérer les offres");

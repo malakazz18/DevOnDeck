@@ -1,4 +1,7 @@
 import Logo from "../../components/Logo";
+import RecruiterOverview from "./RecruiterOverview";
+import CreateOffer from "../offers/CreateOffer";
+import OffersList from "../offers/OffersList";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
 import { profileRequest } from "../../services/profileApi";
@@ -11,7 +14,6 @@ import DeveloperWorkspace from "./DeveloperWorkspace";
 import ProfilRecruteur from "./ProfilRecruiter/ProfilRecruteur";
 import Postuler from "../Offres/Postuler/Postuler";
 import EnvoyerReclamation from "../Reclamations/EnvoyerReclamation/EnvoyerReclamation";
-import RecruiterOverview from "./RecruiterOverview";
 function useResource(path, allowMissing = false) {
   const [state, setState] = useState({});
   useEffect(() => {
@@ -58,6 +60,13 @@ export function Dashboard({ role, children }) {
   <Link to="/recruiter-dashboard/jobs">
     Manage jobs
   </Link>
+  <Link to="/recruiter-dashboard/offers">
+  My Offers
+</Link>
+
+<Link to="/recruiter-dashboard/create">
+  Create Offer
+</Link>
 
   <Link to="/recruiter-dashboard/applications">
     Applications
@@ -77,13 +86,17 @@ export function Dashboard({ role, children }) {
 </aside>
     
     <main><header className="profile-top"><span>{developer ? "My workspace" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
-      <div className="profile-content">
+<div className="profile-content">
   {error && <p role="alert">{error}</p>}
 
   {pathname.endsWith("/messages") ? (
     <Messages user={user} />
   ) : pathname.endsWith("/profile") ? (
     <ProfilRecruteur />
+  ) : pathname.endsWith("/create") ? (
+    <CreateOffer />
+  ) : pathname.endsWith("/offers") ? (
+    <OffersList />
   ) : pathname.startsWith("/recruiter-dashboard/developers") ? (
     <DeveloperDirectory base="/recruiter-dashboard" />
   ) : (
