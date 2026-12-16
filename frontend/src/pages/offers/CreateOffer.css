@@ -1,0 +1,320 @@
+
+.create-offer-page {
+  --offer-cream: #FFFEFC;
+  --offer-brown: #76534D;
+  --offer-yellow: #F5E8A8;
+  --offer-green: #B8D9C5;
+  --offer-border: #E9DED7;
+
+  min-height: 100vh;
+  background: #FAF8F3;
+  color: var(--offer-brown);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* TOPBAR */
+
+.offer-topbar {
+  height: 75px;
+  padding: 0 7%;
+  background: var(--offer-cream);
+  border-bottom: 1px solid var(--offer-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.offer-brand {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.offer-brand span {
+  color: #B98E57;
+}
+
+.recruiter-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #EAF4ED;
+  padding: 10px 17px;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.recruiter-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #75A987;
+}
+
+/* MAIN CONTAINER */
+
+.create-offer-container {
+  width: min(100% - 40px, 850px);
+  margin: 0 auto;
+  padding: 50px 0 30px;
+}
+
+/* INTRO */
+
+.offer-intro {
+  margin-bottom: 30px;
+}
+
+.offer-tag {
+  display: inline-block;
+  padding: 9px 15px;
+  background: var(--offer-yellow);
+  color: var(--offer-brown);
+  border-radius: 25px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.offer-intro h1 {
+  margin: 18px 0 10px;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 800;
+  color: var(--offer-brown);
+}
+
+.offer-intro p {
+  margin: 0;
+  color: #967E76;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* FORM CARD */
+
+.create-offer-form {
+  background: var(--offer-cream);
+  border: 1px solid var(--offer-border);
+  border-top: 5px solid var(--offer-green);
+  border-radius: 18px;
+  padding: 35px 38px;
+  box-shadow: 0 10px 35px rgba(67, 47, 46, 0.06);
+}
+
+.offer-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #E5EDE6;
+}
+
+.offer-form-heading h2 {
+  margin: 0 0 7px;
+  font-size: 21px;
+  color: var(--offer-brown);
+}
+
+.offer-form-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: #9B827A;
+}
+
+.required-note {
+  font-size: 11px;
+  color: #9B827A;
+  white-space: nowrap;
+}
+
+/* FORM GRID */
+
+.offer-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+
+.offer-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: 21px;
+}
+
+.offer-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.offer-field label {
+  margin-bottom: 9px;
+  color: var(--offer-brown);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.offer-field input,
+.offer-field textarea,
+.offer-field select {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--offer-border);
+  border-radius: 9px;
+  background: white;
+  color: var(--offer-brown);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.offer-field input {
+  min-height: 46px;
+}
+
+.offer-field textarea {
+  resize: vertical;
+  min-height: 130px;
+  line-height: 1.6;
+}
+
+.offer-field input::placeholder,
+.offer-field textarea::placeholder {
+  color: #B5A49D;
+}
+
+.offer-field input:focus,
+.offer-field textarea:focus,
+.offer-field select:focus {
+  border-color: #91BCA0;
+  box-shadow: 0 0 0 3px rgba(145, 188, 160, 0.15);
+}
+
+.field-hint {
+  margin-top: 7px;
+  font-size: 11px;
+  color: #A18D85;
+}
+
+/* MESSAGE */
+
+.offer-message {
+  padding: 13px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin: 8px 0 20px;
+  line-height: 1.5;
+}
+
+.offer-message.success {
+  background: #E5F2E8;
+  color: #356B48;
+}
+
+.offer-message.error {
+  background: #FCE8E5;
+  color: #A33D32;
+}
+
+/* BUTTON */
+
+.offer-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+  border-top: 1px solid var(--offer-border);
+}
+
+.publish-offer-button {
+  min-width: 200px;
+  padding: 15px 23px;
+  border: none;
+  border-radius: 10px;
+  background: var(--offer-brown);
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.publish-offer-button:hover {
+  background: #60423D;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(67, 47, 46, 0.15);
+}
+
+.publish-offer-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* FOOTER */
+
+.offer-footer {
+  text-align: center;
+  margin-top: 28px;
+  color: #A18D85;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .offer-topbar {
+    padding: 0 20px;
+  }
+
+  .create-offer-container {
+    width: calc(100% - 30px);
+    padding-top: 30px;
+  }
+
+  .create-offer-form {
+    padding: 25px 20px;
+  }
+
+  .offer-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .offer-field.full-width {
+    grid-column: auto;
+  }
+
+  .offer-form-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .required-note {
+    white-space: normal;
+  }
+
+  .offer-form-actions {
+    justify-content: stretch;
+  }
+
+  .publish-offer-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .offer-brand {
+    font-size: 22px;
+  }
+
+  .recruiter-label {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .offer-intro h1 {
+    font-size: 27px;
+  }
+}
