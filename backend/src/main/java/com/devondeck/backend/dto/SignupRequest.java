@@ -1,4 +1,6 @@
 package com.devondeck.backend.dto;
+import com.devondeck.backend.entity.WorkExperience;
+import jakarta.validation.Valid;
 // Cette classe reçoit les informations du formulaire React
 public class SignupRequest 
 {
@@ -12,6 +14,8 @@ public class SignupRequest
     private String skills;
     private String education;
     private String experience;
+    @Valid
+    public WorkExperience workExperience;
     private String portfolio;
     // Informations recruteur
     private String companyName;

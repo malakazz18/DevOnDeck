@@ -11,6 +11,9 @@
 
 /* Couleurs et styles généraux */
 :root {
+  --paper: #f7f2e7;
+  --card: #fffdf7;
+  --line: rgba(67,47,46,.22);
   --blue: #C4DAE8;
   --butter: #FEEFB8;
   --chocolate: #432F2E;
@@ -19,7 +22,7 @@
 /* Style de la page */
 body {
   font-family: "Manrope", sans-serif;
-  background-color: #FFFFFF;
+  background-color: var(--paper);
   color: var(--chocolate);
   min-width: 320px;
   min-height: 100vh;
@@ -42,3 +45,5 @@ img {
   max-width: 100%;
   display: block;
 }
+
+.signin-form h2, .signup-page h1, .signup-page h2 { font-family: "Bodoni Moda", Georgia, serif; }

@@ -9,6 +9,8 @@ public class Recruiter
     private Long id;
     private String companyName;
     private String website;
+    private String domain;
+    private String location;
     @Column(length = 2000)
     private String description;
     // Chaque recruteur est lié à un utilisateur
@@ -39,6 +41,22 @@ public class Recruiter
     public void setWebsite(String website) 
     {
         this.website = website;
+    }
+        public String getDomain() 
+    {
+        return domain;
+    }
+    public void setDomain(String domain) 
+    {
+        this.domain = domain;
+    }
+    public String getLocation() 
+    {
+        return location;
+    }
+    public void setLocation(String location) 
+    {
+        this.location = location;
     }
     public String getDescription() 
     {

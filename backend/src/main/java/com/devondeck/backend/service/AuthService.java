@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
+
 @Service
 public class AuthService 
 {
@@ -38,7 +39,7 @@ public class AuthService
             {
                 throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "Cet email existe déjà");
+                "This email address is already registered.");
             }
         // Créer l'utilisateur
         User user = new User();
@@ -56,6 +57,7 @@ public class AuthService
         developer.setSkills(request.getSkills());
         developer.setEducation(request.getEducation());
         developer.setExperience(request.getExperience());
+        developer.setWorkExperience(request.workExperience);
         developer.setPortfolio(request.getPortfolio());
         // Relier le profil à l'utilisateur
         developer.setUser(user);
@@ -71,7 +73,7 @@ public class AuthService
             {
                 throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "Cet email existe déjà");
+                "This email address is already registered.");
             }
         // Créer l'utilisateur
         User user = new User();
@@ -92,4 +94,35 @@ public class AuthService
         // Enregistrer le profil
         recruiterRepository.save(recruiter);
     }
+   
+// CONNEXION D'UN UTILISATEUR
+
+public User currentUser(long id) {
+    return userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
 }
+
+public User login(String email, String password) {
+
+    // Rechercher l'utilisateur à partir de son email
+    User user = userRepository.findByEmail(email)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED,
+            "Incorrect email or password."
+        ));
+
+    // Vérifier si le mot de passe saisi correspond au mot de passe enregistré
+    if (!passwordEncoder.matches(password, user.getPassword())) {
+
+        // Si le mot de passe est incorrect, retourner une erreur 401
+        throw new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED,
+            "Incorrect email or password."
+        );
+    }
+
+    // Si les identifiants sont corrects, retourner l'utilisateur
+    return user;
+}
+}
+
+

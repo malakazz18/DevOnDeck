@@ -1,0 +1,155 @@
+
+.organization-details-page {
+  width: 100%;
+  color: #432f2e;
+}
+
+.organization-back {
+  display: inline-block;
+  margin-bottom: 25px;
+  color: #76534d;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.organization-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 28px;
+  background: #fffcf7;
+  border: 1px solid #e9e1d7;
+  border-radius: 16px;
+}
+
+.organization-large-logo {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  font-size: 30px;
+}
+
+.organization-eyebrow {
+  color: #8d7b70;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.organization-profile-header h1 {
+  margin: 8px 0;
+  font-size: 28px;
+}
+
+.organization-profile-header p {
+  margin: 5px 0;
+  color: #8d7b70;
+}
+
+.organization-details-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.organization-about,
+.organization-summary {
+  padding: 24px;
+  background: #fffcf7;
+  border: 1px solid #e9e1d7;
+  border-radius: 15px;
+}
+
+.organization-about h2,
+.organization-summary h2 {
+  margin-top: 0;
+  font-size: 19px;
+}
+
+.organization-about p,
+.organization-summary p {
+  color: #665752;
+  line-height: 1.7;
+}
+
+.organization-website a {
+  color: #76534d;
+  overflow-wrap: anywhere;
+}
+
+.organization-jobs {
+  margin-top: 30px;
+}
+
+.organization-jobs-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.organization-jobs-heading h2 {
+  font-size: 22px;
+}
+
+.organization-jobs-heading span {
+  color: #8d7b70;
+  font-size: 13px;
+}
+
+.organization-jobs-list {
+  display: grid;
+  gap: 14px;
+}
+
+.organization-job-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px;
+  background: #fffcf7;
+  border: 1px solid #e9e1d7;
+  border-radius: 14px;
+}
+
+.organization-job-card h3 {
+  margin: 0 0 10px;
+}
+
+.organization-job-card p {
+  color: #8d7b70;
+  line-height: 1.6;
+}
+
+.organization-job-date {
+  color: #8d7b70;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.organization-no-jobs {
+  padding: 24px;
+  background: #fffcf7;
+  border-radius: 12px;
+  color: #8d7b70;
+}
+
+@media (max-width: 700px) {
+  .organization-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .organization-profile-header {
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .organization-profile-header h1 {
+    font-size: 22px;
+  }
+
+  .organization-job-card {
+    flex-direction: column;
+  }
+}

@@ -13,7 +13,7 @@ export const initialFormData = {
   skills: [],
 
   education: "",
-  experience: "",
+  workExperience: null,
   portfolio: "",
 
   companyName: "",

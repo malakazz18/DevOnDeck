@@ -1,0 +1,164 @@
+
+:root {
+  --blue: #C4DAE8;
+  --butter: #FEEFB8;
+  --chocopie: #432F2E;
+  --white: var(--card);
+  --blue-dark: #8EADBF;
+}
+
+/* Page */
+
+.signin-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue);
+  font-family: "Manrope", sans-serif;
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+/* Card */
+
+.signin-form {
+  width: 100%;
+  max-width: 430px;
+  background: var(--white);
+  padding: 45px 40px;
+  border-radius: 28px;
+  box-shadow: 0 15px 45px rgba(67, 47, 46, 0.12);
+  box-sizing: border-box;
+}
+
+/* Title */
+
+.signin-brand {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.signin-form h2 {
+  color: var(--chocopie);
+  font-size: 32px;
+  font-weight: 800;
+  margin: 0 0 10px;
+  text-align: center;
+}
+
+.signin-form > p:first-of-type {
+  color: #7d6b64;
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+/* Labels */
+
+.signin-form label {
+  display: block;
+  color: var(--chocopie);
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+/* Inputs */
+
+.signin-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #f7f2e7;
+  color: var(--chocopie);
+  font-size: 15px;
+  outline: none;
+  transition: 0.25s ease;
+}
+
+.signin-form input:focus {
+  border-color: var(--blue-dark);
+  background: var(--card);
+  box-shadow: 0 0 0 4px rgba(196, 218, 232, 0.4);
+}
+
+.signin-form input::placeholder {
+  color: #7d6b64;
+}
+
+/* Button */
+
+.signin-form button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 13px;
+  background: var(--chocopie);
+  color: var(--butter);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  margin-top: 5px;
+}
+
+.signin-form button:hover {
+  background: #5A403D;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(67, 47, 46, 0.15);
+}
+
+.signin-form button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Messages */
+
+.signin-message {
+  text-align: center;
+  color: var(--chocopie);
+  font-size: 14px;
+  margin-top: 18px;
+}
+
+/* Create account */
+
+.signin-form > p:last-of-type {
+  text-align: center;
+  color: #7d6b64;
+  font-size: 14px;
+  margin-top: 25px;
+}
+
+.signin-form p a {
+  color: var(--chocopie);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.signin-form p a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+
+@media (max-width: 500px) {
+  .signin-page {
+    padding: 15px;
+  }
+
+  .signin-form {
+    padding: 32px 24px;
+  }
+
+  .signin-form h2 {
+    font-size: 26px;
+  }
+}

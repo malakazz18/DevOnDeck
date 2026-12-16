@@ -1,0 +1,363 @@
+
+.recruiter-dashboard {
+  width: 100%;
+  color: #493632;
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.recruiter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.dashboard-date,
+.panel-eyebrow {
+  display: block;
+  color: #95877e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.recruiter-heading h1 {
+  margin: 8px 0;
+  font-family: "Bodoni Moda", Georgia, serif;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 500;
+}
+
+.recruiter-heading h1 em {
+  font-weight: 400;
+}
+
+.recruiter-heading p {
+  color: #83766e;
+  font-size: 14px;
+}
+
+.dashboard-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dashboard-actions button {
+  padding: 11px 16px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #493632;
+  color: #fffaf0;
+  border: 1px solid #493632;
+}
+
+.btn-secondary {
+  background: #fffdf8;
+  color: #493632;
+  border: 1px solid #d9d0c4;
+}
+
+.recruiter-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.recruiter-stat {
+  min-height: 100px;
+  padding: 18px;
+  border: 1px solid #e7dfd3;
+  border-radius: 12px;
+}
+
+.recruiter-stat span {
+  display: block;
+  font-size: 11px;
+  color: #665950;
+}
+
+.recruiter-stat strong {
+  display: block;
+  margin-top: 9px;
+  font-family: "Bodoni Moda", Georgia, serif;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.recruiter-stat.blue {
+  background: #c6dce8;
+}
+
+.recruiter-stat.yellow {
+  background: #fff0b9;
+}
+
+.recruiter-stat.white {
+  background: #fffdf8;
+}
+
+.recruiter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.recruiter-main-column,
+.recruiter-side-column {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.recruiter-panel {
+  padding: 18px;
+  border: 1px solid #e8e0d5;
+  border-radius: 12px;
+  background: #fffdf8;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.recruiter-panel h2 {
+  margin: 5px 0 0;
+  font-family: "Bodoni Moda", Georgia, serif;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.panel-link {
+  border: 0;
+  background: transparent;
+  color: #65534b;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.candidate-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  border-top: 1px solid #eee8df;
+}
+
+.candidate-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #c6dce8;
+  color: #493632;
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.candidate-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.candidate-info {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.candidate-info strong,
+.job-row strong {
+  font-size: 13px;
+}
+
+.candidate-info span,
+.job-row div span {
+  color: #91847b;
+  font-size: 11px;
+}
+
+.candidate-action {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #f8f0d8;
+  color: #493632;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.job-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid #eee8df;
+}
+
+.job-row div {
+  display: grid;
+  gap: 5px;
+}
+
+.job-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #edf1df;
+  color: #596b43;
+  font-size: 10px;
+}
+
+.funnel-item {
+  margin-top: 18px;
+}
+
+.funnel-item > span {
+  font-size: 11px;
+  color: #766b63;
+}
+
+.funnel-item strong {
+  float: right;
+  font-size: 12px;
+}
+
+.funnel-track {
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 20px;
+  background: #eee8df;
+  overflow: hidden;
+}
+
+.funnel-track div {
+  height: 100%;
+  border-radius: 20px;
+  background: #b9d1df;
+}
+
+.funnel-note {
+  margin-top: 16px;
+  color: #968980;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.quick-action {
+  display: block;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid #eee8df;
+  background: transparent;
+  color: #65534b;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.quick-action:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 1000px) {
+  .recruiter-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recruiter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .recruiter-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-actions {
+    width: 100%;
+  }
+
+  .dashboard-actions button {
+    flex: 1;
+  }
+
+  .recruiter-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .recruiter-stat {
+    min-height: 85px;
+    padding: 12px;
+  }
+
+  .recruiter-stat strong {
+    font-size: 25px;
+  }
+}
+
+.dashboard-loading,
+.dashboard-error {
+  padding: 30px;
+  color: #493632;
+}
+
+.dashboard-error {
+  color: #a33d35;
+}
+
+.application-status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #f8efcf;
+  color: #67533b;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.empty-message {
+  padding: 20px 0;
+  color: #94867c;
+  font-size: 13px;
+}
+
+.overview-metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid #eee8df;
+  font-size: 12px;
+}
+
+.overview-metric:last-child {
+  border-bottom: 0;
+}
+
+.overview-metric strong {
+  font-size: 17px;
+  font-family: "Bodoni Moda", Georgia, serif;
+}

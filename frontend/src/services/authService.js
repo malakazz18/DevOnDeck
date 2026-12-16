@@ -1,44 +1,30 @@
+import { apiRoot } from "./profileApi.js";
 
-const API_URL = "http://localhost:8080/api/auth";
-
-// Inscription Developer
-export const registerDeveloper = async (data) => {
-  const response = await fetch(`${API_URL}/register/developer`, {
+async function register(role, data) {
+  const response = await fetch(`${apiRoot}/auth/register/${role}`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(data)
+    headers: { "Content-Type": "application/json", Accept: "application/json, application/problem+json" },
+    body: JSON.stringify(data),
   });
 
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      result.detail || result.message || "Developer registration failed."
-    );
+  const body = (await response.text()).trim();
+  let result = null;
+  if (body) {
+    try {
+      result = JSON.parse(body);
+    } catch {
+      if (response.ok) throw new Error("Unexpected signup response. Try signing in to check your account.");
+    }
   }
 
-  return result;
-};
-
-// Inscription Recruiter
-export const registerRecruiter = async (data) => {
-  const response = await fetch(`${API_URL}/register/recruiter`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(data)
-  });
-
-  const result = await response.json();
-
   if (!response.ok) {
-    throw new Error(
-      result.detail || result.message || "Recruiter registration failed."
-    );
+    const fallback = response.status === 409
+      ? "This email address is already registered."
+      : `Registration failed (HTTP ${response.status}).`;
+    throw new Error(result?.detail || result?.message || fallback);
   }
-
   return result;
-};
+}
+
+export const registerDeveloper = (data) => register("developer", data);
+export const registerRecruiter = (data) => register("recruiter", data);

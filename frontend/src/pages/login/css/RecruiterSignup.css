@@ -52,3 +52,8 @@
 .recruiter-signup .signup-button:hover {
   background: #60423D;
 }
+
+.recruiter-signup .success-message {
+  background: #E5F2E8;
+  color: #356B48;
+}

@@ -1,0 +1,85 @@
+.profile-shell {
+  display:grid; grid-template-columns:210px minmax(0,1fr); min-height:100vh;
+  background:var(--paper); color:var(--chocolate);
+}
+.profile-sidebar { display:flex; flex-direction:column; gap:20px; padding:28px 18px; background:var(--chocolate); color:var(--paper); }
+.profile-sidebar strong,.profile-shell h1,.profile-shell h2,.profile-stats strong { font-family:"Bodoni Moda", Georgia, serif; }
+.profile-sidebar strong { font-size:26px; }
+.profile-sidebar > span,.profile-top,.profile-shell small { font-size:.82rem; }
+.profile-sidebar > a,.profile-shell button,.profile-chips span { border-radius:8px; padding:8px 12px; }
+.profile-sidebar > a { background:var(--butter); color:var(--chocolate); }
+.profile-shell button { background:var(--chocolate); border:1px solid var(--chocolate); color:var(--card); cursor:pointer; }
+.profile-shell button:disabled {opacity:.6;cursor:wait}
+.profile-top,.profile-heading,.profile-actions { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.profile-top { padding:12px 4%; border-bottom:1px solid var(--line); }
+.profile-content { padding:32px 4%; max-width:1600px; margin:auto; }
+.profile-shell h1 { font-size:clamp(32px,4vw,54px); line-height:1.15; margin:8px 0 18px; }
+.profile-stats,.profile-columns,.talent-grid,.directory-layout { display:grid; gap:14px; align-items:start; }
+.profile-stats { grid-template-columns:repeat(4,minmax(0,1fr)); margin:12px 0 18px; }
+.profile-stats > div,.profile-card,.profile-form,.talent-card,.profile-signal { border-radius:14px; background:var(--card); border:1px solid var(--line); padding:20px; overflow-wrap:anywhere; }
+.profile-stats strong { display:block; font-size:32px; }
+.profile-stats > :first-child,.profile-avatar { background:var(--blue); }
+.profile-stats > :nth-child(2),.profile-chips span { background:var(--butter); }
+.profile-columns { grid-template-columns:2fr 1fr; }
+.profile-signal { background:var(--chocolate);color:var(--paper); }
+.profile-details section,.profile-details p,.profile-signal p { margin-top:12px; white-space:pre-line; }
+.profile-details h3 {font-size:1rem}
+.profile-chips,.choices {display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.profile-chips span { color:var(--chocolate);font-size:.82rem; }
+.profile-shell .delete-profile { margin-top:20px; background:transparent;color:var(--chocolate); }
+.profile-form,.work-details { display:grid;gap:15px; }
+.profile-form { max-width:850px; }
+.profile-form label,.work-details label,.directory-layout label,.directory-search { display:grid;gap:5px; }
+.profile-form input:not([type="checkbox"]),.profile-form textarea,.work-details input,.work-details textarea,.directory-layout select,.directory-search input {
+  width:100%;font:inherit;color:var(--chocolate);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:10px;
+}
+.profile-shell fieldset,.work-fields {border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}
+.work-fields {margin-bottom:14px}
+.work-details {margin-top:10px}
+.choices label,.work-fields > label {display:flex;align-items:center;gap:6px}
+.profile-actions {justify-content:flex-start}
+.directory-layout {grid-template-columns:minmax(140px,.7fr) minmax(0,3fr);margin-top:20px}
+.talent-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:12px;align-items:stretch}
+.talent-card {display:block;color:var(--chocolate)}
+.talent-card:hover,.talent-card:focus-visible { border-color:var(--chocolate); }
+.profile-avatar,
+.dev-workspace .workspace-avatar,
+.dev-workspace .avatar,
+.visitor-workspace .visitor-avatar {
+  padding: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.profile-avatar img,
+.dev-workspace .workspace-avatar img,
+.dev-workspace .avatar img,
+.visitor-workspace .visitor-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.edit-photo {
+  display: block;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.profile-avatar { display:inline-flex;align-items:center;justify-content:center;font-size:15px;border-radius:50%;width:42px;height:42px;margin-bottom:8px;font-weight:800; }
+.talent-card > p {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:800px) {
+  .profile-shell,.profile-columns,.directory-layout {grid-template-columns:1fr}
+  .profile-sidebar {flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px}
+  .profile-sidebar > span {display:none}
+  .profile-stats {grid-template-columns:1fr 1fr}
+}
