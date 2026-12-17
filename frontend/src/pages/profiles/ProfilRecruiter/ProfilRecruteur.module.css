@@ -90,3 +90,22 @@
     .page .modifier { width: 100%; min-height: 46px; font-size: 14px; }
     .stats { gap: 10px; }
 }
+
+/* Design C: settings list */
+.entete { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.logo {
+    display: grid; place-items: center; flex: none; width: 64px; height: 64px;
+    border-radius: 16px; background: #432F2E; color: #FEEFB8; font-size: 30px; font-weight: 700;
+}
+.nom { flex: 1; margin: 0; font-family: "Bodoni Moda", Georgia, serif; font-size: 36px; }
+.liste { margin: 0; padding: 8px 28px; background: var(--card, #fffdf7); border-radius: 14px; }
+.ligne { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid #e8e0d2; }
+.ligne:last-child { border-bottom: 0; }
+.ligne dt { color: #6b5a55; }
+.ligne dd { margin: 0; font-weight: 700; white-space: pre-line; overflow-wrap: anywhere; }
+.vide { color: #6b5a55; font-weight: 400; }
+
+@media (max-width: 600px) {
+    .entete { flex-wrap: wrap; }
+    .ligne { grid-template-columns: 1fr; gap: 4px; }
+}

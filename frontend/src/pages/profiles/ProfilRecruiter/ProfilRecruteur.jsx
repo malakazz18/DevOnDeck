@@ -36,6 +36,17 @@ function ProfilRecruteur() {
   const initiale = profil?.companyName?.charAt(0).toUpperCase() || "C";
   const siteValide = profil?.website && /^https?:\/\//i.test(profil.website);
 
+  const lignes = [
+    ["Company name", profil?.companyName],
+    ["Industry", profil?.domain],
+    ["Location", profil?.location],
+    ["About", profil?.description],
+    ["Contact person", [profil?.firstName, profil?.lastName].filter(Boolean).join(" ")],
+    ["Email", profil?.email],
+    ["Phone", profil?.phone],
+    ["Website", profil?.website],
+  ];
+
   return (
     <section className={styles.page}>
       {erreur && <p className={styles.erreur} role="alert">{erreur}</p>}
@@ -45,56 +56,27 @@ function ProfilRecruteur() {
         <>
           <header className={styles.entete}>
             <div className={styles.logo} aria-hidden="true">{initiale}</div>
-
-            <div className={styles.identite}>
-              <span className={styles.surtitre}>Company profile</span>
-              <h1 className={styles.nom}>{profil.companyName}</h1>
-              <p>{profil.domain || "Industry not provided"}</p>
-              <p>{profil.location || "Location not provided"}</p>
-            </div>
-
+            <h1 className={styles.nom}>Company profile</h1>
             <button
               className={styles.modifier}
               onClick={() => { setEnEdition(true); setMessage(""); }}
             >
-              Edit my profile
+              Edit profile
             </button>
           </header>
 
-          <div className={styles.grille}>
-            <article className={styles.carte}>
-              <h2>About the company</h2>
-              <p className={styles.description}>
-                {profil.description || "No description yet."}
-              </p>
-            </article>
-
-            <article className={styles.carte}>
-              <h2>Information</h2>
-              <dl className={styles.infos}>
-                <div>
-                  <dt>Contact person</dt>
-                  <dd>{profil.firstName} {profil.lastName}</dd>
-                </div>
-                <div>
-                  <dt>Email</dt>
-                  <dd>{profil.email}</dd>
-                </div>
-                <div>
-                  <dt>Phone</dt>
-                  <dd>{profil.phone || "Not provided"}</dd>
-                </div>
-                <div>
-                  <dt>Website</dt>
-                  <dd>
-                    {siteValide
-                      ? <a href={profil.website} target="_blank" rel="noreferrer">{profil.website}</a>
-                      : (profil.website || "Not provided")}
-                  </dd>
-                </div>
-              </dl>
-            </article>
-          </div>
+          <dl className={styles.liste}>
+            {lignes.map(([titre, valeur]) => (
+              <div key={titre} className={styles.ligne}>
+                <dt>{titre}</dt>
+                <dd>
+                  {titre === "Website" && siteValide
+                    ? <a href={valeur} target="_blank" rel="noreferrer">{valeur}</a>
+                    : valeur || <span className={styles.vide}>Not added</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </>
       )}
 

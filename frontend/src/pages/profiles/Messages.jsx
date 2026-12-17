@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { sessionRequest } from "../../services/profileApi";
+import { Link } from "react-router-dom";
 import "./messages.css";
 
 async function request(path, method, body) {
@@ -39,6 +40,9 @@ export function RecentMessages() {
   </>;
 }
 
+const initials = (name = "") => name.split(" ").map(word => word[0]).join("").slice(0, 2).toUpperCase();
+const Avatar = ({ name }) => <span className="dm-avatar" aria-hidden="true">{initials(name)}</span>;
+
 function Conversation({ peer, user, onSent }) {
   const [revision, setRevision] = useState(0);
   const { data, error } = useMailbox(String(peer.id), revision);
@@ -65,7 +69,7 @@ function Conversation({ peer, user, onSent }) {
   }
 
   return <section className="dm-thread">
-    <h2>{peer.name || "Conversation"}</h2>
+    <header className="dm-head"><Avatar name={peer.name}/><h2>{peer.name || "Conversation"}</h2></header>
     {error && <p role="alert">{error}</p>}
     <div className="dm-history" ref={list} role="log" aria-label="Conversation">
       {data?.map(message => <article key={message.id} className={message.senderId === user.id ? "dm-mine" : "dm-theirs"}>
@@ -74,8 +78,9 @@ function Conversation({ peer, user, onSent }) {
       </article>)}
       {!error && !data?.length && <p>{data ? "Send the first message." : "Loading conversation…"}</p>}
     </div>
-    <form onSubmit={send}><label>Message<textarea rows={3} maxLength={2000} value={draft} disabled={sending} onChange={e => setDraft(e.target.value)}/></label>
-      {failure && <p role="alert">{failure}</p>}<button disabled={sending || !draft.trim()}>{sending ? "Sending…" : "Send message"}</button>
+    <form onSubmit={send}><textarea aria-label="Message" placeholder="Write a message" rows={1} maxLength={2000} value={draft}
+      onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form.requestSubmit(); } }} disabled={sending} onChange={e => setDraft(e.target.value)}/>
+      {failure && <p role="alert">{failure}</p>}<button disabled={sending || !draft.trim()}>{sending ? "Sending…" : "Send"}</button>
     </form>
   </section>;
 }
@@ -88,15 +93,19 @@ export default function Messages({ user }) {
   const role = user.role === "DEVELOPER" ? "recruiters" : "developers";
   const matches = data?.filter(person => person.name.toLowerCase().includes(query.trim().toLowerCase()));
   const peer = data?.find(person => person.id === selected);
-  return <section className="dm"><h1>Messages</h1><div className="dm-layout">
-    <div className="dm-contacts"><label>Find {role}<input type="search" value={query} onChange={e => setQuery(e.target.value)}/></label>
+  return <section className="dm"><div className="dm-layout">
+    <div className="dm-contacts"><Link className="dm-back" to={user.role === "DEVELOPER" ? "/developer-dashboard" : "/recruiter-dashboard"}>← Back to dashboard</Link><h1>Messages</h1><input type="search" aria-label={"Search " + role} placeholder={"Search " + role} value={query} onChange={e => setQuery(e.target.value)}/>
       {error && <p role="alert">{error}</p>}
       {!error && !matches?.length && <p>{data ? "No matching accounts." : "Loading contacts…"}</p>}
       {matches?.map(person => <button type="button" aria-pressed={selected === person.id} key={person.id} onClick={() => setSelected(person.id)}>
-        <strong>{person.name || "Account " + person.id}</strong>{person.preview && <span>{person.preview}</span>}
+        <Avatar name={person.name}/>
+        <span><strong>{person.name || "Account " + person.id}</strong><small>{person.preview || "No messages yet"}</small></span>
       </button>)}
     </div>
     {peer ? <Conversation key={peer.id} user={user} peer={peer} onSent={() => setRevision(value => value + 1)}/>
       : <p className="dm-prompt">Choose a contact to read or start a conversation.</p>}
+    {peer && <aside className="dm-profile">
+      <Avatar name={peer.name}/><strong>{peer.name}</strong><span>{user.role === "DEVELOPER" ? "Recruiter" : "Developer"}</span>
+    </aside>}
   </div></section>;
 }

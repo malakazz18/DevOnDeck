@@ -1,7 +1,7 @@
 import { useState } from "react";
 import styles from "./DetailsReclamation.module.css";
 import { statuts, libelleStatut } from "../../../data/statutsReclamation.js";
-
+import useVerrouillageDefilement from "../../../hooks/useVerrouillageDefilement";
 function DetailsReclamation(props) {
   const [statut, setStatut] = useState(props.reclamation.status);
 

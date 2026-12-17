@@ -1,5 +1,6 @@
 import { useState } from "react";
 import styles from "./FormulaireProfil.module.css";
+import useVerrouillageDefilement from "../../../hooks/useVerrouillageDefilement";
 
 function FormulaireProfil(props) {
   const [prenom, setPrenom] = useState(props.profil.firstName || "");
