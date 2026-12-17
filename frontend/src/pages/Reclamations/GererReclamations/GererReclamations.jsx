@@ -13,7 +13,6 @@ import styles from "./GererReclamations.module.css";
 function GererReclamations() {
   const navigate = useNavigate();
   const [reclamations, setReclamations] = useState(null);
-  const [filtre, setFiltre] = useState("TOUTES");
   const [selection, setSelection] = useState(null);
   const [erreur, setErreur] = useState("");
   const [message, setMessage] = useState("");
@@ -49,8 +48,6 @@ function GererReclamations() {
   if (!reclamations && !erreur) return <p role="status">Loading…</p>;
 
   const liste = reclamations || [];
-  const affichees = filtre === "TOUTES" ? liste : liste.filter((r) => r.status === filtre);
-  const compter = (valeur) => liste.filter((r) => r.status === valeur).length;
 
   return (
     <div className={styles.page}>
@@ -63,54 +60,31 @@ function GererReclamations() {
       </header>
 
       <section className={styles.container}>
-        <span className={styles.surtitre}>User support</span>
         <h1 className={styles.title}>Complaint management</h1>
-        <p className={styles.intro}>
-          Review the complaints sent by users, track their processing status
-          and update it.
-        </p>
+        
 
         {erreur && <p className={styles.erreur} role="alert">{erreur}</p>}
         {message && <p className={styles.succes} role="status">{message}</p>}
-
-        <div className={styles.stats} role="group" aria-label="Filter by status">
-          <button
-            className={`${styles.stat} ${styles.toutes} ${filtre === "TOUTES" ? styles.actif : ""}`}
-            aria-pressed={filtre === "TOUTES"}
-            onClick={() => setFiltre("TOUTES")}
-          >
-            <span>All</span>
-            <strong>{liste.length}</strong>
-          </button>
-          {statuts.map((s) => (
-            <button
-              key={s.valeur}
-              className={`${styles.stat} ${styles[s.valeur]} ${filtre === s.valeur ? styles.actif : ""}`}
-              aria-pressed={filtre === s.valeur}
-              onClick={() => setFiltre(s.valeur)}
-            >
-              <span>{s.libelle}</span>
-              <strong>{compter(s.valeur)}</strong>
-            </button>
-          ))}
-        </div>
-
-        {affichees.length === 0 && (
-          <p className={styles.vide}>No complaints in this category.</p>
-        )}
-
-        <div className={styles.reclamations}>
-          {affichees.map((r) => (
-            <Reclamation
-              key={r.id}
-              sujet={r.subject}
-              auteur={r.authorName}
-              date={r.createdAt}
-              statut={r.status}
-              onVoir={() => { setSelection(r); setMessage(""); }}
-            />
-          ))}
-        </div>
+<div className={styles.tableau}>
+  {statuts.map((s) => {
+    const colonne = liste.filter((r) => r.status === s.valeur);
+    return (
+      <section key={s.valeur} className={`${styles.colonne} ${styles[s.valeur]}`}>
+        <h2 className={styles.entete}>{s.libelle} · {colonne.length}</h2>
+        {colonne.length === 0 && <p className={styles.vide}>No complaints.</p>}
+        {colonne.map((r) => (
+          <Reclamation
+            key={r.id}
+            sujet={r.subject}
+            auteur={r.authorName}
+            date={r.createdAt}
+            onVoir={() => { setSelection(r); setMessage(""); }}
+          />
+        ))}
+      </section>
+    );
+  })}
+</div>
       </section>
 
       {selection && (
