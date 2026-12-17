@@ -155,17 +155,33 @@ void main() {
     expect(data, startsWith('data:image/jpeg;base64,/9j/'));
     expect(data.length, lessThanOrEqualTo(100000));
   });
-  testWidgets('Sign-in shows required fields on a small screen', (
-    tester,
-  ) async {
+  testWidgets('Both signup forms open from the start screen', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const DevOnDeck());
-    await tester.tap(find.text('Sign in'));
-    await tester.pump();
-    expect(find.text('Enter your email and password.'), findsOneWidget);
+    expect(find.text('Create your account'), findsOneWidget);
+    for (final role in ['Developer', 'Recruiter']) {
+      final choice = find.text("I'm a $role");
+      await tester.ensureVisible(choice);
+      await tester.tap(choice);
+      await tester.pumpAndSettle();
+      expect(find.text('Join as a $role'), findsOneWidget);
+      expect(find.text('Create account'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('Session expiry returns the workspace to signup', (tester) async {
+    final api = SampleApi();
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
+    await tester.pumpAndSettle();
+    expect(find.byType(DeveloperWorkspace), findsOneWidget);
+    api.onExpired!();
+    await tester.pumpAndSettle();
+    expect(find.text('Create your account'), findsOneWidget);
   });
   testWidgets(
     'Developer workspace, directory, chat, CV, profile CRUD and logout',

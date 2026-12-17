@@ -82,15 +82,12 @@ class Api {
           .join()
           .timeout(const Duration(seconds: 30));
       final code = response.statusCode;
-      if (code == 401 && path != '/auth/signin') onExpired?.call();
+      if (code == 401) onExpired?.call();
       if (code < 200 || code >= 300) {
         throw ApiError(switch (code) {
           400 => 'Check the values and try again.',
-          401 =>
-            path == '/auth/signin'
-                ? 'Incorrect email or password.'
-                : 'Please sign in again.',
-          403 => 'Access denied. Please sign in again.',
+          401 => 'Your session has expired.',
+          403 => 'Access denied.',
           404 => 'This item could not be found.',
           409 => 'This profile already exists. Refresh and try again.',
           413 => 'Choose a PDF smaller than 5 MB.',

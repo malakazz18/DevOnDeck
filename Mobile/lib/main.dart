@@ -9,7 +9,11 @@ import 'messages.dart';
 void main() => runApp(const DevOnDeck());
 
 class DevOnDeck extends StatefulWidget {
-  const DevOnDeck({super.key});
+  const DevOnDeck({super.key, this.session});
+
+  /// The authentication flow can supply an existing developer session.
+  final ({Api api, Json user})? session;
+
   @override
   State<DevOnDeck> createState() => _DevOnDeckState();
 }
@@ -22,7 +26,9 @@ class _DevOnDeckState extends State<DevOnDeck> {
   @override
   void initState() {
     super.initState();
-    api = Api()..onExpired = reset;
+    api = widget.session?.api ?? Api();
+    user = widget.session?.user;
+    if (user != null) api.onExpired = reset;
   }
 
   void reset() {
@@ -32,8 +38,30 @@ class _DevOnDeckState extends State<DevOnDeck> {
     setState(() {
       user = null;
       leaving = false;
-      api = Api()..onExpired = reset;
+      api = Api();
     });
+  }
+
+  Future<void> register(Json values) async {
+    final developer = values['role'] == 'DEVELOPER';
+    final data = <String, dynamic>{
+      'email': values['email'],
+      'password': values['password'],
+      'phone': values['phone'],
+      if (developer) ...{
+        'firstName': values['firstName'],
+        'lastName': values['lastName'],
+        'skills': (values['skills'] as List).join(', '),
+        'portfolio': values['portfolio'],
+        // GitHub is not supported by SignupRequest yet.
+      } else
+        'companyName': values['companyName'],
+    };
+    await api.request(
+      developer ? '/auth/register/developer' : '/auth/register/recruiter',
+      method: 'POST',
+      data: data,
+    );
   }
 
   Future<void> logout() async {
@@ -63,167 +91,12 @@ class _DevOnDeckState extends State<DevOnDeck> {
     theme: appTheme,
     navigatorKey: navigator,
     home: user == null
-        ? SignIn(api, (u) => setState(() => user = u))
+        ? SignUp(onRegister: register)
         : DeveloperWorkspace(
             api: api,
             user: user!,
             onSignOut: leaving ? null : logout,
           ),
-  );
-}
-
-class SignIn extends StatefulWidget {
-  final Api api;
-  final ValueChanged<Json> onLogin;
-  const SignIn(this.api, this.onLogin, {super.key});
-  @override
-  State<SignIn> createState() => _SignInState();
-}
-
-class _SignInState extends State<SignIn> {
-  final email = TextEditingController(), password = TextEditingController();
-  String error = '';
-  bool busy = false, hidden = true;
-  @override
-  void dispose() {
-    email.dispose();
-    password.dispose();
-    super.dispose();
-  }
-
-  Future<void> submit() async {
-    if (busy) return;
-    if (email.text.trim().isEmpty || password.text.isEmpty) {
-      setState(() => error = 'Enter your email and password.');
-      return;
-    }
-    setState(() {
-      busy = true;
-      error = '';
-    });
-    try {
-      final user =
-          await widget.api.request(
-                '/auth/signin',
-                method: 'POST',
-                data: {'email': email.text.trim(), 'password': password.text},
-              )
-              as Json;
-      if (user['role'] != 'DEVELOPER') {
-        await widget.api.request('/auth/logout', method: 'POST');
-        throw const ApiError('Please use a developer account.');
-      }
-      if (mounted) widget.onLogin(user);
-    } catch (e) {
-      if (mounted) setState(() => error = e.toString());
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: sky,
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: pad,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: panel([
-              const FittedBox(fit: BoxFit.scaleDown, child: Logo()),
-              const SizedBox(height: 38),
-              Text('Welcome back.', style: titleStyle.copyWith(fontSize: 34)),
-              const Text('Sign in to your developer workspace.'),
-              const SizedBox(height: 24),
-              TextField(
-                controller: email,
-                keyboardType: TextInputType.emailAddress,
-                autocorrect: false,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  prefixIcon: Icon(Icons.mail_outline),
-                ),
-              ),
-              gap,
-              TextField(
-                controller: password,
-                obscureText: hidden,
-                autocorrect: false,
-                enableSuggestions: false,
-                onSubmitted: (_) => submit(),
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    tooltip: hidden ? 'Show password' : 'Hide password',
-                    onPressed: () => setState(() => hidden = !hidden),
-                    icon: Icon(
-                      hidden
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                  ),
-                ),
-              ),
-              if (error.isNotEmpty) ...[
-                gap,
-                Text(
-                  error,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
-              gap,
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: busy ? null : submit,
-                  child: Text(busy ? 'Signing in…' : 'Sign in'),
-                ),
-              ),
-              gap,
-              TextButton(
-                onPressed: busy
-                    ? null
-                    : () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => SignUp(
-                            onRegister: (values) async {
-                              final developer = values['role'] == 'DEVELOPER';
-                              final data = <String, dynamic>{
-                                'email': values['email'],
-                                'password': values['password'],
-                                'phone': values['phone'],
-                                if (developer) ...{
-                                  'firstName': values['firstName'],
-                                  'lastName': values['lastName'],
-                                  'skills': (values['skills'] as List).join(
-                                    ', ',
-                                  ),
-                                  'portfolio': values['portfolio'],
-                                  // GitHub is not supported by SignupRequest yet.
-                                } else
-                                  'companyName': values['companyName'],
-                              };
-                              await widget.api.request(
-                                developer
-                                    ? '/auth/register/developer'
-                                    : '/auth/register/recruiter',
-                                method: 'POST',
-                                data: data,
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                child: const Text("Don't have an account? Sign Up"),
-              ),
-            ], color: paper),
-          ),
-        ),
-      ),
-    ),
   );
 }
 

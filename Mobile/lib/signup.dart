@@ -92,10 +92,6 @@ class SignUp extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                 ],
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Already have an account? Sign In'),
-                ),
               ],
             ),
           ),
@@ -508,7 +504,6 @@ class _SignUpFormState extends State<_SignUpForm> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('Account created'),
-          content: const Text('You can now sign in.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
@@ -876,17 +871,6 @@ class _SignUpFormState extends State<_SignUpForm> {
                       onPressed: busy ? null : submit,
                       child: Text(
                         busy ? 'Creating account...' : 'Create account',
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: busy
-                          ? null
-                          : () => Navigator.of(
-                              context,
-                            ).popUntil((route) => route.isFirst),
-                      child: Text(
-                        'Already have an account? Sign In',
-                        style: TextStyle(color: dark),
                       ),
                     ),
                   ],
