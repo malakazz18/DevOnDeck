@@ -86,6 +86,7 @@ export function Dashboard({ role, children }) {
     catch (err) { setError(err.message); }
   }
   if (developer) return <DeveloperHome user={user} logout={logout} sessionError={error} />;
+  const applications = [];
   const home = "/recruiter-dashboard";
   const links = [["", "Overview"], ["/jobs", "Manage jobs"], ["/offers", "My offers"], ["/create", "Create offer"],
     ["/applications", "Applications"], ["/developers", "Talent search"], ["/messages", "Messages"],
@@ -156,7 +157,19 @@ function DeveloperHome({ user, logout, sessionError }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [section, setPage] = useState("Overview");
-  const page = location.pathname.endsWith("/messages") ? "Messages" : location.pathname.startsWith("/developer-dashboard/developers") ? "Developers" : location.pathname.endsWith("/jobs") ? "Jobs" : location.pathname.endsWith("/reclamations") ? "Add complaint" : section;
+  
+const page = location.pathname.endsWith("/messages")
+  ? "Messages"
+  : location.pathname.startsWith("/developer-dashboard/developers")
+  ? "Developers"
+  : location.pathname.endsWith("/jobs")
+  ? "Jobs"
+  : location.pathname.endsWith("/applications")
+  ? "Applications"
+  : location.pathname.endsWith("/reclamations")
+  ? "Add complaint"
+  : section;
+
   const [activity] = useResource("/workspace");
 
   const [editing, setEditing] = useState(false);
@@ -178,22 +191,42 @@ function DeveloperHome({ user, logout, sessionError }) {
     catch (err) { setMessage(err.message); } finally { setBusy(false); }
   }
   if (p === undefined) return <Feedback state={state} />;
-  function go(next) {
-    navigate(next === "Add complaint" ? "/developer-dashboard/reclamations" : next === "Messages" ? "/developer-dashboard/messages" : next === "Developers" ? "/developer-dashboard/developers" : "/developer-dashboard");
-    setPage(next === "Add complaint" || next === "Developers" || next === "Messages" ? "Overview" : next);
-    setEditing(false);
-    setMessage("");
-  }
+ 
+function go(next) {
+  const routes = {
+    "Add complaint": "/developer-dashboard/reclamations",
+    "Messages": "/developer-dashboard/messages",
+    "Developers": "/developer-dashboard/developers",
+    "Discover jobs": "/developer-dashboard/jobs",
+    "My applications": "/developer-dashboard/applications"
+  };
+
+  navigate(routes[next] || "/developer-dashboard");
+
+  setPage(
+    next === "Add complaint" ||
+    next === "Developers" ||
+    next === "Messages"
+      ? "Overview"
+      : next
+  );
+
+  setEditing(false);
+  setMessage("");
+}
+
   function edit() {
     go("My profile");
     setEditing(true);
   }
   const skills = p ? allSkills(p) : [];
+  const applications = [];
   const completed = [p?.biography, skills.length, p?.education, p?.portfolio, p?.experience || p?.workExperience].filter(Boolean).length;
   return <DeveloperWorkspace user={user} photo={p?.photo} page={page} go={go} edit={edit} logout={logout}>
     {sessionError && <p role="alert">{sessionError}</p>}
     {message && <p role="status">{message}</p>}
-    {page === "Add complaint" ? <EnvoyerReclamation /> : page === "Messages" ? <Messages user={user}/> : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" /> : page === "Jobs" || page === "Applications" ? <Postuler /> : page === "My CV" ? <CvPage /> : page === "My profile" ? <>      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
+    {page === "Add complaint" ? <EnvoyerReclamation /> : page === "Messages" ? <Messages user={user}/> : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" /> : page === "Jobs" ? <Postuler skills={skills} />
+: page === "Applications" ? <MyApplications /> : page === "My CV" ? <CvPage /> : page === "My profile" ? <>      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
         {p && <Details profile={p} />}
         <div className="profile-controls"><button onClick={edit}>{p ? "Edit profile" : "Create profile"}</button>
           {p && <button disabled={busy} onClick={remove}>Delete profile</button>}</div>
