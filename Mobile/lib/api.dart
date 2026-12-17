@@ -13,7 +13,7 @@ class ApiError implements Exception {
   String toString() => message;
 }
 
-/// One in-memory Spring session per signed-in developer.
+/// One in-memory Spring session per signed-in user.
 class Api {
   static const configured = String.fromEnvironment('API_BASE_URL');
   final String base;
@@ -41,6 +41,7 @@ class Api {
     Json? data,
     Uint8List? pdf,
     String? filename,
+    bool rawBytes = false,
   }) async {
     try {
       final csrf = method == 'GET'
@@ -77,13 +78,10 @@ class Api {
           _session = cookie.value.isEmpty ? null : cookie;
         }
       }
-      final text = await response
-          .transform(utf8.decoder)
-          .join()
-          .timeout(const Duration(seconds: 30));
       final code = response.statusCode;
       if (code == 401) onExpired?.call();
       if (code < 200 || code >= 300) {
+        await response.drain<void>().timeout(const Duration(seconds: 30));
         throw ApiError(switch (code) {
           400 => 'Check the values and try again.',
           401 => 'Your session has expired.',
@@ -95,6 +93,19 @@ class Api {
           _ => 'The server could not complete the request ($code).',
         }, code);
       }
+      if (rawBytes) {
+        final bytes = await response
+            .fold<BytesBuilder>(BytesBuilder(copy: false), (buffer, chunk) {
+              buffer.add(chunk);
+              return buffer;
+            })
+            .timeout(const Duration(seconds: 30));
+        return bytes.takeBytes();
+      }
+      final text = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 30));
       if (path == '/auth/logout') _session = null;
       if (path == '/workspace/cv/text') return text;
       return text.isEmpty ? null : jsonDecode(text);
@@ -118,4 +129,24 @@ class Api {
 
   Future<List<Json>> list(String path) async =>
       (await request(path) as List).cast<Json>();
+
+  // DEV-13: recruiter application management.
+  Future<List<Json>> getRecruiterApplications() =>
+      list('/recruiter/applications');
+
+  Future<Json> getApplicationDetails(int id) async =>
+      (await request('/recruiter/applications/$id')) as Json;
+
+  Future<Json> updateApplicationStatus(int id, String status) async =>
+      (await request(
+        '/recruiter/applications/$id/status',
+        method: 'PATCH',
+        data: {'status': status},
+      )) as Json;
+
+  Future<Uint8List> downloadApplicationCV(int id) async =>
+      (await request(
+        '/recruiter/applications/$id/cv',
+        rawBytes: true,
+      )) as Uint8List;
 }
