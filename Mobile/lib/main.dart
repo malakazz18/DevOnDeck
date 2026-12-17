@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
+import 'signup.dart';
 import 'ui.dart';
 import 'profiles.dart';
 import 'cv.dart';
@@ -180,6 +181,43 @@ class _SignInState extends State<SignIn> {
                   onPressed: busy ? null : submit,
                   child: Text(busy ? 'Signing in…' : 'Sign in'),
                 ),
+              ),
+              gap,
+              TextButton(
+                onPressed: busy
+                    ? null
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => SignUp(
+                            onRegister: (values) async {
+                              final developer = values['role'] == 'DEVELOPER';
+                              final data = <String, dynamic>{
+                                'email': values['email'],
+                                'password': values['password'],
+                                'phone': values['phone'],
+                                if (developer) ...{
+                                  'firstName': values['firstName'],
+                                  'lastName': values['lastName'],
+                                  'skills': (values['skills'] as List).join(
+                                    ', ',
+                                  ),
+                                  'portfolio': values['portfolio'],
+                                  // GitHub is not supported by SignupRequest yet.
+                                } else
+                                  'companyName': values['companyName'],
+                              };
+                              await widget.api.request(
+                                developer
+                                    ? '/auth/register/developer'
+                                    : '/auth/register/recruiter',
+                                method: 'POST',
+                                data: data,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                child: const Text("Don't have an account? Sign Up"),
               ),
             ], color: paper),
           ),
