@@ -43,7 +43,7 @@ public class DeveloperWorkspaceController {
     @GetMapping
     public Overview overview(Principal principal) {
         long id = Long.parseLong(principal.getName());
-        return new Overview(activities.countByOwnerIdAndKind(id, Kind.PROFILE_VIEW),
+        return new Overview(activities.sumViews(id, Kind.PROFILE_VIEW),
             activities.findByOwnerIdAndKindNotOrderByIdDesc(id, Kind.PROFILE_VIEW).stream()
                 .map(a -> new Activity(a.getId(), a.getKind(), a.getTitle(), a.getDetail())).toList());
     }

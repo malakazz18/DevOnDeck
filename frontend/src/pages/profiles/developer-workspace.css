@@ -86,12 +86,17 @@
     .job{display:grid;grid-template-columns:35px minmax(0,1fr) auto;gap:9px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
     .job:first-child{border-top:0;padding-top:2px}
     .job-logo{display:grid;place-items:center;width:35px;height:35px;border:1px solid rgba(67,47,46,.08);border-radius:8px;font-family:"Bodoni Moda",Georgia,serif;font-size:15px;font-weight:700}
-    .job-title{margin:0;font-size:12px;font-weight:800;line-height:1.35}
-    .job-meta{margin:2px 0 0;color:var(--muted);font-size:10px}
+    .jobs .job{color:inherit;text-decoration:none;padding-block:15px;overflow-wrap:anywhere}
+    .jobs .job:hover .job-title,.jobs .job:focus-visible .job-title{text-decoration:underline;text-underline-offset:3px}
+    .jobs .job-logo{background:var(--blue)}
+    .jobs .tag-skill{font-size:11px;white-space:normal}
+    .job-title{margin:0;font-size:15px;font-weight:800;line-height:1.35}
+    .job-meta,.match-caption{margin:3px 0 8px;color:#715e57;font-size:12px}
     .tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
     .tag-skill{padding:2px 5px;border:1px solid var(--line);border-radius:4px;background:#f8f3e8;color:#72605a;font-size:9px;white-space:nowrap}
     .job-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-    .match{display:inline-flex;align-items:center;padding:3px 6px;border-radius:99px;background:var(--choco);color:var(--butter);font-size:9px;font-weight:800;white-space:nowrap}
+    .match{display:inline-flex;align-items:center;padding:4px 9px;border-radius:99px;background:var(--butter);color:var(--choco);font-size:12px;font-weight:800;white-space:nowrap}
+    .match[data-complete="true"]{background:var(--choco);color:var(--butter)}
     .salary{font-size:10px;font-weight:800;white-space:nowrap}
     .job-time{color:#a3948d;font-size:9px;white-space:nowrap}
 
@@ -229,5 +234,25 @@
 .dev-workspace .cv-panel { max-width: 850px; }
 .dev-workspace .cv-panel .profile-form { margin: 16px 0; }
 @media (max-width:860px) {
-  .dev-workspace .mobile-workspace-nav { display: block; padding: 10px 18px; }
+  .dev-workspace .mobile-workspace-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .mobile-workspace-nav a { color: var(--choco); font-weight: 700; padding: 10px 0; }
+  .mobile-workspace-nav label { display: flex; align-items: center; gap: 8px; color: var(--muted); min-width: 0; }
+  .mobile-workspace-nav select {
+    min-width: 0;
+    padding: 9px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    color: var(--choco);
+    background: var(--card);
+    font: inherit;
+    font-weight: 700;
+  }
 }

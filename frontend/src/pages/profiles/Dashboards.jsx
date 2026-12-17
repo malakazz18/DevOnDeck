@@ -11,17 +11,57 @@ import ProfileEditor from "./ProfileEditor";
 import "./profiles.css";
 import DeveloperOverview from "./DeveloperOverview";
 import DeveloperWorkspace from "./DeveloperWorkspace";
+import Recruiters from "./Organizations/Recruiters";
+import RecruiterDetails from "./Organizations/RecruiterDetails";
 import ProfilRecruteur from "./ProfilRecruiter/ProfilRecruteur";
-import Postuler from "../Offres/Postuler/Postuler";
-import EnvoyerReclamation from "../Reclamations/EnvoyerReclamation/EnvoyerReclamation";
-function useResource(path, allowMissing = false) {
+import Postuler, { MyApplications } from "../Offres/Postuler/Postuler";
+
+const developerPages = {
+  "Discover jobs": "jobs",
+  "My applications": "applications",
+  Messages: "messages",
+  Developers: "developers",
+  Organizations: "organizations",
+};
+
+function useResource(path, allowMissing = false, refreshMs = 0) {
   const [state, setState] = useState({});
   useEffect(() => {
+    if (!path) return;
     let active = true;
-    profileRequest(path).then(data => { if (active) setState({ path, data }); })
-      .catch(err => { if (active) setState(allowMissing && err.status === 404 ? { path, data: null } : { path, error: err.message }); });
-    return () => { active = false; };
-  }, [path, allowMissing]);
+    let loading = false;
+    async function load() {
+      if (!active || loading) return;
+      loading = true;
+      try {
+        const data = await profileRequest(path);
+        if (active) setState({ path, data });
+      } catch (err) {
+        if (!active) return;
+        const failure = allowMissing && err.status === 404 ? { path, data: null } : { path, error: err.message };
+        setState(previous => refreshMs && previous.path === path && previous.data ? previous : failure);
+      } finally {
+        loading = false;
+      }
+    }
+    // Skip a discarded StrictMode effect before issuing a counted profile request.
+    queueMicrotask(load);
+    function refresh() {
+      if (!document.hidden) load();
+    }
+    let timer;
+    if (refreshMs) {
+      timer = window.setInterval(refresh, refreshMs);
+      window.addEventListener("focus", refresh);
+      document.addEventListener("visibilitychange", refresh);
+    }
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [path, allowMissing, refreshMs]);
   return [state.path === path ? state : {}, data => setState({ path, data })];
 }
 
@@ -37,7 +77,6 @@ export function Dashboard({ role, children }) {
   if (!session.data) return <Feedback state={session} />;
   const user = session.data;
   const developer = user.role === "DEVELOPER";
-  const home = developer ? "/developer-dashboard" : "/recruiter-dashboard";
   if (role !== user.role) return <Navigate to="/" replace />;
   if (role === "ADMIN") return children;
   async function logout() {
@@ -98,7 +137,7 @@ export function Dashboard({ role, children }) {
   ) : pathname.endsWith("/offers") ? (
     <OffersList />
   ) : pathname.startsWith("/recruiter-dashboard/developers") ? (
-    <DeveloperDirectory base="/recruiter-dashboard" />
+    <DeveloperDirectory base="/recruiter-dashboard/developers" />
   ) : (
     <RecruiterOverview user={user} />
   )}
@@ -127,12 +166,16 @@ function Details({ profile: p }) {
   </article>;
 }
 function DeveloperHome({ user, logout, sessionError }) {
+  const { id } = useParams();
   const [state, setProfile] = useResource("/profiles/me", true);
   const navigate = useNavigate();
   const location = useLocation();
-  const [section, setPage] = useState("Overview");
-  const page = location.pathname.endsWith("/messages") ? "Messages" : location.pathname.startsWith("/developer-dashboard/developers") ? "Developers" : location.pathname.endsWith("/jobs") ? "Jobs" : section;
-  const [activity] = useResource("/workspace");
+  const segment = location.pathname.split("/")[2];
+  const page = Object.keys(developerPages).find(label => developerPages[label] === segment)
+    || location.state?.section || "Overview";
+  const [activity] = useResource(page === "Overview" || page === "Notifications" ? "/workspace" : null,
+    false, page === "Overview" ? 15000 : 0);
+  const [applications] = useResource(page === "Overview" ? "/applications/mine" : null);
 
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -154,8 +197,9 @@ function DeveloperHome({ user, logout, sessionError }) {
   }
   if (p === undefined) return <Feedback state={state} />;
   function go(next) {
-    navigate(next === "Messages" ? "/developer-dashboard/messages" : next === "Developers" ? "/developer-dashboard/developers" : "/developer-dashboard");
-    setPage(next === "Developers" || next === "Messages" ? "Overview" : next);
+    const route = developerPages[next];
+    if (route) navigate("/developer-dashboard/" + route);
+    else navigate("/developer-dashboard", { state: { section: next } });
     setEditing(false);
     setMessage("");
   }
@@ -168,27 +212,40 @@ function DeveloperHome({ user, logout, sessionError }) {
   return <DeveloperWorkspace user={user} photo={p?.photo} page={page} go={go} edit={edit} logout={logout}>
     {sessionError && <p role="alert">{sessionError}</p>}
     {message && <p role="status">{message}</p>}
-    {page === "Messages" ? <Messages user={user}/> : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" /> : page === "Jobs" || page === "Applications" ? <Postuler /> : page === "My CV" ? <CvPage /> : page === "My profile" ? <>      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
+    {page === "Messages" ? <Messages user={user}/>
+      : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" ownId={p?.id} />
+      : page === "Organizations" ? (id ? <RecruiterDetails key={id} /> : <Recruiters />)
+      : page === "Discover jobs" ? <Postuler skills={skills} />
+      : page === "My applications" ? <MyApplications />
+      : page === "My CV" ? <CvPage />
+      : page === "My profile" ? <>
+      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
         {p && <Details profile={p} />}
         <div className="profile-controls"><button onClick={edit}>{p ? "Edit profile" : "Create profile"}</button>
           {p && <button disabled={busy} onClick={remove}>Delete profile</button>}</div>
       </>}
     </> : !activity.data ? <Feedback state={activity}/> : page === "Notifications" ? <section className="card"><h2>Notifications</h2>{activity.data.entries.some(a => a.kind === "NOTIFICATION") ? activity.data.entries.filter(a => a.kind === "NOTIFICATION").map(a => <article key={a.id}><strong>{a.title}</strong><p>{a.detail}</p></article>) : <p>No notifications yet.</p>}</section>
-      : <DeveloperOverview activity={activity.data} user={user} today={today} skills={skills} score={completed * 20} edit={edit} go={go} page={page} />}
+      : <DeveloperOverview activity={activity.data} applications={applications} user={user} today={today} skills={skills} score={completed * 20} edit={edit} go={go} page={page} />}
   </DeveloperWorkspace>;
 }
 function CvPage() {
   const [state] = useResource("/workspace/cv");
   return state.data ? <DeveloperCv saved={state.data} /> : <Feedback state={state} />;
 }
-function DeveloperDirectory({ base }) {
+function DeveloperDirectory({ base, ownId }) {
   const { id } = useParams();
   const [state] = useResource(id ? "/profiles/" + id : "/profiles");
   const [query, setQuery] = useState("");
   const [skill, setSkill] = useState("");
+  if (id) return <>
+    <Link className="directory-back" to={base}>← All developers</Link>
+    {state.data ? <>
+      <h1>{state.data.firstName} {state.data.lastName}</h1>
+      <Details profile={state.data} />
+    </> : <Feedback state={state}/>}
+  </>;
   if (!state.data) return <Feedback state={state} />;
-  if (id) return <><Link to={base}>← All developers</Link><h1>{state.data.firstName} {state.data.lastName}</h1><Details profile={state.data} /></>;
-  const directory = state.data;
+  const directory = state.data.filter(profile => profile.id !== ownId);
   const results = directory.filter(p => {
     const tags = allSkills(p);
     const text = [p.firstName, p.lastName, p.biography, p.portfolio, ...tags].join(" ").toLowerCase();
@@ -199,11 +256,12 @@ function DeveloperDirectory({ base }) {
     <div className="directory-layout"><aside><label>Skill<select value={skill} onChange={e => setSkill(e.target.value)}><option value="">All skills</option>
       {[...new Set(directory.flatMap(allSkills))].sort().map(s => <option key={s}>{s}</option>)}</select></label></aside>
       <section><p>{results.length} {results.length === 1 ? "developer" : "developers"}</p><div className="talent-grid">
-        {results.map(p => <Link className="talent-card" key={p.id} to={(base === "/recruiter-dashboard" ? base + "/developers" : base) + "/" + p.id}>
+        {results.map(p => <Link className="talent-card" key={p.id} to={base + "/" + p.id}>
           <span className="profile-avatar">
             {p.photo ? <img src={p.photo} alt="" loading="lazy"/> : (p.firstName?.[0] || "") + (p.lastName?.[0] || "")}
           </span>
           <h2>{p.firstName} {p.lastName}</h2>
-          <p>{p.biography || "Developer"}</p><Chips items={allSkills(p)} /></Link>)}</div>
+          <p>{p.biography || "Developer"}</p><Chips items={allSkills(p)} />
+          <span className="profile-open">View profile →</span></Link>)}</div>
         {!results.length && <p>{directory.length ? "No developers match these filters." : "No developer profiles yet."}</p>}</section></div></>;
 }

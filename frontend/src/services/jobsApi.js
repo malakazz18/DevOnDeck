@@ -4,7 +4,7 @@ import { sessionRequest } from "./profileApi";
 const messages = {
   400: "Please check the fields. To apply, your CV must be saved in “My CV”.",
   403: "You are not allowed to perform this action.",
-  404: "This offer was not found (it may have been deleted).",
+  404: "This offer is no longer available.",
   409: "You have already applied to this offer.",
 };
 
@@ -28,3 +28,5 @@ export const getAllJobs = () => call("/jobs");
 export const getMyApplications = () => call("/applications/mine");
 export const applyToJob = (jobId, coverLetter) =>
   call("/applications", "POST", { jobId, coverLetter });
+export const applyToOffer = (offerId, coverLetter) =>
+  call("/applications", "POST", { offerId, coverLetter });

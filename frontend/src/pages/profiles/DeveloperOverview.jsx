@@ -1,40 +1,61 @@
+import { Link } from "react-router-dom";
 import { RecentMessages } from "./Messages";
+import useJobMatches from "./useJobMatches";
 
 function Tags({ items }) {
   return <div className="tags">{items.map(tag => <span key={tag} className="tag-skill">{tag}</span>)}</div>;
 }
 
-export default function DeveloperOverview({ user, today, skills, score, edit, go, page, activity }) {
-  const entries = kind => activity.entries.filter(entry => entry.kind === kind);
-  const jobs = entries("MATCHING_JOB");
-  const applications = entries("APPLICATION");
-  const stats = [["Profile views", activity.profileViews], ["Matching jobs", jobs.length], ["Applications", applications.length], ["Interviews", entries("INTERVIEW").length]];
-  function rows(items, empty) {
-    if (!items.length) return <p className="activity-empty">{empty}</p>;
-    return items.map(item => <article className="activity-row" key={item.id}><h3>{item.title}</h3>{item.detail && <p>{item.detail}</p>}</article>);
-  }
+export default function DeveloperOverview({ user, today, skills, score, edit, go, page, activity, applications }) {
+  const { listings, error, warning, explanation } = useJobMatches(skills);
+  const jobs = listings?.filter(job => job.percent > 0);
+  const stats = [["Profile views", activity.profileViews], ["Matching jobs", jobs?.length ?? "—"],
+    ["Applications", applications.data?.length ?? "—"], ["Interviews", activity.entries.filter(a => a.kind === "INTERVIEW").length]];
   return <div className="overview" data-section={page}>
     <header className="dash-head">
       <div><p className="auth-kicker">{today}</p><h1>Hello, <em>{user.firstName || "developer"}.</em></h1>
         <p className="dash-lede">Manage your profile, CV and job activity.</p></div>
       <div className="dash-actions">
         <button className="btn btn-outline btn-small" onClick={edit}>Edit my profile</button>
-        <button className="btn btn-primary btn-small" onClick={() => go("Jobs")}>View jobs →</button>
+        <button className="btn btn-primary btn-small" onClick={() => go("Discover jobs")}>Discover jobs →</button>
       </div>
     </header>
     <div className="stats">{stats.map(([title, value]) =>
-      <div key={title} className="stat"><div className="stat-label">{title}</div><div className="stat-value">{value}</div>
+      <div key={title} className="stat"><div className="stat-label">{title}</div><div className="stat-value" aria-live={title === "Profile views" ? "polite" : undefined}>{value}</div>
         </div>)}</div>
     <div className="dash-grid">
       <div className="stack">
         <section className="card jobs">
           <div className="card-head"><div><span className="card-kicker">Selected for you</span><h2>Recommended jobs</h2></div>
-            <button className="text-link" onClick={() => go("Jobs")}>View all →</button></div>
-          {rows(jobs, "No matching jobs yet.")}
+            <button className="text-link" onClick={() => go("Discover jobs")}>View all →</button></div>
+          {error && <p role="alert">{error}</p>}
+          {warning && <p role="status">{warning}</p>}
+          {!error && !jobs && <p role="status">Finding matches…</p>}
+          {jobs && <p className="match-caption">{explanation}</p>}
+          {jobs?.length === 0 && <p className="activity-empty">No matching jobs yet.</p>}
+          {jobs?.slice(0, 3).map(job =>
+            <Link key={job.key} className="job" to={"/developer-dashboard/jobs?job=" + job.key}>
+              <span className="job-logo" aria-hidden="true">{job.companyName?.[0]}</span>
+              <div>
+                <h3 className="job-title">{job.title}</h3>
+                <p className="job-meta">{[job.companyName, job.location, job.contractType].filter(Boolean).join(" · ")}</p>
+                <Tags items={job.matched} />
+              </div>
+              <div className="job-right">
+                <span className="match" data-complete={!job.missing.length}>{job.percent}% match</span>
+                <span className="text-link">View offer →</span>
+              </div>
+            </Link>)}
         </section>
         <section className="card applications">
-          <div className="card-head"><div><span className="card-kicker">Tracking</span><h2>Your applications</h2></div></div>
-          {rows(applications, "No applications yet.")}
+          <div className="card-head"><div><span className="card-kicker">Tracking</span><h2>My applications</h2></div>
+            <button className="text-link" onClick={() => go("My applications")}>View all →</button></div>
+          {applications.error && <p role="alert">{applications.error}</p>}
+          {applications.data?.length === 0 && <p className="activity-empty">No applications yet.</p>}
+          {applications.data?.slice(0, 3).map(item =>
+            <article className="activity-row" key={item.id}>
+              <h3>{item.jobTitle}</h3><p>{item.companyName} · {item.status}</p>
+            </article>)}
         </section>
         {page === "Overview" && <section className="card"><div className="card-head"><h2>My CV</h2><button className="text-link" onClick={() => go("My CV")}>Write or import CV →</button></div></section>}
       </div>

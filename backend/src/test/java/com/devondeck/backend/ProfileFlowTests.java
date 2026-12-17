@@ -1,5 +1,6 @@
 package com.devondeck.backend;
 
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +49,86 @@ class ProfileFlowTests {
     }
 
     @Autowired jakarta.persistence.EntityManager entityManager;
+
+    @Test
+    void organizationProfileOnlyShowsItsOwnOpenOffers() throws Exception {
+        var developer = registerAndLogin("developer");
+        var recruiter = registerAndLogin("recruiter");
+        var other = registerAndLogin("recruiter");
+        long company = entityManager.createQuery("select r.id from Recruiter r where r.user.id = :user", Long.class)
+                .setParameter("user", accountId(recruiter)).getSingleResult();
+        String path = "/api/recruiters/" + company;
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/recruiters/-1").session(developer)).andExpect(status().isNotFound());
+        mvc.perform(get(path).session(developer)).andExpect(jsonPath("$.jobs").isEmpty());
+
+        String offer = """
+            {"title":"Backend engineer","companyName":"Example","contractType":"CDI",
+             "description":"Build APIs","requiredSkills":["Java"],"status":"%s","deadline":"%s"}
+            """;
+        for (var owner : List.of(recruiter, other)) {
+            mvc.perform(csrf(post("/api/offers"), owner).contentType("application/json")
+                    .content(offer.formatted("PUBLISHED", "2099-12-31"))).andExpect(status().isCreated());
+        }
+        mvc.perform(csrf(post("/api/offers"), recruiter).contentType("application/json")
+                .content(offer.formatted("DRAFT", "2099-12-31"))).andExpect(status().isCreated());
+        mvc.perform(csrf(post("/api/offers"), recruiter).contentType("application/json")
+                .content(offer.formatted("PUBLISHED", "2001-01-01"))).andExpect(status().isCreated());
+        mvc.perform(get(path).session(developer)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.companyName").value("Example"))
+                .andExpect(jsonPath("$.jobs.length()").value(1))
+                .andExpect(jsonPath("$.jobs[0].title").value("Backend engineer"))
+                .andExpect(jsonPath("$.user").doesNotExist()).andExpect(jsonPath("$.email").doesNotExist());
+        mvc.perform(get("/api/recruiter/dashboard").session(recruiter))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.activeJobs").value(1));
+
+        var legacyJob = new com.devondeck.backend.entity.Job();
+        legacyJob.setTitle("Existing job");
+        legacyJob.setRecruiter(entityManager.getReference(com.devondeck.backend.entity.Recruiter.class, company));
+        entityManager.persist(legacyJob);
+        mvc.perform(get("/api/recruiter/dashboard").session(recruiter))
+                .andExpect(jsonPath("$.activeJobs").value(2));
+        mvc.perform(get("/api/recruiter/dashboard").session(other))
+                .andExpect(jsonPath("$.activeJobs").value(1));
+    }
+
+    @Test
+    void developersApplyToPublishedOffersAndOnlyTheOwnerReceivesThem() throws Exception {
+        var developer = registerAndLogin("developer");
+        var recruiter = registerAndLogin("recruiter");
+        var other = registerAndLogin("recruiter");
+        var created = mvc.perform(csrf(post("/api/offers"), recruiter).contentType("application/json")
+                .content("""
+                    {"title":"Mobile engineer","companyName":"Example","contractType":"CDI",
+                     "description":"Build apps","requiredSkills":["Dart"],"status":"PUBLISHED"}
+                    """)).andExpect(status().isCreated()).andReturn();
+        long id = json.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+        var body = "{\"offerId\":" + id + ",\"coverLetter\":\"I build apps.\"}";
+        String path = "/api/applications";
+        mvc.perform(csrf(post(path), developer).contentType("application/json").content(body))
+                .andExpect(status().isBadRequest());
+        mvc.perform(csrf(put("/api/workspace/cv"), developer).contentType("application/json")
+                .content("{\"skills\":\"Dart\"}")).andExpect(status().isOk());
+        mvc.perform(csrf(post(path), developer).contentType("application/json").content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.offerId").value(id))
+                .andExpect(jsonPath("$.jobTitle").value("Mobile engineer"));
+        mvc.perform(csrf(post(path), developer).contentType("application/json").content(body))
+                .andExpect(status().isConflict());
+        mvc.perform(csrf(post(path), developer).contentType("application/json")
+                .content("{\"jobId\":1,\"offerId\":" + id + "}")).andExpect(status().isBadRequest());
+        mvc.perform(get(path + "/mine").session(developer)).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].companyName").value("Example"));
+        mvc.perform(get("/api/recruiter/dashboard").session(recruiter))
+                .andExpect(jsonPath("$.totalApplications").value(1))
+                .andExpect(jsonPath("$.inProgress").value(1))
+                .andExpect(jsonPath("$.recentApplications[0].jobTitle").value("Mobile engineer"));
+        mvc.perform(get("/api/recruiter/dashboard").session(other))
+                .andExpect(jsonPath("$.totalApplications").value(0));
+        mvc.perform(csrf(patch("/api/offers/" + id + "/status?value=CLOSED"), recruiter))
+                .andExpect(status().isOk());
+        mvc.perform(csrf(post(path), developer).contentType("application/json").content(body))
+                .andExpect(status().isNotFound());
+    }
 
     @Test
     void developerAndRecruiterExchangePrivateMessages() throws Exception {
@@ -150,13 +231,21 @@ class ProfileFlowTests {
         mvc.perform(get("/api/profiles").session(recruiter)).andExpect(status().isOk())
                 .andExpect(jsonPath(row + ".workExperience.role").value(org.hamcrest.Matchers.hasItem("Intern")))
                 .andExpect(jsonPath(row + ".email").isEmpty());
+        mvc.perform(get("/api/profiles/" + id).session(developer)).andExpect(status().isOk());
+        mvc.perform(get("/api/workspace").session(developer)).andExpect(jsonPath("$.profileViews").value(0));
         mvc.perform(get("/api/profiles/" + id).session(recruiter)).andExpect(jsonPath("$.featuredLanguages[0]").value("Python"))
                 .andExpect(jsonPath("$.password").doesNotExist()).andExpect(jsonPath("$.email").doesNotExist());
+        mvc.perform(get("/api/workspace").session(developer)).andExpect(jsonPath("$.profileViews").value(1));
         mvc.perform(csrf(post(ME), developer).contentType("application/json").content(PROFILE)).andExpect(status().isConflict());
         mvc.perform(get("/api/profiles/" + id).session(recruiter)).andExpect(status().isOk());
-        mvc.perform(get("/api/workspace").session(developer)).andExpect(jsonPath("$.profileViews").value(1));
+        mvc.perform(get("/api/workspace").session(developer)).andExpect(jsonPath("$.profileViews").value(2));
+        mvc.perform(get("/api/profiles/" + id).session(other)).andExpect(status().isOk());
+        mvc.perform(get("/api/workspace").session(developer)).andExpect(jsonPath("$.profileViews").value(3))
+                .andExpect(jsonPath("$.entries").isEmpty());
+        mvc.perform(get("/api/workspace").session(other)).andExpect(jsonPath("$.profileViews").value(0));
         mvc.perform(csrf(delete(ME), developer)).andExpect(status().isNoContent());
         mvc.perform(get("/api/profiles/" + id).session(recruiter)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/workspace").session(developer)).andExpect(jsonPath("$.profileViews").value(3));
         mvc.perform(csrf(post(ME), developer).contentType("application/json").content(PROFILE)).andExpect(status().isCreated());
         mvc.perform(csrf(post("/api/auth/logout"), developer)).andExpect(status().isNoContent());
         assertTrue(developer.isInvalid());

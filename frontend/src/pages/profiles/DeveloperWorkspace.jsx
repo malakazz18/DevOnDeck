@@ -14,6 +14,7 @@ export default function DeveloperWorkspace({ user, photo, page, go, edit, logout
   function nav(label) {
     return <button
       className={"nav-item" + (page === label ? " active" : "")}
+      aria-current={page === label ? "page" : undefined}
       onClick={() => go(label)}
     >
       {label}
@@ -36,8 +37,8 @@ export default function DeveloperWorkspace({ user, photo, page, go, edit, logout
         <nav className="app-nav" aria-label="Workspace navigation">
           <span className="nav-label">Workspace</span>
           {nav("Overview")}
-          {nav("Jobs")}
-          {nav("Applications")}
+          {nav("Discover jobs")}
+          {nav("My applications")}
           {nav("Messages")}
           {nav("Developers")}
           {nav("Organizations")}
@@ -92,8 +93,8 @@ export default function DeveloperWorkspace({ user, photo, page, go, edit, logout
             <select value={page} onChange={e => go(e.target.value)}>
               {[
                 "Overview",
-                "Jobs",
-                "Applications",
+                "Discover jobs",
+                "My applications",
                 "Messages",
                 "Developers",
                 "Organizations",

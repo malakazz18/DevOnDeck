@@ -30,7 +30,9 @@ export async function getDevelopers() {
     skills: [...new Set([
       ...(developer.skills ? developer.skills.split(",").map(skill => skill.trim()) : []),
       ...(developer.featuredLanguages || []),
-      ...(developer.frameworks || [])
+      ...(developer.otherLanguages || []),
+      ...(developer.frameworks || []),
+      ...(developer.libraries || [])
     ].filter(Boolean))]
   }));
 }

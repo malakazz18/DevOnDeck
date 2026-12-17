@@ -33,8 +33,11 @@
 .infos { display: flex; flex-wrap: wrap; gap: 6px; }
 .puce { padding: 3px 8px; border-radius: 4px; background: #f5ead5; color: #7c6544; font-size: 11px; font-weight: 800; }
 
-.competences { display: flex; flex-wrap: wrap; gap: 5px; }
+.score, .competences { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.score { gap: 10px; border-top: 1px solid rgba(67, 47, 46, 0.14); padding-top: 12px; }
+.competences span.found { background: #e5efdd; color: #365335; border-color: #cdddc2; }
 .competences span {
+    overflow-wrap: anywhere;
     padding: 3px 7px;
     border: 1px solid rgba(67, 47, 46, 0.22);
     border-radius: 4px;

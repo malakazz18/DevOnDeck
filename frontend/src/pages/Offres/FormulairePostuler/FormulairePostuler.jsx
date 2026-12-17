@@ -5,18 +5,27 @@ import useVerrouillageDefilement from "../../../hooks/useVerrouillageDefilement"
 function FormulairePostuler(props) {
   const [lettre, setLettre] = useState("");
   const [erreur, setErreur] = useState("");
+  const [sending, setSending] = useState(false);
 
   // Phone: the page behind stops scrolling, Esc closes the popup
-  useVerrouillageDefilement(props.onAnnuler);
+  useVerrouillageDefilement(() => { if (!sending) props.onAnnuler(); });
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (sending) return;
 
     if (lettre.length > 3000) {
       setErreur("The cover letter must not exceed 3000 characters");
       return;
     }
-    props.onEnvoyer(lettre);
+    setSending(true);
+    setErreur("");
+    try {
+      await props.onEnvoyer(lettre);
+    } catch (error) {
+      setErreur(error.message);
+      setSending(false);
+    }
   }
 
   return (
@@ -42,20 +51,23 @@ function FormulairePostuler(props) {
             rows="7"
             className={erreur ? styles.inputError : ""}
             value={lettre}
+            disabled={sending}
             onChange={(e) => { setLettre(e.target.value); setErreur(""); }}
             placeholder="Introduce yourself in a few lines"
           />
           <span className={styles.compteur}>{lettre.length} / 3000</span>
-          {erreur && <span className={styles.errorMessage}>{erreur}</span>}
+          {erreur && <span role="alert" className={styles.errorMessage}>{erreur}</span>}
         </div>
 
         <p className={styles.note}>
-          Your CV saved in “My CV” will be sent with your application.
+          Save your CV in “My CV” before applying.
         </p>
 
         <div className={styles.buttons}>
-          <button type="submit" className={styles.submitButton}>Send my application</button>
-          <button type="button" className={styles.resetButton} onClick={props.onAnnuler}>Cancel</button>
+          <button type="submit" disabled={sending} className={styles.submitButton}>
+            {sending ? "Sending…" : "Send my application"}
+          </button>
+          <button type="button" disabled={sending} className={styles.resetButton} onClick={props.onAnnuler}>Cancel</button>
         </div>
       </form>
     </div>

@@ -1,6 +1,7 @@
 import Logo from "../../components/Logo";
 import ExperienceFields from "../profiles/ExperienceFields";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import PhoneInput, {
   isValidPhoneNumber
 } from "react-phone-number-input";
@@ -22,7 +23,8 @@ import {
 } from "../../services/authService";
 function Signup() {
   // Rôle choisi : developer ou recruiter
-  const [role, setRole] = useState(initialRole);
+  const [params] = useSearchParams();
+  const [role, setRole] = useState(() => params.get("role") === "recruiter" ? "recruiter" : initialRole);
   // Informations du formulaire
   const [formData, setFormData] = useState({
     ...initialFormData,

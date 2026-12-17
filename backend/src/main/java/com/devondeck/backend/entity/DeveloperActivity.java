@@ -16,6 +16,9 @@ public class DeveloperActivity {
     private User viewer;
     @Enumerated(EnumType.STRING) @Column(nullable = false)
     private Kind kind;
+    // Each existing PROFILE_VIEW row represents one visit before repeat visits were tracked.
+    @Column(name = "view_count", nullable = false, columnDefinition = "bigint default 1")
+    private long viewCount = 1;
     private String title;
     @Column(length = 2000)
     private String detail;

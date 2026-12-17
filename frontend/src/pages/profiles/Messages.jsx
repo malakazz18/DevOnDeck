@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { sessionRequest } from "../../services/profileApi";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "./messages.css";
 
 async function request(path, method, body) {
@@ -86,7 +86,8 @@ function Conversation({ peer, user, onSent }) {
 }
 
 export default function Messages({ user }) {
-  const [selected, setSelected] = useState(null);
+  const { state } = useLocation();
+  const [selected, setSelected] = useState(state?.contactId ?? null);
   const [query, setQuery] = useState("");
   const [revision, setRevision] = useState(0);
   const { data, error } = useMailbox("contacts", revision);

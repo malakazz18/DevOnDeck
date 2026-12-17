@@ -1,95 +1,130 @@
 import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import useJobMatches from "../../profiles/useJobMatches";
 import Offre from "../Offre/Offre.jsx";
 import FormulairePostuler from "../FormulairePostuler/FormulairePostuler.jsx";
-import { getAllJobs, getMyApplications, applyToJob } from "../../../services/jobsApi.js";
+import { getMyApplications, applyToJob, applyToOffer } from "../../../services/jobsApi.js";
 import styles from "./Postuler.module.css";
 
 const libellesStatut = { SENT: "Sent" };
 
 // DEV-6: apply to job offers
 // DEV-24: mobile version (one-column grid, full-screen form panel)
-function Postuler() {
-  const [offres, setOffres] = useState(null);
-  const [candidatures, setCandidatures] = useState([]);
+function Postuler({ skills }) {
+  const [params] = useSearchParams();
+  const selected = params.get("job");
+  const { listings, error, explanation, warning } = useJobMatches(skills);
+  const offres = selected ? listings?.filter(job => job.key === selected) : listings;
+  const [candidatures, setCandidatures] = useState(null);
   const [offreChoisie, setOffreChoisie] = useState(null);
   const [erreur, setErreur] = useState("");
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    Promise.all([getAllJobs(), getMyApplications()])
-      .then(([listeOffres, listeCandidatures]) => {
-        setOffres(listeOffres);
-        setCandidatures(listeCandidatures);
-      })
-      .catch((e) => setErreur(e.message));
+    let active = true;
+    getMyApplications()
+      .then(data => { if (active) setCandidatures(data); })
+      .catch(e => { if (active) setErreur(e.message); });
+    return () => { active = false; };
   }, []);
 
-  // ids of the offers I already applied to
-  const dejaPostule = candidatures.map((c) => c.jobId);
+  const dejaPostule = new Set(candidatures?.map(c =>
+    c.offerId != null ? "offer-" + c.offerId : "job-" + c.jobId));
 
   async function envoyer(lettre) {
     setErreur("");
     setMessage("");
-    try {
-      await applyToJob(offreChoisie.id, lettre);
-      setMessage("Application sent for “" + offreChoisie.title + "”.");
-      setOffreChoisie(null);
-      setCandidatures(await getMyApplications());
-    } catch (e) {
-      setOffreChoisie(null);
-      setErreur(e.message);
-    }
+    const apply = offreChoisie.source === "offer" ? applyToOffer : applyToJob;
+    const candidature = await apply(offreChoisie.id, lettre);
+    setCandidatures(previous => [candidature, ...(previous || [])]);
+    setMessage("Application sent for “" + offreChoisie.title + "”.");
+    setOffreChoisie(null);
     // On phones the page is long: scroll up to see the confirmation
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  if (!offres && !erreur) return <p role="status">Loading…</p>;
+  if (error) return <p role="alert">{error}</p>;
+  if (!offres) return <p role="status">Loading…</p>;
 
   return (
     <section className={styles.page}>
       <header className={styles.entete}>
-        <span className={styles.surtitre}>Opportunities</span>
-        <h1 className={styles.titre}>Job offers</h1>
-        <p className={styles.intro}>
-          Browse the published offers and apply in a few clicks.
-          Your saved CV is sent with your application.
-        </p>
+        {selected ? <Link className={styles.back} to="/developer-dashboard/jobs">← All offers</Link>
+          : <span className={styles.surtitre}>Opportunities</span>}
+        <h1 className={styles.titre}>{selected ? "Job offer" : "Discover jobs"}</h1>
+        <p className={styles.intro}>{explanation}</p>
+        {warning && <p role="status">{warning}</p>}
       </header>
 
       {erreur && <p className={styles.erreur} role="alert">{erreur}</p>}
       {message && <p className={styles.succes} role="status">{message}</p>}
 
-      {offres && offres.length === 0 && (
-        <p className={styles.vide}>No offers available at the moment.</p>
+      {offres.length === 0 && (
+        <p className={styles.vide}>{selected ? "This offer is no longer available." : "No offers available at the moment."}</p>
       )}
-      {offres && offres.length > 0 && (
+      {!selected && offres.length > 0 && (
         <p className={styles.compte}>
           {offres.length} offer{offres.length > 1 ? "s" : ""} available
         </p>
       )}
 
-      <div className={styles.offres}>
-        {(offres || []).map((offre) => (
+      <div className={selected ? styles.detail : styles.offres}>
+        {offres.map((offre) => (
           <Offre
-            key={offre.id}
+            key={offre.key}
             titre={offre.title}
             entreprise={offre.companyName}
             lieu={offre.location}
             contrat={offre.contractType}
             mode={offre.workMode}
-            competences={offre.requiredSkills}
+            match={offre}
+            detail={Boolean(selected)}
             description={offre.description}
           >
-            {dejaPostule.includes(offre.id) ? (
+            {dejaPostule.has(offre.key) ? (
               <button disabled>Already applied</button>
             ) : (
-              <button onClick={() => setOffreChoisie(offre)}>Apply</button>
+              <button disabled={!candidatures && !erreur} onClick={() => setOffreChoisie(offre)}>Apply</button>
+            )}
+            {offre.source === "offer" && (
+              <Link className={styles.contact} to="/developer-dashboard/messages"
+                state={{ contactId: offre.recruiterId }}>Message recruiter →</Link>
             )}
           </Offre>
         ))}
       </div>
 
-      <h2 className={styles.sousTitre}>My applications</h2>
+      {offreChoisie && (
+        <FormulairePostuler
+          offre={offreChoisie}
+          onEnvoyer={envoyer}
+          onAnnuler={() => setOffreChoisie(null)}
+        />
+      )}
+    </section>
+  );
+}
+
+export function MyApplications() {
+  const [candidatures, setCandidatures] = useState(null);
+  const [erreur, setErreur] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getMyApplications()
+      .then(data => { if (active) setCandidatures(data); })
+      .catch(error => { if (active) setErreur(error.message); });
+    return () => { active = false; };
+  }, []);
+
+  if (erreur) return <p className={styles.erreur} role="alert">{erreur}</p>;
+  if (!candidatures) return <p role="status">Loading…</p>;
+
+  return (
+    <section className={styles.page}>
+      <header className={styles.entete}>
+        <h1 className={styles.titre}>My applications</h1>
+      </header>
       {candidatures.length === 0 && (
         <p className={styles.vide}>You haven't applied yet.</p>
       )}
@@ -107,14 +142,6 @@ function Postuler() {
           </li>
         ))}
       </ul>
-
-      {offreChoisie && (
-        <FormulairePostuler
-          offre={offreChoisie}
-          onEnvoyer={envoyer}
-          onAnnuler={() => setOffreChoisie(null)}
-        />
-      )}
     </section>
   );
 }

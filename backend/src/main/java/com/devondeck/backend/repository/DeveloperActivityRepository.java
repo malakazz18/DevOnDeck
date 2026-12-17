@@ -7,12 +7,15 @@ import org.springframework.data.jpa.repository.*;
 
 public interface DeveloperActivityRepository extends JpaRepository<DeveloperActivity, Long> {
     List<DeveloperActivity> findByOwnerIdAndKindNotOrderByIdDesc(long ownerId, Kind excluded);
-    long countByOwnerIdAndKind(long ownerId, Kind kind);
+    @Query("select coalesce(sum(a.viewCount), 0) from DeveloperActivity a where a.owner.id = :ownerId and a.kind = :kind")
+    long sumViews(long ownerId, Kind kind);
 
     @Modifying
     @Query(value = """
-        insert into developer_activity (owner_id, viewer_id, kind)
-        values (:ownerId, :viewerId, 'PROFILE_VIEW') on conflict do nothing
+        insert into developer_activity (owner_id, viewer_id, kind, view_count)
+        values (:ownerId, :viewerId, 'PROFILE_VIEW', 1)
+        on conflict (owner_id, kind, viewer_id) do update
+        set view_count = developer_activity.view_count + 1
         """, nativeQuery = true)
     void recordView(long ownerId, long viewerId);
 }

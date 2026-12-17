@@ -127,6 +127,7 @@ export default function RecruiterDetails() {
                     {job.workMode ? ` · ${job.workMode}` : ""}
                   </p>
                   {job.description && <p>{job.description}</p>}
+                  <Link to={`/developer-dashboard/jobs?job=${job.id}`}>View offer and skill match →</Link>
                 </div>
                 <span className="organization-job-date">
                   {job.postedAt

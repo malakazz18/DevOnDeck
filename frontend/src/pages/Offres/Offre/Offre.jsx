@@ -8,9 +8,8 @@ function Offre(props) {
     setAfficher(!afficher);
   }
 
-  const competences = props.competences
-    ? props.competences.split(",").map((c) => c.trim()).filter(Boolean)
-    : [];
+  const { matched, missing, percent, deadline } = props.match;
+  const total = matched.length + missing.length;
 
   const infos = [props.lieu, props.contrat, props.mode].filter(Boolean);
   const initiale = (props.entreprise || props.titre || "?").charAt(0).toUpperCase();
@@ -32,19 +31,28 @@ function Offre(props) {
         ))}
       </div>
 
-      {competences.length > 0 && (
-        <div className={styles.competences}>
-          {competences.map((c) => (
-            <span key={c}>{c}</span>
-          ))}
+      {percent !== null && (
+        <div className={styles.score}>
+          <strong className="match" data-complete={!missing.length}>{percent}% match</strong>
+          <span>{matched.length} of {total} required skills</span>
         </div>
       )}
+      {matched.length > 0 && <div className={styles.competences}>
+        <b>Matched</b>
+        {matched.map(c => <span className={styles.found} key={c}>{c}</span>)}
+      </div>}
+      {missing.length > 0 && <div className={styles.competences}>
+        <b>{percent === null ? "Required" : "Missing"}</b>
+        {missing.map(c => <span key={c}>{c}</span>)}
+      </div>}
+      {!total && <small>No required skills listed.</small>}
+      {deadline && <small>Apply by <time dateTime={deadline}>{deadline}</time></small>}
 
-      {afficher && <p className={styles.description}>{props.description}</p>}
+      {(afficher || props.detail) && <p className={styles.description}>{props.description}</p>}
 
-      <button type="button" className={styles.lien} onClick={swap} aria-expanded={afficher}>
+      {!props.detail && <button type="button" className={styles.lien} onClick={swap} aria-expanded={afficher}>
         {afficher ? "Hide description" : "Show description"}
-      </button>
+      </button>}
 
       <div className={styles.actions}>{props.children}</div>
     </article>

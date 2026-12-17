@@ -1,15 +1,50 @@
 import Logo from "../../components/Logo";
 
-import { Link, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import "./Visitor.css";
 import { getAllJobs } from "../../services/jobsApi";
 import { getDevelopers } from "../../data/developers";
 import { profileRequest, sessionRequest } from "../../services/profileApi";
-
-
-
 import { accountRoutes } from "../../data/accountRoutes";
+import Desk from "./Desk";
+import { DeveloperDeck, Directory, Icon, ProfilePreview } from "./DeveloperDeck";
+
+const year = new Date().getFullYear();
+const sections = [
+  ["Overview", "visitor-overview", "home"],
+  ["Jobs", "visitor-jobs", "jobs"],
+  ["Developers", "visitor-developers", "people"],
+  ["For developers", "visitor-for-developers", "code"],
+  ["For organizations", "visitor-for-organizations", "office"],
+  ["About DevOnDeck", "visitor-about", "about"],
+];
+
+function readSaved(key) {
+  try {
+    const ids = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
+}
+
+function useSavedProfiles(key) {
+  const [bookmarks, setBookmarks] = useState(() => ({ key, ids: readSaved(key) }));
+  const [temporary, setTemporary] = useState(false);
+  const ids = bookmarks.key === key ? bookmarks.ids : readSaved(key);
+  function toggle(id) {
+    const next = ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id];
+    setBookmarks({ key, ids: next });
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      setTemporary(false);
+    } catch {
+      setTemporary(true);
+    }
+  }
+  return { ids, toggle, temporary };
+}
 
 function Visitor({ section = "Overview" }) {
   const navigate = useNavigate();
@@ -34,7 +69,6 @@ function Visitor({ section = "Overview" }) {
     return () => { current = false; };
   }, []);
   const [searchJobs, setSearchJobs] = useState("");
-  const [searchDevelopers, setSearchDevelopers] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
   const [selectedDeveloper, setSelectedDeveloper] = useState(null);
   const [signingOut, setSigningOut] = useState(false);
@@ -62,12 +96,42 @@ function Visitor({ section = "Overview" }) {
   const [developersError, setDevelopersError] = useState("");
   const [directoryAttempt, setDirectoryAttempt] = useState(0);
 
+  const [night, setNight] = useState(false);
+  const [filters, setFilters] = useState({});
   const [activeSection, setActiveSection] = useState(section);
+  const menu = useRef(null);
+  const destination = useRef(section);
+  const location = useLocation();
+  const { ids, toggle, temporary } = useSavedProfiles("devondeck.profiles." + (user?.id ?? "visitor"));
+  const saved = developers.filter(person => ids.includes(person.id)).map(person => person.id);
+  const profileActions = { onOpen: setSelectedDeveloper, onSave: toggle, saved };
+  const ready = section === "Overview" || (!loadingJobs && !loadingDevelopers);
+
   useEffect(() => {
-    setActiveSection(section);
-    if (section === "Developers") document.getElementById("visitor-developers")?.scrollIntoView();
-    if (section === "For organizations") document.getElementById("visitor-for-organizations")?.scrollIntoView();
-  }, [section]);
+    if (!ready) return;
+    destination.current = section;
+    if (section === "Overview") window.scrollTo(0, 0);
+    else document.getElementById(sections.find(([label]) => label === section)?.[1])?.scrollIntoView();
+  }, [location.key, section, ready]);
+
+  useEffect(() => {
+    const targets = sections.map(([label, id]) => [label, document.getElementById(id)]);
+    function updateSection() {
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const visible = targets.filter(([, node]) => node.getBoundingClientRect().top <= 105);
+      const current = visible.at(-1)?.[0] || "Overview";
+      // The two signup panels share a row, and short sections can end at the same scroll position.
+      const requested = targets.find(([label]) => label === destination.current);
+      const top = requested?.[1].getBoundingClientRect().top;
+      if (top >= 0 && (top <= 105 || (atEnd && top < window.innerHeight))) {
+        setActiveSection(requested[0]);
+      } else {
+        setActiveSection(atEnd ? "About DevOnDeck" : current);
+      }
+    }
+    window.addEventListener("scroll", updateSection, { passive: true });
+    return () => window.removeEventListener("scroll", updateSection);
+  }, []);
 
 // Charger les développeurs depuis Spring Boot
 useEffect(() => {
@@ -133,72 +197,15 @@ useEffect(() => {
     .includes(searchJobs.toLowerCase())
 );
 
-
-
-
-  // RECHERCHE DES DEVELOPPEURS
-  const filteredDevelopers = developers.filter((developer) => {
-  const skills = Array.isArray(developer.skills)
-    ? developer.skills
-    : typeof developer.skills === "string"
-      ? developer.skills.split(",")
-      : [];
-
-  return [
-    developer.name,
-    developer.title,
-    developer.location,
-    developer.bio,
-    ...skills
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase()
-    .includes(searchDevelopers.toLowerCase());
-});
-
-
-
-
-  // NAVIGATION
-const handleNavigation = (page) => {
-  setActiveSection(page);
-
-  const pageMap = {
-    "Sign in": accountPath || "/signin",
-    "Create developer account": "/signup",
-    "Create organization account": "/signup",
-    "Create account": "/signup",
-    "auth-choice": "/auth-choice"
-  };
-
-  if (pageMap[page]) {
-    navigate(pageMap[page]);
-    return;
+  function go(page, onlySaved = false) {
+    menu.current?.close();
+    destination.current = page;
+    setActiveSection(page);
+    if (page === "Developers") setFilters({ onlySaved });
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    if (page === "Overview") window.scrollTo({ top: 0, behavior });
+    else document.getElementById(sections.find(([label]) => label === page)[1]).scrollIntoView({ behavior });
   }
-
-  // Overview : rester sur Visitor et revenir en haut
-  if (page === "Overview") {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-    return;
-  }
-
-  const sectionMap = {
-    Jobs: "visitor-jobs",
-    Developers: "visitor-developers",
-    "About DevOnDeck": "visitor-about",
-    "For developers": "visitor-for-developers",
-    "For organizations": "visitor-for-organizations"
-  };
-
-  const section = document.getElementById(sectionMap[page]);
-
-  section?.scrollIntoView({ behavior: "smooth" });
-};
-
 
 // POSTULER À UNE OFFRE
 const handleApply = () => {
@@ -206,216 +213,86 @@ const handleApply = () => {
   navigate("/auth-choice");
 };
 
+  const navigation = (
+    <nav className="deck-nav" aria-label="Public workspace">
+      {sections.map(([label, , icon]) => (
+        <button key={label} aria-current={activeSection === label && !(label === "Developers" && filters.onlySaved) ? "location" : undefined} onClick={() => go(label)}>
+          <Icon name={icon}/>{label}
+        </button>
+      ))}
+      <button onClick={() => go("Developers", true)} title="Saved on this device"
+        aria-current={activeSection === "Developers" && filters.onlySaved ? "location" : undefined}>
+        <Icon name="save"/> Saved profiles <span>{saved.length}</span>
+      </button>
+    </nav>
+  );
 
-
-  // ACCEDER AU CV COMPLET
-  const handleFullProfile = () => {
-  setSelectedDeveloper(null);
-  navigate("/auth-choice");
-};
+  const account = accountPath ? (
+    <button className="deck-button" disabled={signingOut} onClick={logout}>Sign out</button>
+  ) : (
+    <Link className="deck-button" to="/auth-choice">Join DevOnDeck</Link>
+  );
 
   return (
     <div className="visitor-layout">
-
-      {/* SIDEBAR */}
-      <aside className="visitor-sidebar">
-
-        <div className="visitor-logo"><Logo /></div>
-
-        <div className="visitor-workspace">
-          <Link className="visitor-avatar" aria-label={accountPath ? "Open my account" : "Sign in"} to={accountPath || "/signin"}>
-            {photo ? <img src={photo} alt="" /> : user?.firstName?.charAt(0) || "V"}
+      <aside className="deck-sidebar">
+        <Logo />
+        {navigation}
+        <div className="deck-account">
+          <Link to={accountPath || "/signin"}>
+            <span className="deck-avatar">
+              {photo ? <img src={photo} alt="" /> : <Icon name="user" />}
+            </span>
+            <span>{user?.firstName || "Guest"}<small>{accountPath ? "Open my account" : "Sign in to your account"}</small></span>
+            <Icon name={accountPath ? "open" : "login"} size={17}/>
           </Link>
-
-          <div>
-            <strong>Public workspace</strong>
-            <span>{accountPath ? user.firstName : "Visitor account"}</span>
-          </div>
         </div>
-
-        <div className="visitor-sidebar-label">
-          DISCOVER
-        </div>
-
-        <nav className="visitor-navigation">
-
-          {[
-            "Overview",
-            "Jobs",
-            "Developers",
-            "About DevOnDeck",
-            "For developers",
-            "For organizations"
-          ].map((item) => (
-
-            <button
-              key={item}
-              className={
-                activeSection === item
-                  ? "visitor-nav-item visitor-nav-active"
-                  : "visitor-nav-item"
-              }
-              onClick={() => handleNavigation(item)}
-            >
-              {item}
-            </button>
-
-          ))}
-
-        </nav>
-
-        <div className="visitor-sidebar-label visitor-account-label">
-          ACCOUNT
-        </div>
-
-        <nav className="visitor-navigation">
-
-          <button
-            className="visitor-nav-item"
-            onClick={() => handleNavigation("Sign in")}
-          >
-            {accountPath ? "My account" : "Sign in"}
-          </button>
-
-          <button
-            className="visitor-nav-item"
-            disabled={signingOut}
-            onClick={accountPath ? logout : () => handleNavigation("Create account")}
-          >
-            {accountPath ? "Sign out" : "Create account"}
-          </button>
-
-        </nav>
-
-        <div className="visitor-sidebar-promo">
-
-          <h3>Join DevOnDeck</h3>
-
-          <p>
-            Discover opportunities or connect with developers.
-          </p>
-
-          <button onClick={() => handleNavigation("Create account")}>
-            Create account →
-          </button>
-
-        </div>
-
-        <div className="visitor-sidebar-footer">
-          DevOnDeck © 2026
-        </div>
-
       </aside>
-
-      {/* MAIN */}
       <main className="visitor-main">
-
-        {/* TOPBAR */}
-        <header className="visitor-topbar">
-
-          <div className="visitor-breadcrumb">
-            Public workspace <span>/</span> Overview
+        <header className="deck-topbar">
+          <div className="deck-crumb">Public workspace <span>/</span> <strong>{activeSection}</strong></div>
+          <div className="deck-mobile">
+            <button className="deck-circle" aria-label="Open menu" onClick={() => menu.current.showModal()}>
+              <Icon name="menu"/>
+            </button>
+            <Logo />
           </div>
-
-          <div className="visitor-top-buttons">
-
-            <button
-            className="visitor-login-button"
-            onClick={() => handleNavigation("Sign in")}
-            >
-              {accountPath ? "My account" : "Sign in"}
-              </button>
-
-            <button
-            className="visitor-register-button"
-            disabled={signingOut}
-            onClick={accountPath ? logout : () => handleNavigation("Create account")}
-            >
-              {accountPath ? "Sign out" : "Join DevOnDeck"}
-              </button>
-
-          </div>
-
+          <dialog className="deck-menu" ref={menu} aria-label="Menu"
+            onClick={event => { if (event.target === menu.current) menu.current.close(); }}>
+            <div>
+              <button className="deck-circle" aria-label="Close menu" onClick={() => menu.current.close()}><Icon name="close"/></button>
+              {navigation}
+              {account}
+            </div>
+          </dialog>
+          <Link className="deck-signin" to={accountPath || "/signin"}>
+            {accountPath ? "My account" : "Sign in"}
+          </Link>
+          {account}
         </header>
         {logoutError && !selectedDeveloper && <p role="alert">{logoutError}</p>}
+        {temporary && <p role="status">Storage is unavailable. Bookmarks will last until you leave this page.</p>}
 
-        {/* HERO */}
-        <section
-          className="visitor-hero"
-          id="visitor-overview"
-        >
-
-          <div className="visitor-hero-content">
-
-            <span className="visitor-eyebrow">
-              WELCOME TO DEVONDECK
-            </span>
-
-            <h1>
-              Discover talent.
-              <br />
-              <em>Find opportunities.</em>
-            </h1>
-
-            <p>
-              Explore job opportunities, discover developers
-              and connect with the technology community.
-            </p>
-
+        <section id="visitor-overview" className="deck-hero" data-night={night}>
+          <div className="deck-intro">
+            <h1>Discover talent.<br/><em>Find opportunities.</em></h1>
+            <p>Meet developers, explore their skills and find the right team for your next project.</p>
             <div className="visitor-hero-actions">
-
               <button
                 className="visitor-primary-button"
                 onClick={() => navigate("Jobs")}
               >
                 Explore jobs →
               </button>
-
-              <button
-                className="visitor-outline-button"
-                onClick={() => navigate("Developers")}
-              >
+              <button className="visitor-outline-button" onClick={() => go("Developers")}>
                 Discover developers
               </button>
-
             </div>
-
           </div>
-
-          <div className="visitor-hero-art">
-
-            <div className="visitor-art-circle"></div>
-
-            <div className="visitor-art-text">
-              Dev<em>On</em>Deck
-            </div>
-
-          </div>
-
+          <Desk night={night} toggle={() => setNight(value => !value)} />
         </section>
 
-        {/* STATS */}
-        <section className="visitor-stat-grid">
-
-          <article className="visitor-stat blue">
-            <span>Recruitment</span>
-            <h2>Explore</h2>
-            <p>Discover available opportunities</p>
-          </article>
-
-          <article className="visitor-stat yellow">
-            <span>Developer community</span>
-            <h2>Discover</h2>
-            <p>Explore skills and profiles</p>
-          </article>
-
-          <article className="visitor-stat white">
-            <span>Organizations</span>
-            <h2>Connect</h2>
-            <p>Recruit technical talent</p>
-          </article>
-
-        </section>
+        <DeveloperDeck developers={developers} go={go} {...profileActions} />
 
         {/* JOBS */}
         <section
@@ -540,212 +417,51 @@ const handleApply = () => {
 
         </section>
 
-        {/* DEVELOPERS */}
-        <section
-          className="visitor-section"
-          id="visitor-developers"
-        >
+        <Directory developers={developers} loading={loadingDevelopers} error={developersError}
+          retry={() => setDirectoryAttempt(value => value + 1)} filters={filters}
+          setFilters={setFilters} {...profileActions} />
 
-          <div className="visitor-section-heading">
-
-            <div>
-              <span className="visitor-eyebrow">
-                DEVELOPER COMMUNITY
-              </span>
-
-              <h2>Discover developers</h2>
-
-              <p className="visitor-section-description">
-                Explore public profiles and technical skills.
-                Full CVs and private information require an account.
-              </p>
-
-            </div>
-
-          </div>
-
-          <div className="visitor-search-box">
-
-            <span className="visitor-search-icon">⌕</span>
-
-            <input
-              type="text"
-              placeholder="Search developers or skills..."
-              value={searchDevelopers}
-              onChange={(e) => setSearchDevelopers(e.target.value)}
-            />
-
-            {searchDevelopers && (
-              <button onClick={() => setSearchDevelopers("")}>
-                Clear
-              </button>
-            )}
-
-          </div>
-
-
-<div className="visitor-developer-grid">
-
-  {loadingDevelopers ? (
-
-    <div className="visitor-no-jobs">
-      <h3>Loading developers...</h3>
-      <p>Please wait while we retrieve the profiles.</p>
-    </div>
-
-  ) : developersError ? (
-
-    <div className="visitor-no-jobs">
-      <h3>Unable to load developers</h3>
-      <p>{developersError}</p>
-      <button onClick={() => setDirectoryAttempt(attempt => attempt + 1)}>
-        Try again
-      </button>
-    </div>
-
-  ) : filteredDevelopers.length > 0 ? (
-
-    filteredDevelopers.map((developer) => (
-
-      <article
-        className="visitor-developer-card"
-        key={developer.id}
-      >
-        <div className="visitor-developer-header">
-          <div className="visitor-developer-avatar">
-            {developer.photo ? <img src={developer.photo} alt="" loading="lazy" /> : developer.initials}
-          </div>
-          <div className="visitor-developer-identity">
-            <h3>{developer.name || "Developer"}</h3>
-            {developer.name && <p>{developer.title}</p>}
-            {developer.location && <p>{developer.location}</p>}
-          </div>
-        </div>
-
-        {developer.bio?.trim() && <p className="visitor-developer-bio">{developer.bio}</p>}
-        {developer.skills.length > 0 && (
-          <div className="visitor-job-skills">
-            {developer.skills.slice(0, 5).map(skill => <span key={skill}>{skill}</span>)}
-            {developer.skills.length > 5 && <span>+{developer.skills.length - 5}</span>}
-          </div>
-        )}
-
-        <button
-          className="visitor-view-profile"
-          onClick={() => setSelectedDeveloper(developer)}
-        >
-          View profile →
-        </button>
-      </article>
-
-    ))
-
-  ) : (
-
-    <div className="visitor-no-jobs">
-      <h3>No developers found</h3>
-      <p>Try searching for another skill.</p>
-    </div>
-
-  )}
-
-</div>
-</section>
-
-        {/* DEVELOPERS PROMO */}
-        <section
-          className="visitor-feature-grid"
-          id="visitor-for-developers"
-        >
-
-          <article className="visitor-feature developer-feature">
-
-            <span className="visitor-eyebrow">
-              FOR DEVELOPERS
-            </span>
-
-            <h2>
-              Showcase your
-              <br />
-              technical skills.
-            </h2>
-
-            <p>
-              Create a profile, showcase your skills,
-              explore opportunities and apply for jobs.
-            </p>
-
-            <button
-              onClick={() => handleNavigation("Create developer account")}
-            >
-              Create developer account →
-            </button>
-
+        <section className="deck-features" aria-label="Join the community">
+          <article id="visitor-for-developers">
+            <Icon name="code" size={32}/>
+            <h2>For developers</h2>
+            <p>Show the projects you’ve built, add your technical skills and keep your CV up to date.</p>
+            <Link className="deck-button" to={accountPath || "/signup?role=developer"}>
+              {accountPath ? "My account" : "Create a developer profile"}
+            </Link>
           </article>
-
-          {/* ORGANIZATIONS */}
-          <article
-            className="visitor-feature organization-feature"
-            id="visitor-for-organizations"
-          >
-
-            <span className="visitor-eyebrow">
-              FOR ORGANIZATIONS
-            </span>
-
-            <h2>
-              Find the talent
-              <br />
-              you need.
-            </h2>
-
-            <p>
-              Discover developers, access detailed profiles
-              and recruit technical talent.
-            </p>
-
-            <button
-              onClick={() => handleNavigation("Create organization account")}
-            >
-              Create organization account →
-            </button>
-
+          <article id="visitor-for-organizations">
+            <Icon name="office" size={32}/>
+            <h2>For organizations</h2>
+            <p>Search by technology, save promising profiles and contact developers about your openings.</p>
+            <Link className="deck-button" to={accountPath || "/signup?role=recruiter"}>
+              {accountPath ? "My account" : "Create a recruiter account"}
+            </Link>
           </article>
-
         </section>
 
-        {/* ABOUT */}
-        <section
-          className="visitor-about-section"
-          id="visitor-about"
-        >
-
-          <span className="visitor-eyebrow">
-            ABOUT DEVONDECK
-          </span>
-
-          <h2>Where talent meets opportunity.</h2>
-
-          <p>
-            DevOnDeck is a recruitment platform designed to connect
-            developers and organizations. Developers can showcase
-            their skills and discover jobs, while organizations
-            can explore talent and recruit suitable candidates.
-          </p>
-
+        <section id="visitor-about" className="deck-about">
+          <h2>About DevOnDeck</h2>
+          <div>
+            <details>
+              <summary>What can I explore without an account?</summary>
+              <p>You can browse public developer profiles and filter by skill. Sign in to view a full profile or start a conversation.</p>
+            </details>
+            <details>
+              <summary>Where are my saved profiles?</summary>
+              <p>Choose Saved profiles in the menu to see your bookmarks. They stay in this browser, with separate lists for guests and signed-in accounts.</p>
+            </details>
+            <details>
+              <summary>How do I showcase my work?</summary>
+              <p>Create a developer account, add a portfolio link and list the languages and frameworks you use. You can also import your CV and review the details before saving.</p>
+            </details>
+          </div>
         </section>
-
-        {/* FOOTER */}
-        <footer className="visitor-footer">
-
+        <footer className="deck-footer">
           <Logo />
-
-          <p>Connecting developers and organizations.</p>
-
-          <span>© 2026 DevOnDeck</span>
-
+          <span>© {year} DevOnDeck</span>
+          <button className="deck-circle" aria-label="Back to top" onClick={() => go("Overview")}><Icon name="up"/></button>
         </footer>
-
       </main>
 
       {/* JOB DETAILS */}
@@ -861,107 +577,15 @@ const handleApply = () => {
 
       )}
 
-      {/* PUBLIC DEVELOPER PROFILE */}
       {selectedDeveloper && (
-
-        <div
-          className="visitor-modal-overlay"
-          onClick={() => setSelectedDeveloper(null)}
-        >
-
-          <div
-            className="visitor-job-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-
-            <button
-              className="visitor-modal-close"
-              onClick={() => setSelectedDeveloper(null)}
-            >
-              ×
-            </button>
-
-            <div className="visitor-profile-heading">
-              <span className="visitor-eyebrow">PUBLIC DEVELOPER PROFILE</span>
-              {accountPath && (
-                <button type="button" className="visitor-login-button" disabled={signingOut} onClick={logout}>
-                  Sign out
-                </button>
-              )}
-            </div>
-            {logoutError && <p role="alert">{logoutError}</p>}
-
-            <div className="visitor-modal-header">
-
-              <div className="visitor-developer-avatar modal-avatar">
-                {selectedDeveloper.photo ? <img src={selectedDeveloper.photo} alt="" /> : selectedDeveloper.initials}
-              </div>
-
-              <div>
-                <h1>{selectedDeveloper.title}</h1>
-                <p>{selectedDeveloper.name}</p>
-              </div>
-
-            </div>
-
-            <div className="visitor-modal-meta">
-
-              {selectedDeveloper.location && <span>⌖ {selectedDeveloper.location}</span>}
-
-              <span>
-                {selectedDeveloper.availability}
-              </span>
-
-            </div>
-
-            <hr />
-
-            <h2>Public introduction</h2>
-
-            <p className="visitor-modal-description">
-              {selectedDeveloper.bio}
-            </p>
-
-            <h2>Technical skills</h2>
-
-            <div className="visitor-job-skills">
-
-              {(selectedDeveloper.skills || []).map((skill) => (
-                <span key={skill}>{skill}</span>
-              ))}
-
-            </div>
-
-            {/* LOCKED INFORMATION */}
-            <div className="visitor-locked-profile">
-
-              <div className="visitor-lock-icon">
-                ◈
-              </div>
-
-              <h2>Full profile access</h2>
-
-              <p>
-                The complete CV, detailed experience,
-                contact information and additional profile
-                information are available to registered users.
-              </p>
-
-              <button
-                className="visitor-apply-button"
-                onClick={handleFullProfile}
-              >
-                Access full profile →
-              </button>
-
-            </div>
-
-          </div>
-
-        </div>
-
+        <ProfilePreview developer={selectedDeveloper} saved={saved.includes(selectedDeveloper.id)} onSave={toggle}
+          profileLink={["DEVELOPER", "RECRUITER"].includes(user?.role)
+            ? accountPath + "/developers/" + selectedDeveloper.id : accountPath}
+          onClose={() => setSelectedDeveloper(null)}>
+          {accountPath && <button className="deck-link" disabled={signingOut} onClick={logout}>Sign out</button>}
+          {logoutError && <p role="alert">{logoutError}</p>}
+        </ProfilePreview>
       )}
-
     </div>
   );
 }
