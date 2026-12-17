@@ -1,5 +1,6 @@
 import Logo from "../../components/Logo";
 import RecruiterOverview from "./RecruiterOverview";
+import RecruiterApplications from "./RecruiterApplications";
 import CreateOffer from "../offers/CreateOffer";
 import OffersList from "../offers/OffersList";
 import { useEffect, useState } from "react";
@@ -15,7 +16,6 @@ import Recruiters from "./Organizations/Recruiters";
 import RecruiterDetails from "./Organizations/RecruiterDetails";
 import ProfilRecruteur from "./ProfilRecruiter/ProfilRecruteur";
 import Postuler, { MyApplications } from "../Offres/Postuler/Postuler";
-
 const developerPages = {
   "Discover jobs": "jobs",
   "My applications": "applications",
@@ -124,7 +124,7 @@ export function Dashboard({ role, children }) {
   </Link>
 </aside>
     
-    <main><header className="profile-top"><span>{developer ? "My workspace" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
+    <main><header className="profile-top"><span>{pathname.endsWith("/applications") ? "Applications" : developer ? "My workspace" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
 <div className="profile-content">
   {error && <p role="alert">{error}</p>}
 
@@ -136,6 +136,8 @@ export function Dashboard({ role, children }) {
     <CreateOffer />
   ) : pathname.endsWith("/offers") ? (
     <OffersList />
+  ) : pathname.endsWith("/applications") ? (
+    <RecruiterApplications />
   ) : pathname.startsWith("/recruiter-dashboard/developers") ? (
     <DeveloperDirectory base="/recruiter-dashboard/developers" />
   ) : (

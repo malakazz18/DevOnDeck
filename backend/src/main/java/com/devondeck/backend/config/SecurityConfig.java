@@ -97,11 +97,17 @@ public class SecurityConfig {
 
                         .requestMatchers("/api/recruiter/profile").hasRole("RECRUITER")
 
-                        // Developer applications
+                       // Developer applications
                         .requestMatchers(
-                                "/api/applications",
-                                "/api/applications/**"
+                        "/api/applications",
+                        "/api/applications/**"
                         ).hasRole("DEVELOPER")
+
+                        // Recruiter applications&
+                        .requestMatchers(
+                         "/api/recruiter/applications",
+                        "/api/recruiter/applications/**"
+                        ).hasRole("RECRUITER")
 
                         // Admin
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
