@@ -83,10 +83,25 @@
   object-fit: cover;
 }
 .profile-avatar { display:inline-flex;align-items:center;justify-content:center;font-size:15px;border-radius:50%;width:42px;height:42px;margin-bottom:8px;font-weight:800; }
-.talent-card > p {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media (max-width:800px) {
+.talent-card > p {
+  display: -webkit-box;
+  display: box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}@media (max-width:800px) {
   .profile-shell,.profile-columns,.directory-layout {grid-template-columns:1fr}
   .profile-sidebar {flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px}
   .profile-sidebar > span {display:none}
   .profile-stats {grid-template-columns:1fr 1fr}
+}
+.profile-shell.recruiter-shell { grid-template-columns:228px minmax(0,1fr); }
+.recruiter-menu.dev-workspace { background:var(--chocolate); }
+@media (max-width:860px) {
+  .profile-shell.recruiter-shell { grid-template-columns:1fr; align-content:start; }
+  .recruiter-menu.dev-workspace .sidebar { display:flex; position:static; height:auto; }
+  .recruiter-menu .app-nav { flex-direction:row; flex-wrap:wrap; }
+  .recruiter-menu .nav-item { width:auto; }
+  .recruiter-menu .nav-label { display:none; }
 }

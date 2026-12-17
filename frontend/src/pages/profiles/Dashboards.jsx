@@ -16,7 +16,9 @@ import Recruiters from "./Organizations/Recruiters";
 import RecruiterDetails from "./Organizations/RecruiterDetails";
 import ProfilRecruteur from "./ProfilRecruiter/ProfilRecruteur";
 import Postuler, { MyApplications } from "../Offres/Postuler/Postuler";
+import EnvoyerReclamation from "../Reclamations/EnvoyerReclamation/EnvoyerReclamation";
 const developerPages = {
+  "Add complaint": "reclamations",
   "Discover jobs": "jobs",
   "My applications": "applications",
   Messages: "messages",
@@ -84,47 +86,26 @@ export function Dashboard({ role, children }) {
     catch (err) { setError(err.message); }
   }
   if (developer) return <DeveloperHome user={user} logout={logout} sessionError={error} />;
-  return <div className="profile-shell">
-    <aside className="profile-sidebar">
-  <div><Logo /></div>
-
-  <span>Organization workspace</span>
-
-  <Link to="/">Home</Link>
-
-  <Link to="/recruiter-dashboard">
-    Overview
-  </Link>
-
-  <Link to="/recruiter-dashboard/jobs">
-    Manage jobs
-  </Link>
-  <Link to="/recruiter-dashboard/offers">
-  My Offers
-</Link>
-
-<Link to="/recruiter-dashboard/create">
-  Create Offer
-</Link>
-
-  <Link to="/recruiter-dashboard/applications">
-    Applications
-  </Link>
-
-  <Link to="/recruiter-dashboard/developers">
-    Talent search
-  </Link>
-
-  <Link to="/recruiter-dashboard/messages">
-    Messages
-  </Link>
-
-  <Link to="/recruiter-dashboard/profile">
-    Company profile
-  </Link>
-</aside>
-    
-    <main><header className="profile-top"><span>{pathname.endsWith("/applications") ? "Applications" : developer ? "My workspace" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
+  const home = "/recruiter-dashboard";
+  const links = [["", "Overview"], ["/jobs", "Manage jobs"], ["/offers", "My offers"], ["/create", "Create offer"],
+    ["/applications", "Applications"], ["/developers", "Talent search"], ["/messages", "Messages"],
+    ["/profile", "Company profile"], ["/reclamations", "Add complaint"]];
+  return <div className="profile-shell recruiter-shell">
+    <div className="dev-workspace recruiter-menu">
+      <aside className="sidebar">
+        <div className="sidebar-top"><Logo /></div>
+        <nav className="app-nav" aria-label="Organization navigation">
+          <span className="nav-label">Organization workspace</span>
+          {links.map(([path, label]) => {
+            const to = home + path;
+            const active = path ? pathname.startsWith(to) : pathname === to;
+            return <Link key={label} to={to} className={"nav-item" + (active ? " active" : "")}>{label}</Link>;
+          })}
+          <Link className="nav-item" to="/">Home</Link>
+        </nav>
+      </aside>
+    </div>
+    <main><header className="profile-top"><span>{pathname.endsWith("/applications") ? "Applications" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
 <div className="profile-content">
   {error && <p role="alert">{error}</p>}
 
@@ -132,6 +113,8 @@ export function Dashboard({ role, children }) {
     <Messages user={user} />
   ) : pathname.endsWith("/profile") ? (
     <ProfilRecruteur />
+  ) : pathname.endsWith("/reclamations") ? (
+    <EnvoyerReclamation />
   ) : pathname.endsWith("/create") ? (
     <CreateOffer />
   ) : pathname.endsWith("/offers") ? (
@@ -172,12 +155,9 @@ function DeveloperHome({ user, logout, sessionError }) {
   const [state, setProfile] = useResource("/profiles/me", true);
   const navigate = useNavigate();
   const location = useLocation();
-  const segment = location.pathname.split("/")[2];
-  const page = Object.keys(developerPages).find(label => developerPages[label] === segment)
-    || location.state?.section || "Overview";
-  const [activity] = useResource(page === "Overview" || page === "Notifications" ? "/workspace" : null,
-    false, page === "Overview" ? 15000 : 0);
-  const [applications] = useResource(page === "Overview" ? "/applications/mine" : null);
+  const [section, setPage] = useState("Overview");
+  const page = location.pathname.endsWith("/messages") ? "Messages" : location.pathname.startsWith("/developer-dashboard/developers") ? "Developers" : location.pathname.endsWith("/jobs") ? "Jobs" : location.pathname.endsWith("/reclamations") ? "Add complaint" : section;
+  const [activity] = useResource("/workspace");
 
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -199,9 +179,8 @@ function DeveloperHome({ user, logout, sessionError }) {
   }
   if (p === undefined) return <Feedback state={state} />;
   function go(next) {
-    const route = developerPages[next];
-    if (route) navigate("/developer-dashboard/" + route);
-    else navigate("/developer-dashboard", { state: { section: next } });
+    navigate(next === "Add complaint" ? "/developer-dashboard/reclamations" : next === "Messages" ? "/developer-dashboard/messages" : next === "Developers" ? "/developer-dashboard/developers" : "/developer-dashboard");
+    setPage(next === "Add complaint" || next === "Developers" || next === "Messages" ? "Overview" : next);
     setEditing(false);
     setMessage("");
   }
@@ -214,14 +193,7 @@ function DeveloperHome({ user, logout, sessionError }) {
   return <DeveloperWorkspace user={user} photo={p?.photo} page={page} go={go} edit={edit} logout={logout}>
     {sessionError && <p role="alert">{sessionError}</p>}
     {message && <p role="status">{message}</p>}
-    {page === "Messages" ? <Messages user={user}/>
-      : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" ownId={p?.id} />
-      : page === "Organizations" ? (id ? <RecruiterDetails key={id} /> : <Recruiters />)
-      : page === "Discover jobs" ? <Postuler skills={skills} />
-      : page === "My applications" ? <MyApplications />
-      : page === "My CV" ? <CvPage />
-      : page === "My profile" ? <>
-      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
+    {page === "Add complaint" ? <EnvoyerReclamation /> : page === "Messages" ? <Messages user={user}/> : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" /> : page === "Jobs" || page === "Applications" ? <Postuler /> : page === "My CV" ? <CvPage /> : page === "My profile" ? <>      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
         {p && <Details profile={p} />}
         <div className="profile-controls"><button onClick={edit}>{p ? "Edit profile" : "Create profile"}</button>
           {p && <button disabled={busy} onClick={remove}>Delete profile</button>}</div>

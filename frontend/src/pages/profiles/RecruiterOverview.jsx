@@ -58,11 +58,7 @@ export default function RecruiterOverview({ user }) {
       value: dashboard.totalApplications,
       style: "yellow"
     },
-    {
-      label: "In Progress",
-      value: dashboard.inProgress,
-      style: "white"
-    },
+    
     {
       label: "Company",
       value: dashboard.companyName || "Not specified",
@@ -105,7 +101,8 @@ export default function RecruiterOverview({ user }) {
           <button
             className="btn-primary"
             onClick={() =>
-              navigate("/recruiter-dashboard/jobs")
+             navigate("/recruiter-dashboard/create")
+
             }
           >
             Publish a Job +
@@ -199,10 +196,7 @@ export default function RecruiterOverview({ user }) {
               <strong>{dashboard.totalApplications}</strong>
             </div>
 
-            <div className="overview-metric">
-              <span>Applications In Progress</span>
-              <strong>{dashboard.inProgress}</strong>
-            </div>
+            
 
             <div className="overview-metric">
               <span>Active Job Listings</span>
@@ -223,15 +217,7 @@ export default function RecruiterOverview({ user }) {
 
             <h2>Application Overview</h2>
 
-            <div className="funnel-item">
-              <span>All Applications</span>
-              <strong>{dashboard.totalApplications}</strong>
-
-              <div className="funnel-track">
-                <div style={{ width: "100%" }} />
-              </div>
-            </div>
-
+           
             <div className="funnel-item">
               <span>In Progress</span>
               <strong>{dashboard.inProgress}</strong>

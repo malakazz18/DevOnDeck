@@ -47,6 +47,7 @@ export default function DeveloperWorkspace({ user, photo, page, go, edit, logout
           {nav("My profile")}
           {nav("My CV")}
           {nav("Notifications")}
+          {nav("Add complaint")}
           <Link className="nav-item" to="/">Home</Link>
         </nav>
 
@@ -100,7 +101,8 @@ export default function DeveloperWorkspace({ user, photo, page, go, edit, logout
                 "Organizations",
                 "My profile",
                 "My CV",
-                "Notifications"
+                "Notifications",
+                "Add complaint",
               ].map(label => <option key={label}>{label}</option>)}
             </select>
           </label>

@@ -80,7 +80,7 @@ public class DeveloperWorkspaceController {
 
     @PutMapping(value = "/cv/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE) @Transactional
     public CvView upload(Principal principal, @RequestParam("file") MultipartFile file) throws IOException {
-        if (file.getSize() > 5 * 1024 * 1024) throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE);
+        if (file.getSize() > 10 * 1024 * 1024) throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE);
         byte[] data = file.getBytes();
         if (data.length < 5 || !new String(data, 0, 5, StandardCharsets.US_ASCII).equals("%PDF-"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a PDF file.");
