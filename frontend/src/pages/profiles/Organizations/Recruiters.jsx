@@ -19,7 +19,7 @@ export default function Recruiters() {
         const response = await sessionRequest("/recruiters");
 
         if (!response.ok) {
-          throw new Error("Impossible de charger les organisations.");
+          throw new Error("Unable to load organizations. Please try again.");
         }
 
         const data = await response.json();
@@ -71,12 +71,13 @@ export default function Recruiters() {
       <div className="organizations-filters">
         <input
           type="search"
+          aria-label="Search organizations"
           placeholder="Search by company, domain or location..."
           value={query}
           onChange={e => setQuery(e.target.value)}
         />
 
-        <select value={domain} onChange={e => setDomain(e.target.value)}>
+        <select aria-label="Filter by domain" value={domain} onChange={e => setDomain(e.target.value)}>
           <option value="">All domains</option>
           {domains.map(item => (
             <option key={item} value={item}>{item}</option>
@@ -84,8 +85,8 @@ export default function Recruiters() {
         </select>
       </div>
 
-      <p className="organizations-count">
-        {results.length} organizations found
+      <p className="organizations-count" role="status">
+        {results.length} {results.length === 1 ? "organization" : "organizations"} found
       </p>
 
       <div className="organizations-grid">

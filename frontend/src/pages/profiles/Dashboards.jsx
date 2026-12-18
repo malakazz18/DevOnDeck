@@ -156,19 +156,9 @@ function DeveloperHome({ user, logout, sessionError }) {
   const [state, setProfile] = useResource("/profiles/me", true);
   const navigate = useNavigate();
   const location = useLocation();
-  const [section, setPage] = useState("Overview");
-  
-const page = location.pathname.endsWith("/messages")
-  ? "Messages"
-  : location.pathname.startsWith("/developer-dashboard/developers")
-  ? "Developers"
-  : location.pathname.endsWith("/jobs")
-  ? "Jobs"
-  : location.pathname.endsWith("/applications")
-  ? "Applications"
-  : location.pathname.endsWith("/reclamations")
-  ? "Add complaint"
-  : section;
+  const segment = location.pathname.split("/")[2];
+  const page = Object.keys(developerPages).find(label => developerPages[label] === segment)
+    || location.state?.section || "Overview";
 
   const [activity] = useResource("/workspace");
 
@@ -192,28 +182,13 @@ const page = location.pathname.endsWith("/messages")
   }
   if (p === undefined) return <Feedback state={state} />;
  
-function go(next) {
-  const routes = {
-    "Add complaint": "/developer-dashboard/reclamations",
-    "Messages": "/developer-dashboard/messages",
-    "Developers": "/developer-dashboard/developers",
-    "Discover jobs": "/developer-dashboard/jobs",
-    "My applications": "/developer-dashboard/applications"
-  };
-
-  navigate(routes[next] || "/developer-dashboard");
-
-  setPage(
-    next === "Add complaint" ||
-    next === "Developers" ||
-    next === "Messages"
-      ? "Overview"
-      : next
-  );
-
-  setEditing(false);
-  setMessage("");
-}
+  function go(next) {
+    const route = developerPages[next];
+    if (route) navigate("/developer-dashboard/" + route);
+    else navigate("/developer-dashboard", { state: { section: next } });
+    setEditing(false);
+    setMessage("");
+  }
 
   function edit() {
     go("My profile");
@@ -225,8 +200,15 @@ function go(next) {
   return <DeveloperWorkspace user={user} photo={p?.photo} page={page} go={go} edit={edit} logout={logout}>
     {sessionError && <p role="alert">{sessionError}</p>}
     {message && <p role="status">{message}</p>}
-    {page === "Add complaint" ? <EnvoyerReclamation /> : page === "Messages" ? <Messages user={user}/> : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" /> : page === "Jobs" ? <Postuler skills={skills} />
-: page === "Applications" ? <MyApplications /> : page === "My CV" ? <CvPage /> : page === "My profile" ? <>      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
+    {page === "Add complaint" ? <EnvoyerReclamation />
+      : page === "Messages" ? <Messages user={user}/>
+      : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" />
+      : page === "Organizations" ? (id ? <RecruiterDetails key={id} /> : <Recruiters />)
+      : page === "Discover jobs" ? <Postuler skills={skills} />
+      : page === "My applications" ? <MyApplications />
+      : page === "My CV" ? <CvPage />
+      : page === "My profile" ? <>
+      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
         {p && <Details profile={p} />}
         <div className="profile-controls"><button onClick={edit}>{p ? "Edit profile" : "Create profile"}</button>
           {p && <button disabled={busy} onClick={remove}>Delete profile</button>}</div>
