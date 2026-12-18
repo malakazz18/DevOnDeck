@@ -5,6 +5,12 @@ import 'ui.dart';
 import 'profiles.dart';
 import 'cv.dart';
 import 'messages.dart';
+<<<<<<< Updated upstream
+=======
+import 'jobs.dart';
+import 'recruiter_workspace.dart';
+import 'reclamations.dart';
+>>>>>>> Stashed changes
 
 void main() => runApp(const DevOnDeck());
 
@@ -91,11 +97,133 @@ class _DevOnDeckState extends State<DevOnDeck> {
     theme: appTheme,
     navigatorKey: navigator,
     home: user == null
+<<<<<<< Updated upstream
         ? SignUp(onRegister: register)
         : DeveloperWorkspace(
             api: api,
             user: user!,
             onSignOut: leaving ? null : logout,
+=======
+        ? SignIn(api, (u) => setState(() => user = u))
+               : switch (user!['role']) {
+'RECRUITER' => RecruiterHome(api, user!, leaving ? null : logout),            'ADMIN' => AdminReclamations(api, leaving ? null : logout),
+            _ => DeveloperWorkspace(
+              api: api,
+              user: user!,
+              onSignOut: leaving ? null : logout,
+            ),
+          },
+  );
+}
+
+class SignIn extends StatefulWidget {
+  final Api api;
+  final ValueChanged<Json> onLogin;
+  const SignIn(this.api, this.onLogin, {super.key});
+  @override
+  State<SignIn> createState() => _SignInState();
+}
+
+class _SignInState extends State<SignIn> {
+  final email = TextEditingController(), password = TextEditingController();
+  String error = '';
+  bool busy = false, hidden = true;
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    if (busy) return;
+    if (email.text.trim().isEmpty || password.text.isEmpty) {
+      setState(() => error = 'Enter your email and password.');
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = '';
+    });
+    try {
+      final user =
+          await widget.api.request(
+                '/auth/signin',
+                method: 'POST',
+                data: {'email': email.text.trim(), 'password': password.text},
+              )
+              as Json;
+      if (mounted) widget.onLogin(user);
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString());
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: sky,
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: pad,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: panel([
+              const FittedBox(fit: BoxFit.scaleDown, child: Logo()),
+              const SizedBox(height: 38),
+              Text('Welcome back.', style: titleStyle.copyWith(fontSize: 34)),
+              const Text('Sign in to your developer workspace.'),
+              const SizedBox(height: 24),
+              TextField(
+                controller: email,
+                keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.mail_outline),
+                ),
+              ),
+              gap,
+              TextField(
+                controller: password,
+                obscureText: hidden,
+                autocorrect: false,
+                enableSuggestions: false,
+                onSubmitted: (_) => submit(),
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    tooltip: hidden ? 'Show password' : 'Hide password',
+                    onPressed: () => setState(() => hidden = !hidden),
+                    icon: Icon(
+                      hidden
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                  ),
+                ),
+              ),
+              if (error.isNotEmpty) ...[
+                gap,
+                Text(
+                  error,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+              gap,
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: busy ? null : submit,
+                  child: Text(busy ? 'Signing in…' : 'Sign in'),
+                ),
+              ),
+            ], color: paper),
+>>>>>>> Stashed changes
           ),
   );
 }
