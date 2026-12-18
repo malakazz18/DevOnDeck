@@ -3,6 +3,16 @@ import useVerrouillageDefilement from "../../../hooks/useVerrouillageDefilement.
 import { sessionRequest } from "../../../services/profileApi";
 import styles from "./FormulairePostuler.module.css";
 
+function uploadError(status) {
+  if (status === 413) return "This PDF is larger than 10 MB.";
+  if (status === 400 || status === 415) return "This file is not a valid PDF. Export it again as a PDF and retry.";
+  if (status === 403) return "Your session has expired. Reload the page and sign in again.";
+  return "The server could not save your CV (error " + status + "). Please try again.";
+}
+
+const taille = (octets) => (octets / 1024 / 1024 >= 1
+  ? (octets / 1024 / 1024).toFixed(1) + " MB"
+  : Math.max(1, Math.round(octets / 1024)) + " KB");
 function FormulairePostuler(props) {
   const [lettre, setLettre] = useState("");
   const [erreur, setErreur] = useState("");
@@ -72,7 +82,7 @@ function FormulairePostuler(props) {
           return;
         }
         if (!response.ok) {
-          setErreurCv("Could not upload your CV. Choose a valid PDF up to 10 MB.");
+          setErreurCv(uploadError(response.status));
           setEnvoi(false);
           return;
         }
@@ -122,36 +132,32 @@ function FormulairePostuler(props) {
           <span className={styles.compteur}>{lettre.length} / 3000</span>
           {erreur && <span role="alert" className={styles.errorMessage}>{erreur}</span>}
         </div>
+<div className={styles.cv}>
+  <span className={styles.cvLabel}>Your CV</span>
 
-        <div className={styles.cv}>
-          <label htmlFor="cv-pdf" className={styles.cvLabel}>Your CV</label>
+  <p className={styles.cvStatut}>
+    {cv === null && "Checking your saved CV…"}
+    {cv && cv.filename && <>On file: <strong>{cv.filename}</strong>. It will be sent with your application.</>}
+    {cv && !cv.filename && cv.hasSummary && "No PDF yet: the summary saved in “My CV” will be sent."}
+    {cv && !aDejaUnCv && "You have no CV yet. Attach a PDF to apply."}
+  </p>
 
-          {cv === null && <p>Checking your saved CV…</p>}
-          {cv && cv.filename && (
-            <p>
-              CV on file: <strong>{cv.filename}</strong>. It will be sent with your
-              application. Attach a new PDF below to replace it.
-            </p>
-          )}
-          {cv && !cv.filename && cv.hasSummary && (
-            <p>
-              No PDF yet: the summary saved in “My CV” will be sent. You can also
-              attach a PDF below.
-            </p>
-          )}
-          {cv && !aDejaUnCv && (
-            <p>You have no CV yet. Attach a PDF (up to 5 MB) to apply.</p>
-          )}
+  <label className={`${styles.depot} ${fichier ? styles.depotChoisi : ""} ${erreurCv ? styles.depotErreur : ""}`}>
+    <input
+      className={styles.fichier}
+      type="file"
+      accept=".pdf,application/pdf"
+      disabled={envoi}
+      onChange={(e) => { setFichier(e.target.files[0] || null); setErreurCv(""); }}
+    />
+    <span className={styles.depotBouton}>{fichier ? "Change file" : "Choose a PDF"}</span>
+    <span className={styles.depotNom}>
+      {fichier ? <><strong>{fichier.name}</strong> · {taille(fichier.size)}</> : "PDF only, up to 10 MB"}
+    </span>
+  </label>
 
-          <input
-            id="cv-pdf"
-            className={styles.fichier}
-            type="file"
-            accept=".pdf,application/pdf"
-            onChange={(e) => { setFichier(e.target.files[0] || null); setErreurCv(""); }}
-          />
-          {erreurCv && <span className={styles.errorMessage}>{erreurCv}</span>}
-        </div>
+  {erreurCv && <span role="alert" className={styles.errorMessage}>{erreurCv}</span>}
+</div>
 
         <div className={styles.buttons}>
           <button type="submit" className={styles.submitButton} disabled={envoi}>

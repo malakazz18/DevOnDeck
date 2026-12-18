@@ -211,59 +211,21 @@
     }
 }
 /* ---------- Bloc "Your CV" (upload d'un PDF depuis le popup) ---------- */
+.cv { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--line, rgba(67, 47, 46, 0.22)); border-radius: 12px; background: #f8f3e8; }
+.cvLabel { color: var(--muted, #7d6b64); font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.cvStatut { margin: 0; color: #72605a; font-size: 15px; line-height: 1.5; }
+.cvStatut strong, .depotNom strong { color: var(--chocolate, #432F2E); overflow-wrap: anywhere; }
 
-.cv {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px;
-    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
-    border-radius: 10px;
-    background: #f8f3e8;
-}
+.depot { position: relative; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px; border: 2px dashed rgba(67, 47, 46, 0.4); border-radius: 12px; background: var(--card, #fffdf7); color: var(--chocolate, #432F2E); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.depot:hover { border-color: var(--chocolate, #432F2E); }
+.depotChoisi { border-style: solid; border-color: #7c9a4d; background: #f3f8ea; }
+.depotErreur { border-color: #b3261e; }
 
-.cvLabel {
-    color: var(--muted, #7d6b64);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
+.fichier { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fichier:focus-visible ~ .depotBouton { outline: 3px solid var(--butter, #FEEFB8); outline-offset: 2px; }
 
-.cv p {
-    margin: 0;
-    color: #72605a;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.cv strong {
-    color: var(--chocolate, #432F2E);
-    overflow-wrap: anywhere;
-}
-
-.fichier {
-    width: 100%;
-    padding: 8px;
-    border: 1px dashed rgba(67, 47, 46, 0.4);
-    border-radius: 8px;
-    background: var(--card, #fffdf7);
-    color: var(--chocolate, #432F2E);
-    font: inherit;
-    font-size: 13px;
-}
-
-.fichier::file-selector-button {
-    margin-right: 10px;
-    padding: 8px 12px;
-    border: 1px solid rgba(67, 47, 46, 0.35);
-    border-radius: 6px;
-    background: transparent;
-    color: var(--chocolate, #432F2E);
-    font: 800 12px/1 "Manrope", sans-serif;
-    cursor: pointer;
-}
-
+.depotBouton { flex: none; padding: 12px 18px; border-radius: 8px; background: var(--chocolate, #432F2E); color: var(--butter, #FEEFB8); font: 800 15px/1 "Manrope", sans-serif; }
+.depotNom { flex: 1; min-width: 0; color: #72605a; font-size: 15px; }
 .popup .submitButton:disabled,
 .popup .resetButton:disabled {
     opacity: 0.6;

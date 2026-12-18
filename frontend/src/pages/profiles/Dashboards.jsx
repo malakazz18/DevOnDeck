@@ -88,7 +88,7 @@ export function Dashboard({ role, children }) {
   if (developer) return <DeveloperHome user={user} logout={logout} sessionError={error} />;
   const applications = [];
   const home = "/recruiter-dashboard";
-  const links = [["", "Overview"], ["/jobs", "Manage jobs"], ["/offers", "My offers"], ["/create", "Create offer"],
+  const links = [["", "Overview"], ["/offers", "My offers"], ["/create", "Create offer"],
     ["/applications", "Applications"], ["/developers", "Talent search"], ["/messages", "Messages"],
     ["/profile", "Company profile"], ["/reclamations", "Add complaint"]];
   return <div className="profile-shell recruiter-shell">

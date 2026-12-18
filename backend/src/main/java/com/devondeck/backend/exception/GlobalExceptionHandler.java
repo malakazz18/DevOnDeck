@@ -1,5 +1,6 @@
 package com.devondeck.backend.exception;
 
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -27,4 +28,8 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.toMap(f -> f.getField(), f -> String.valueOf(f.getDefaultMessage()), (a, b) -> a));
         return ResponseEntity.badRequest().body(errors);
     }
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+public ResponseEntity<Map<String, String>> tooLarge(MaxUploadSizeExceededException e) {
+    return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(Map.of("error", "The file is too large."));
+}
 }
