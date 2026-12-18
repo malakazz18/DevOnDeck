@@ -321,16 +321,26 @@ class Overview extends StatelessWidget {
       final recent = (data[2] as List<Json>)
           .where((c) => str(c['preview']).isNotEmpty)
           .take(3);
-      final score = p == null
-          ? 0
-          : [
-                  str(p['biography']),
-                  tags(p).join(),
-                  str(p['education']),
-                  str(p['portfolio']),
-                  str(p['experience'] ?? p['workExperience']),
-                ].where((s) => s.isNotEmpty).length *
-                20;
+      final steps = {
+        'biography': str(p?['biography']).isNotEmpty,
+        'featuredLanguages':
+            p != null && tags(p).any((s) => s.trim().isNotEmpty),
+        'education': str(p?['education']).isNotEmpty,
+        'portfolio': str(p?['portfolio']).isNotEmpty,
+        'experience':
+            str(p?['experience']).isNotEmpty ||
+            str(p?['workExperience']?['role']).isNotEmpty,
+      };
+      final completed = steps.values.where((done) => done).length;
+      final score = completed * 100 ~/ steps.length;
+      Future<void> complete(String field) async {
+        final saved = await open<bool>(
+          context,
+          ProfileEditor(api, user, p, initialField: field),
+        );
+        if (saved == true) await refresh();
+      }
+
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: pad,
@@ -366,7 +376,40 @@ class Overview extends StatelessWidget {
               borderRadius: radius,
               minHeight: 7,
             ),
-            gap,
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              shape: const Border(),
+              collapsedShape: const Border(),
+              iconColor: butter,
+              collapsedIconColor: butter,
+              textColor: butter,
+              collapsedTextColor: butter,
+              title: Text('Profile checklist ($completed/${steps.length})'),
+              children: [
+                for (final step in steps.entries)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    leading: Icon(
+                      step.value
+                          ? Icons.check_circle
+                          : Icons.add_circle_outline,
+                      color: step.value ? sky : butter,
+                      semanticLabel: step.value ? 'Complete' : 'Add',
+                    ),
+                    title: Text(
+                      step.key == 'featuredLanguages'
+                          ? 'Skills'
+                          : textFields[step.key]!,
+                      style: const TextStyle(color: paper),
+                    ),
+                    trailing: step.value
+                        ? null
+                        : const Icon(Icons.chevron_right, color: butter),
+                    onTap: step.value ? null : () => complete(step.key),
+                  ),
+              ],
+            ),
             Wrap(
               spacing: 8,
               children: [

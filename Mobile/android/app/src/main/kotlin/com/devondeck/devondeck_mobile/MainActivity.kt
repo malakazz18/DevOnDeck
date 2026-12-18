@@ -3,11 +3,16 @@ package com.devondeck.devondeck_mobile
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 
 class MainActivity : FlutterActivity() {
@@ -29,6 +34,24 @@ class MainActivity : FlutterActivity() {
             engine.dartExecutor.binaryMessenger,
             "devondeck/documents"
         ).setMethodCallHandler { call, result ->
+
+            if (call.method == "renderCvPage") {
+                val bytes = call.argument<ByteArray>("bytes")
+                val index = call.argument<Int>("index")
+                if (bytes == null || index == null) {
+                    result.error("pdf", "Missing PDF page.", null)
+                } else {
+                    Thread {
+                        try {
+                            val page = renderCvPage(bytes, index)
+                            runOnUiThread { result.success(page) }
+                        } catch (_: Exception) {
+                            runOnUiThread { result.error("pdf", "Cannot render this page.", null) }
+                        }
+                    }.start()
+                }
+                return@setMethodCallHandler
+            }
 
             // Vérifier la méthode demandée
             if (
@@ -155,6 +178,38 @@ class MainActivity : FlutterActivity() {
                         "No app can open this file type.",
                         null
                     )
+                }
+            }
+        }
+    }
+
+    private fun renderCvPage(bytes: ByteArray, index: Int): Map<String, Any> {
+        // PdfRenderer needs a seekable descriptor. Unlink the private file once open.
+        val file = File.createTempFile("cv-", ".pdf", cacheDir)
+        val descriptor = try {
+            file.writeBytes(bytes)
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        } finally {
+            file.delete()
+        }
+        descriptor.use {
+            PdfRenderer(it).use { document ->
+                document.openPage(index).use { page ->
+                    val scale = 2048.0 / maxOf(page.width, page.height).coerceAtLeast(1)
+                    val bitmap = Bitmap.createBitmap(
+                        (page.width * scale).toInt().coerceAtLeast(1),
+                        (page.height * scale).toInt().coerceAtLeast(1),
+                        Bitmap.Config.ARGB_8888
+                    )
+                    try {
+                        bitmap.eraseColor(Color.WHITE)
+                        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        val png = ByteArrayOutputStream()
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, png)
+                        return mapOf("image" to png.toByteArray(), "count" to document.pageCount)
+                    } finally {
+                        bitmap.recycle()
+                    }
                 }
             }
         }

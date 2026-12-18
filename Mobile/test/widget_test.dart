@@ -23,6 +23,8 @@ class SampleApi extends Api {
   };
 
   final messages = <Json>[];
+  final otherPeople = <Json>[];
+  int pdfDownloads = 0;
 
   Json cv = {
     'fields': {'entries': []},
@@ -58,7 +60,7 @@ class SampleApi extends Api {
         return {'profileViews': 12, 'entries': []};
 
       case '/profiles':
-        return [person!];
+        return [person!, ...otherPeople];
 
       case '/profiles/1':
         return person!;
@@ -70,6 +72,11 @@ class SampleApi extends Api {
         return cv;
 
       case '/workspace/cv/file':
+        if (method == 'GET') {
+          expect(rawBytes, isTrue);
+          pdfDownloads++;
+          return Uint8List.fromList('%PDF-test'.codeUnits);
+        }
         expect(method, 'PUT');
         expect(pdf, isNotEmpty);
         cv['filename'] = filename;
@@ -98,6 +105,131 @@ class SampleApi extends Api {
 }
 
 void main() {
+  testWidgets('People combines exact skills and text, then resets both', (
+    tester,
+  ) async {
+    final api = SampleApi();
+    api.person!['frameworks'] = ['Django'];
+    api.otherPeople.addAll([
+      {'firstName': 'Lina', 'skills': 'python, FastAPI'},
+      {'firstName': 'Yassine', 'skills': 'Django, Jython'},
+    ]);
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('People'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 results'), findsOneWidget);
+    await tester.tap(find.text('Skills'));
+    await tester.pumpAndSettle();
+    for (final skill in ['Python', 'Django']) {
+      await tester.tap(find.widgetWithText(FilterChip, skill));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(skill == 'Python' ? '2 results' : '1 result'),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('Nour Mejri'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'Lina');
+    await tester.pumpAndSettle();
+    expect(find.text('0 results'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 results'), findsOneWidget);
+    expect(find.text('Lina'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Yassine'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Yassine'), findsOneWidget);
+  });
+
+  testWidgets('Checklist focuses the missing field and updates after save', (
+    tester,
+  ) async {
+    final api = SampleApi();
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('40%'), findsOneWidget);
+    await tester.tap(find.text('Profile checklist (2/5)'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Education'));
+    await tester.tap(find.text('Education'));
+    await tester.pumpAndSettle();
+    final education = find.byKey(const ValueKey('education'));
+    final input = find.descendant(
+      of: education,
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(input).focusNode.hasFocus, isTrue);
+    await tester.enterText(education, 'ISG Bizerte');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save profile'));
+    await tester.pumpAndSettle();
+    expect(api.person!['education'], 'ISG Bizerte');
+    expect(find.textContaining('60%'), findsOneWidget);
+    expect(find.text('Profile checklist (3/5)'), findsOneWidget);
+  });
+
+  testWidgets('CV preview downloads once and renders one page at a time', (
+    tester,
+  ) async {
+    final api = SampleApi();
+    api.cv['filename'] = 'my-cv.pdf';
+    final pages = <int>[];
+    const channel = MethodChannel('devondeck/documents');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'renderCvPage');
+      expect(call.arguments['bytes'], '%PDF-test'.codeUnits);
+      pages.add(call.arguments['index'] as int);
+      return {
+        'image': img.encodePng(img.Image(width: 50, height: 75)),
+        'count': 2,
+      };
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    Future<void> waitForPage() async {
+      // Flutter decodes PNGs on an engine thread, outside the fake test clock.
+      await tester.pump();
+      for (
+        var i = 0;
+        i < 50 && find.byType(InteractiveViewer).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(find.byType(InteractiveViewer), findsOneWidget);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My CV'));
+    await tester.pumpAndSettle();
+    expect(api.pdfDownloads, 0);
+    await tester.tap(find.text('Preview PDF'));
+    await waitForPage();
+    expect(find.text('Page 1 of 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Next page'));
+    await waitForPage();
+    expect(find.text('Page 2 of 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous page'));
+    await waitForPage();
+    expect(pages, [0, 1, 0]);
+    expect(api.pdfDownloads, 1);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('my-cv.pdf'), findsOneWidget);
+  });
+
   testWidgets('PDF import shows a draft and waits for review before saving', (
     tester,
   ) async {

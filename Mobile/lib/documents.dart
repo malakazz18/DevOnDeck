@@ -6,6 +6,34 @@ import 'api.dart';
 
 const _channel = MethodChannel('devondeck/documents');
 
+/// Render just the requested page so a long CV never fills the image cache.
+Future<({Uint8List image, int count})> renderCvPage(
+  Uint8List pdf,
+  int index,
+) async {
+  try {
+    final page = await _channel.invokeMapMethod<String, dynamic>(
+      'renderCvPage',
+      {'bytes': pdf, 'index': index},
+    );
+    final image = page?['image'];
+    final count = page?['count'];
+    if (image is! Uint8List ||
+        image.isEmpty ||
+        count is! int ||
+        count <= index) {
+      throw const ApiError('This PDF page could not be read.');
+    }
+    return (image: image, count: count);
+  } on MissingPluginException {
+    throw const ApiError('PDF preview is unavailable on this platform.');
+  } on PlatformException {
+    throw const ApiError(
+      'Cannot preview this PDF. Check that it is readable and unlocked.',
+    );
+  }
+}
+
 Future<Map<String, dynamic>?> pickDocument(String type) async {
   try {
     return await _channel.invokeMapMethod<String, dynamic>(type);
