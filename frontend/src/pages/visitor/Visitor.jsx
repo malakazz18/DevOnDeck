@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import "./Visitor.css";
 import { getAllJobs } from "../../services/jobsApi";
+import { activeListings } from "../profiles/jobMatching";
 import { getDevelopers } from "../../data/developers";
 import { profileRequest, sessionRequest } from "../../services/profileApi";
 import { accountRoutes } from "../../data/accountRoutes";
@@ -157,45 +158,33 @@ useEffect(() => {
 }, [directoryAttempt]);
 
 
-useEffect(() => {
-  const loadJobs = async () => {
-    try {
-      setLoadingJobs(true);
-      setJobsError("");
-
-      const data = await getAllJobs();
-      setJobs(Array.isArray(data) ? data : []);
-
-    } catch (error) {
-      console.error("Erreur chargement des offres :", error);
-      setJobsError("Impossible de charger les offres.");
-
-    } finally {
+  useEffect(() => {
+    let active = true;
+    async function loadJobs() {
+      const [offers, jobs] = await Promise.allSettled([
+        profileRequest("/offers"), getAllJobs(),
+      ]);
+      if (!active) return;
+      const published = Array.isArray(offers.value) ? offers.value : null;
+      const legacy = Array.isArray(jobs.value) ? jobs.value : null;
+      const listings = activeListings(published ?? [], legacy ?? []);
+      setJobs(listings);
+      if (!published || !legacy) {
+        setJobsError(listings.length
+          ? "Some job offers could not be loaded."
+          : "Could not load job offers. Please try again.");
+      }
       setLoadingJobs(false);
     }
-  };
+    loadJobs();
+    return () => { active = false; };
+  }, []);
 
-  loadJobs();
-}, []);
-
-
-
-
-  // RECHERCHE DES OFFRES
-  const filteredJobs = jobs.filter((job) =>
-  [
-    job.title,
-    job.description,
-    job.location,
-    job.contract_type,
-    job.required_skills,
-    job.work_mode
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase()
-    .includes(searchJobs.toLowerCase())
-);
+  const query = searchJobs.trim().toLowerCase();
+  const filteredJobs = jobs.filter(job => [
+    job.title, job.companyName, job.description, job.location,
+    job.contractType, job.workMode, ...job.requiredSkills,
+  ].join(" ").toLowerCase().includes(query));
 
   function go(page, onlySaved = false) {
     menu.current?.close();
@@ -207,11 +196,11 @@ useEffect(() => {
     else document.getElementById(sections.find(([label]) => label === page)[1]).scrollIntoView({ behavior });
   }
 
-// POSTULER À UNE OFFRE
-const handleApply = () => {
-  setSelectedJob(null);
-  navigate("/auth-choice");
-};
+  function handleApply() {
+    navigate(user?.role === "DEVELOPER"
+      ? "/developer-dashboard/jobs?job=" + selectedJob.key
+      : "/auth-choice");
+  }
 
   const navigation = (
     <nav className="deck-nav" aria-label="Public workspace">
@@ -280,7 +269,7 @@ const handleApply = () => {
             <div className="visitor-hero-actions">
               <button
                 className="visitor-primary-button"
-                onClick={() => navigate("Jobs")}
+                onClick={() => go("Jobs")}
               >
                 Explore jobs →
               </button>
@@ -332,13 +321,14 @@ const handleApply = () => {
           </div>
 
 
+          {jobsError && jobs.length > 0 && <p role="status">{jobsError}</p>}
 <div className="visitor-job-grid">
 
   {loadingJobs ? (
 
     <p>Loading job offers...</p>
 
-  ) : jobsError ? (
+  ) : jobsError && !jobs.length ? (
 
     <div className="visitor-no-jobs">
       <h3>Unable to load jobs</h3>
@@ -351,7 +341,7 @@ const handleApply = () => {
 
       <article
         className="visitor-job-card"
-        key={job.id}
+        key={job.key}
       >
 
         <div className="visitor-job-header">
@@ -366,7 +356,7 @@ const handleApply = () => {
           </div>
 
           <span className="visitor-job-type">
-            {job.contract_type || "Non spécifié"}
+            {job.contractType || "Not specified"}
           </span>
 
         </div>
@@ -375,21 +365,10 @@ const handleApply = () => {
           {job.description}
         </p>
 
-        <div className="visitor-job-location">
-          ⌖ {job.location}
-        </div>
+        {job.location && <div className="visitor-job-location">⌖ {job.location}</div>}
 
         <div className="visitor-job-skills">
-          {(Array.isArray(job.required_skills)
-          ? job.required_skills
-          : typeof job.required_skills === "string"
-          ? job.required_skills.split(",")
-          : []
-        )
-        .filter(Boolean)
-        .map((skill, index) => (
-        <span key={index}>{skill.trim()}</span>
-        ))}
+          {job.requiredSkills.map((skill, index) => <span key={index}>{skill}</span>)}
         </div>
 
         <button
@@ -406,8 +385,8 @@ const handleApply = () => {
   ) : (
 
     <div className="visitor-no-jobs">
-      <h3>No jobs found</h3>
-      <p>Try another search.</p>
+      <h3>{jobs.length ? "No jobs found" : "No openings right now"}</h3>
+      {jobs.length > 0 && <p>Try another search.</p>}
     </div>
 
   )}
@@ -502,10 +481,10 @@ const handleApply = () => {
             </div>
 
             <div className="visitor-modal-meta">
-              <span>⌖ {selectedJob.location || "Lieu non spécifié"}</span>
-              <span>{selectedJob.contract_type || "Contrat non spécifié"}</span>
-              <span>{selectedJob.work_mode || "Mode non spécifié"}</span>
-              </div>
+              {selectedJob.location && <span>⌖ {selectedJob.location}</span>}
+              {selectedJob.contractType && <span>{selectedJob.contractType}</span>}
+              {selectedJob.workMode && <span>{selectedJob.workMode}</span>}
+            </div>
 
             <hr />
 
@@ -537,30 +516,20 @@ const handleApply = () => {
                   </>
                 )}
 
-           {selectedJob.required_skills && (
-            <>
-            <h2>Technologies</h2>
-            <div className="visitor-job-skills">
-              {(Array.isArray(selectedJob.required_skills)
-              ? selectedJob.required_skills
-              : selectedJob.required_skills.split(",")
-            )
-            .map(skill => skill.trim())
-            .filter(Boolean)
-            .map((skill, index) => (
-            <span key={index}>{skill}</span>
-            ))}
-            </div>
-            </>
-          )}
+            {selectedJob.requiredSkills.length > 0 && (
+              <>
+                <h2>Technologies</h2>
+                <div className="visitor-job-skills">
+                  {selectedJob.requiredSkills.map((skill, index) => <span key={index}>{skill}</span>)}
+                </div>
+              </>
+            )}
 
             <div className="visitor-apply-box">
 
               <h3>Interested in this opportunity?</h3>
 
-              <p>
-                Sign in or create a developer account to apply.
-              </p>
+              {user?.role !== "DEVELOPER" && <p>Sign in or create a developer account to apply.</p>}
 
               <button
                 className="visitor-apply-button"

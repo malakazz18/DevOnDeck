@@ -15,6 +15,22 @@ export function cvContent(fields = {}, pdf = "") {
     .filter(Boolean).join("\n").trim();
 }
 
+export function activeListings(offers, jobs, today = new Date().toLocaleDateString("sv-SE")) {
+  function listing(job, source) {
+    const skills = Array.isArray(job.requiredSkills)
+      ? job.requiredSkills : (job.requiredSkills || "").split(",");
+    return {
+      ...job, source, key: source + "-" + job.id,
+      requiredSkills: skills.map(skill => skill.trim()).filter(Boolean),
+    };
+  }
+  return [
+    ...offers.filter(o => o.status === "PUBLISHED" && (!o.deadline || o.deadline >= today))
+      .map(o => listing(o, "offer")),
+    ...jobs.map(job => listing(job, "job")),
+  ];
+}
+
 export function rankJobs(offers, jobs, skills, cv, today) {
   const profile = new Set(skills.map(normalize));
   const text = normalize(cv);
@@ -28,24 +44,19 @@ export function rankJobs(offers, jobs, skills, cv, today) {
     return found.get(name);
   }
 
-  function score(job, source) {
-    const requirements = Array.isArray(job.requiredSkills)
-      ? job.requiredSkills : (job.requiredSkills || "").split(",");
+  function score(job) {
     const matched = [], missing = [], seen = new Set();
-    for (const skill of requirements) {
+    for (const skill of job.requiredSkills) {
       const name = namesFor(normalize(skill))[0];
       if (!name || seen.has(name)) continue;
       seen.add(name);
-      (hasSkill(name) ? matched : missing).push(skill.trim());
+      (hasSkill(name) ? matched : missing).push(skill);
     }
     const percent = seen.size && (profile.size || text)
       ? Math.min(missing.length ? 99 : 100, Math.round(100 * matched.length / seen.size)) : null;
-    return { ...job, key: source + "-" + job.id, source, matched, missing, percent };
+    return { ...job, matched, missing, percent };
   }
 
-  return [
-    ...offers.filter(o => o.status === "PUBLISHED" && (!o.deadline || o.deadline >= today))
-      .map(o => score(o, "offer")),
-    ...jobs.map(job => score(job, "job")),
-  ].sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1) || b.matched.length - a.matched.length);
+  return activeListings(offers, jobs, today).map(score)
+    .sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1) || b.matched.length - a.matched.length);
 }
