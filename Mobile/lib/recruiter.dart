@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
-import 'reclamations.dart';
 
 class CompanyProfile extends StatefulWidget {
   final Api api;
