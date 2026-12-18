@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 public interface JobOfferRepository extends JpaRepository<JobOffer, Long> {
     List<JobOffer> findByRecruiterIdOrderByCreatedAtDesc(Long recruiterId);
     List<JobOffer> findByStatusOrderByCreatedAtDesc(OfferStatus status);
+    long countByStatus(OfferStatus status);
 
     @Query("""
             select count(o) from JobOffer o
