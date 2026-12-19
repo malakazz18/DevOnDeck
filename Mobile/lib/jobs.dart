@@ -6,7 +6,12 @@ import 'api.dart';
 import 'documents.dart';
 import 'ui.dart';
 
-Future<void> applyForJob(BuildContext context, Api api, Json job) async {
+Future<void> applyForJob(
+  BuildContext context,
+  Api api,
+  Json job, {
+  bool isOffer = false,
+}) async {
   final sent = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -16,7 +21,11 @@ Future<void> applyForJob(BuildContext context, Api api, Json job) async {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (_) => _JobApplicationSheet(api: api, job: job),
+    builder: (_) => _JobApplicationSheet(
+      api: api,
+      job: job,
+      isOffer: isOffer,
+    ),
   );
   if (sent == true && context.mounted) {
     notice(context, 'Application sent for "${str(job['title'])}".');
@@ -26,8 +35,13 @@ Future<void> applyForJob(BuildContext context, Api api, Json job) async {
 class _JobApplicationSheet extends StatefulWidget {
   final Api api;
   final Json job;
+  final bool isOffer;
 
-  const _JobApplicationSheet({required this.api, required this.job});
+  const _JobApplicationSheet({
+    required this.api,
+    required this.job,
+    required this.isOffer,
+  });
 
   @override
   State<_JobApplicationSheet> createState() => _JobApplicationSheetState();
@@ -108,7 +122,11 @@ class _JobApplicationSheetState extends State<_JobApplicationSheet> {
       await widget.api.request(
         '/applications',
         method: 'POST',
-        data: _applicationData(widget.job, _letter.text.trim()),
+        data: _applicationData(
+          widget.job,
+          _letter.text.trim(),
+          isOffer: widget.isOffer,
+        ),
       );
       if (mounted) Navigator.pop(context, true);
     } on ApiError catch (error) {
@@ -332,7 +350,7 @@ class _JobApplicationSheetState extends State<_JobApplicationSheet> {
   );
 }
 
-Json _applicationData(Json job, String coverLetter) {
+Json _applicationData(Json job, String coverLetter, {required bool isOffer}) {
   final rawId = job['id'];
   final match = rawId is String
       ? RegExp(r'^(offer|job)-(\d+)$').firstMatch(rawId)
@@ -346,11 +364,19 @@ Json _applicationData(Json job, String coverLetter) {
     };
   }
   if (rawId is int) {
-    return {'jobId': rawId, 'coverLetter': coverLetter};
+    return {
+      isOffer ? 'offerId' : 'jobId': rawId,
+      'coverLetter': coverLetter,
+    };
   }
   if (rawId is String) {
     final id = int.tryParse(rawId);
-    if (id != null) return {'jobId': id, 'coverLetter': coverLetter};
+    if (id != null) {
+      return {
+        isOffer ? 'offerId' : 'jobId': id,
+        'coverLetter': coverLetter,
+      };
+    }
   }
   throw const ApiError('This job offer could not be identified.');
 }
