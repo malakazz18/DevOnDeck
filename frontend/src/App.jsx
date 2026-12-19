@@ -45,6 +45,7 @@ function App() {
         {/* Recruiter offers */}
         <Route path="/recruiter-dashboard/create" element={<CreateOffer />} />
         <Route path="/recruiter-dashboard/offers" element={<OffersList />} />
+        <Route path="/recruiter-dashboard/offers/:id/edit" element={<CreateOffer />} />
 
         {/* Admin */}
         <Route
