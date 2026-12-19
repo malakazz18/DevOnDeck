@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'api.dart';
+import 'jobs.dart';
 import 'ui.dart';
 
 class Organizations extends StatefulWidget {
@@ -300,37 +301,12 @@ class RecruiterProfile extends StatelessWidget {
 
                 for (final job in jobs)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: panel([
-                      Text(
-                        str(job['title']),
-                        style: titleStyle.copyWith(fontSize: 18),
-                      ),
-
-                      if (str(job['location']).isNotEmpty) ...[
-                        gap,
-                        Text('📍 ${str(job['location'])}'),
-                      ],
-
-                      if (str(job['contractType']).isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Contract: ${str(job['contractType'])}',
-                        ),
-                      ],
-
-                      if (str(job['workMode']).isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Work mode: ${str(job['workMode'])}',
-                        ),
-                      ],
-
-                      if (str(job['description']).isNotEmpty) ...[
-                        gap,
-                        Text(str(job['description'])),
-                      ],
-                    ]),
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: _JobOfferCard(
+                      job: job,
+                      companyName: str(company['companyName']),
+                      onApply: () => applyForJob(context, api, job),
+                    ),
                   ),
               ],
             );
@@ -340,3 +316,154 @@ class RecruiterProfile extends StatelessWidget {
     );
   }
 }
+
+class _JobOfferCard extends StatelessWidget {
+  final Json job;
+  final String companyName;
+  final VoidCallback onApply;
+
+  const _JobOfferCard({
+    required this.job,
+    required this.companyName,
+    required this.onApply,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final title = str(job['title']);
+    final initial = companyName.isEmpty ? 'D' : companyName[0].toUpperCase();
+    final details = <Widget>[
+      if (str(job['location']).isNotEmpty)
+        _offerDetail(Icons.location_on_outlined, str(job['location'])),
+      if (str(job['contractType']).isNotEmpty)
+        _offerDetail(Icons.work_outline, str(job['contractType'])),
+      if (str(job['workMode']).isNotEmpty)
+        _offerDetail(Icons.laptop_outlined, str(job['workMode'])),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: card,
+        border: Border.all(color: ink.withAlpha(35)),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: ink.withAlpha(18),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: butter,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  initial,
+                  style: titleStyle.copyWith(fontSize: 21),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title.isEmpty ? 'Job offer' : title,
+                      style: titleStyle.copyWith(fontSize: 18),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(companyName, style: TextStyle(color: muted)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (details.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Wrap(spacing: 8, runSpacing: 8, children: details),
+          ],
+          const SizedBox(height: 16),
+          const Divider(height: 1),
+          const SizedBox(height: 14),
+          Text(
+            'About the position',
+            style: titleStyle.copyWith(fontSize: 18),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            str(job['description']).isEmpty
+                ? 'Discover this opportunity and learn more about the position.'
+                : str(job['description']),
+            style: TextStyle(color: muted, height: 1.65),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: sky,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Interested in this opportunity?',
+                  style: titleStyle.copyWith(fontSize: 19),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Send your CV and a personal message to the organization.',
+                  style: TextStyle(color: ink.withAlpha(190), height: 1.5),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onApply,
+                    icon: const Icon(Icons.send_outlined),
+                    label: const Text('Apply now'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Widget _offerDetail(IconData icon, String label) => Container(
+  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+  decoration: BoxDecoration(
+    color: butter.withAlpha(120),
+    borderRadius: BorderRadius.circular(8),
+  ),
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 15, color: ink),
+      const SizedBox(width: 5),
+      Text(
+        label,
+        style: const TextStyle(
+          color: ink,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ],
+  ),
+);
