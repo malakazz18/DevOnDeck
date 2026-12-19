@@ -7,7 +7,9 @@ class SignIn extends StatefulWidget {
   final Api api;
   final ValueChanged<Json> onLogin;
 
-  const SignIn(this.api, this.onLogin, {super.key});
+  final VoidCallback onSignUp;
+
+  const SignIn(this.api, this.onLogin, {required this.onSignUp, super.key});
 
   @override
   State<SignIn> createState() => _SignInState();
@@ -53,7 +55,7 @@ class _SignInState extends State<SignIn> {
 
       final role = user['role'];
 
-      if (role != 'DEVELOPER' && role != 'RECRUITER') {
+      if (role != 'DEVELOPER' && role != 'RECRUITER' && role != 'ADMIN') {
         await widget.api.request('/auth/logout', method: 'POST');
         throw const ApiError('Unsupported account type.');
       }
@@ -83,9 +85,13 @@ class _SignInState extends State<SignIn> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: panel([
-                const FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Logo(),
+                const Row(
+                  children: [
+                    BackButton(),
+                    Flexible(
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Logo()),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 38),
 
@@ -153,6 +159,20 @@ class _SignInState extends State<SignIn> {
                     child: Text(
                       busy ? 'Signing in…' : 'Sign in',
                     ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Text("Don't have an account yet?"),
+                      TextButton(
+                        onPressed: busy ? null : widget.onSignUp,
+                        child: const Text('Sign up'),
+                      ),
+                    ],
                   ),
                 ),
               ], color: paper),

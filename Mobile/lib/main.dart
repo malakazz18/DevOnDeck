@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'signin.dart';
+import 'signup.dart';
 import 'visitor.dart';
 import 'organizations.dart';
 import 'ui.dart';
 import 'profiles.dart';
 import 'cv.dart';
+import 'job_matching.dart';
 import 'messages.dart';
 import 'recruiter_workspace.dart';
 import 'reclamations.dart';
@@ -102,6 +104,17 @@ class _DevOnDeckState extends State<DevOnDeck> {
     }
   }
 
+  Future<void> openSignUp({bool? developer, bool fromSignIn = false}) async {
+    final signIn = await navigator.currentState!.push<bool>(
+      MaterialPageRoute(
+        builder: (_) => developer == null
+            ? SignUp(onRegister: register)
+            : SignUpForm(developer: developer, onRegister: register),
+      ),
+    );
+    if (mounted && signIn == true && !fromSignIn) openSignIn();
+  }
+
   void openSignIn() {
     navigator.currentState!.push(
       MaterialPageRoute(
@@ -116,6 +129,7 @@ class _DevOnDeckState extends State<DevOnDeck> {
 
             navigator.currentState!.pop();
           },
+          onSignUp: () => openSignUp(fromSignIn: true),
         ),
       ),
     );
@@ -138,6 +152,7 @@ class _DevOnDeckState extends State<DevOnDeck> {
           ? VisitorScreen(
               api: api,
               onSignIn: openSignIn,
+              onSignUp: openSignUp,
             )
           : switch (user!['role']) {
               'RECRUITER' => RecruiterHome(
@@ -178,6 +193,23 @@ class DeveloperWorkspace extends StatefulWidget {
 class _WorkspaceState extends State<DeveloperWorkspace> {
   int page = 0;
 
+  void openMainMenu() {
+    void back() => Navigator.pop(context);
+    open<void>(
+      context,
+      Scaffold(
+        body: VisitorScreen(api: widget.api, onSignIn: back),
+        bottomNavigationBar: SafeArea(
+          child: TextButton.icon(
+            onPressed: back,
+            icon: const Icon(Icons.arrow_back),
+            label: const Text('Back to workspace'),
+          ),
+        ),
+      ),
+    );
+  }
+
   void go(int index) {
     setState(() => page = index);
   }
@@ -189,8 +221,11 @@ class _WorkspaceState extends State<DeveloperWorkspace> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const FittedBox(
-          child: Logo(),
+        title: FittedBox(
+          child: TextButton(
+            onPressed: openMainMenu,
+            child: const Logo(),
+          ),
         ),
         actions: [
           TextButton.icon(
@@ -268,17 +303,31 @@ class Overview extends StatelessWidget {
     super.key,
   });
 
+  Future<int?> _applicationCount() async {
+    try {
+      return (await api.list('/applications/mine')).length;
+    } on ApiError {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Loaded(
-      () => Future.wait([
-        api.profile(),
-        api.request('/workspace'),
-        api.list('/messages/contacts'),
-      ]),
-      (data, refresh) {
+      () async {
+        final data = await Future.wait([
+          api.profile(),
+          api.request('/workspace'),
+          api.list('/messages/contacts'),
+          _applicationCount(),
+        ]);
+        return (data: data, matches: loadJobMatches(api, data[0] as Json?));
+      },
+      (result, refresh) {
+        final data = result.data;
         final p = data[0] as Json?;
         final stats = data[1] as Json;
+        final applicationCount = data[3] as int?;
         final activity = (stats['entries'] as List).cast<Json>();
 
         final recent = (data[2] as List<Json>)
@@ -433,41 +482,43 @@ class Overview extends StatelessWidget {
 
             gap,
 
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final item in {
-                  'Profile views': stats['profileViews'],
-                  'Matching jobs': activity
-                      .where(
-                        (a) => a['kind'] == 'MATCHING_JOB',
-                      )
-                      .length,
-                  'Applications': activity
-                      .where(
-                        (a) => a['kind'] == 'APPLICATION',
-                      )
-                      .length,
-                  'Interviews': activity
-                      .where(
-                        (a) => a['kind'] == 'INTERVIEW',
-                      )
-                      .length,
-                }.entries)
-                  FractionallySizedBox(
-                    widthFactor: .48,
-                    child: panel([
-                      Text(
-                        '${item.value}',
-                        style: titleStyle,
-                      ),
-                      Text(item.key),
-                    ], color: item.key == 'Profile views'
-                        ? sky
-                        : card),
+            FutureBuilder<MatchReport?>(
+              future: result.matches,
+              builder: (context, matches) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final item in {
+                        'Profile views': stats['profileViews'],
+                        'Matching jobs': matches.data?.jobs.length ?? '—',
+                        'Applications': applicationCount ?? '—',
+                        'Interviews': activity
+                            .where(
+                              (a) => a['kind'] == 'INTERVIEW',
+                            )
+                            .length,
+                      }.entries)
+                        FractionallySizedBox(
+                          widthFactor: .48,
+                          child: panel([
+                            Text(
+                              '${item.value}',
+                              style: titleStyle,
+                            ),
+                            Text(item.key),
+                          ], color: item.key == 'Profile views'
+                              ? sky
+                              : card),
+                        ),
+                    ],
                   ),
-              ],
+                  heading('Recommended jobs'),
+                  RecommendedJobs(matches),
+                ],
+              ),
             ),
 
             heading('Recent messages'),

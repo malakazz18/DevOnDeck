@@ -6,10 +6,12 @@ import 'visitor_desk.dart';
 class VisitorScreen extends StatefulWidget {
   final Api api;
   final VoidCallback onSignIn;
+  final void Function({bool? developer})? onSignUp;
 
   const VisitorScreen({
     required this.api,
     required this.onSignIn,
+    this.onSignUp,
     super.key,
   });
 
@@ -378,6 +380,9 @@ class _VisitorScreenState extends State<VisitorScreen> {
                 case 'about':
                   goToSection(_aboutKey);
                   break;
+                case 'signup':
+                  widget.onSignUp?.call();
+                  break;
                 case 'login':
                   widget.onSignIn();
                   break;
@@ -395,6 +400,8 @@ class _VisitorScreenState extends State<VisitorScreen> {
               ),
               _menuItem('about', 'About DevOnDeck', Icons.info_outline),
               _menuItem('login', 'Sign in', Icons.login),
+              if (widget.onSignUp != null)
+                _menuItem('signup', 'Sign up', Icons.person_add_outlined),
             ],
           ),
         ],
@@ -413,7 +420,7 @@ class _VisitorScreenState extends State<VisitorScreen> {
         children: [
           Icon(icon, color: brown, size: 20),
           const SizedBox(width: 12),
-          Text(title, style: const TextStyle(color: brown)),
+          Flexible(child: Text(title, style: const TextStyle(color: brown))),
         ],
       ),
     );
@@ -459,7 +466,7 @@ class _VisitorScreenState extends State<VisitorScreen> {
           ),
           const SizedBox(width: 10),
           ElevatedButton(
-            onPressed: widget.onSignIn,
+            onPressed: widget.onSignUp ?? widget.onSignIn,
             style: ElevatedButton.styleFrom(
               backgroundColor: brown,
               foregroundColor: yellow,
@@ -1194,23 +1201,20 @@ class _VisitorScreenState extends State<VisitorScreen> {
                         ? 2
                         : 1;
 
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: filteredDevelopers.length,
-                  gridDelegate:
-                      SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    crossAxisSpacing: 15,
-                    mainAxisSpacing: 15,
-                    mainAxisExtent: constraints.maxWidth < 360
-                        ? 320
-                        : constraints.maxWidth < 600
-                            ? 300
-                            : 250,
-                  ),
-                  itemBuilder: (context, index) =>
-                      _developerCard(filteredDevelopers[index]),
+                const spacing = 15.0;
+                final cardWidth =
+                    (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: [
+                    for (final developer in filteredDevelopers)
+                      SizedBox(
+                        width: cardWidth,
+                        child: _developerCard(developer),
+                      ),
+                  ],
                 );
               },
             ),
@@ -1288,25 +1292,26 @@ class _VisitorScreenState extends State<VisitorScreen> {
             ],
           ),
           const SizedBox(height: 15),
-          Expanded(
-            child: Text(
-              biography.isEmpty
-                  ? 'Developer profile. Discover skills and experience.'
-                  : biography,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: muted,
-                fontSize: 12,
-                height: 1.6,
-              ),
+          Text(
+            biography.isEmpty
+                ? 'Developer profile. Discover skills and experience.'
+                : biography,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: muted,
+              fontSize: 12,
+              height: 1.6,
             ),
           ),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: skills.take(4).map(_skillTag).toList(),
-          ),
+          if (skills.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: skills.take(4).map(_skillTag).toList(),
+            ),
+          ],
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
@@ -1345,6 +1350,7 @@ class _VisitorScreenState extends State<VisitorScreen> {
             description:
                 'Showcase your skills, build your professional profile, '
                 'and discover opportunities that match your ambitions.',
+            developer: true,
             buttonText: 'Create developer account',
           ),
         ),
@@ -1363,6 +1369,7 @@ class _VisitorScreenState extends State<VisitorScreen> {
             description:
                 'Find talented developers, publish job offers, '
                 'and connect with people who can help your organization grow.',
+            developer: false,
             buttonText: 'Create organization account',
           ),
         ),
@@ -1371,6 +1378,7 @@ class _VisitorScreenState extends State<VisitorScreen> {
   }
 
   Widget _communityContent({
+    required bool developer,
     required IconData icon,
     required String title,
     required String description,
@@ -1402,7 +1410,9 @@ class _VisitorScreenState extends State<VisitorScreen> {
         SizedBox(
           width: screenWidth < 360 ? double.infinity : null,
           child: ElevatedButton(
-            onPressed: widget.onSignIn,
+            onPressed: widget.onSignUp == null
+                ? widget.onSignIn
+                : () => widget.onSignUp!(developer: developer),
             style: ElevatedButton.styleFrom(
               backgroundColor: brown,
               foregroundColor: yellow,
