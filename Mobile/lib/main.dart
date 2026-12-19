@@ -1,6 +1,10 @@
+
 import 'package:flutter/material.dart';
+
 import 'api.dart';
-import 'signup.dart';
+import 'signin.dart';
+import 'visitor.dart';
+import 'organizations.dart';
 import 'ui.dart';
 import 'profiles.dart';
 import 'cv.dart';
@@ -13,7 +17,6 @@ void main() => runApp(const DevOnDeck());
 class DevOnDeck extends StatefulWidget {
   const DevOnDeck({super.key, this.session});
 
-  /// The authentication flow can supply an existing developer session.
   final ({Api api, Json user})? session;
 
   @override
@@ -22,21 +25,29 @@ class DevOnDeck extends StatefulWidget {
 
 class _DevOnDeckState extends State<DevOnDeck> {
   final navigator = GlobalKey<NavigatorState>();
+
   late Api api;
   Json? user;
   bool leaving = false;
+
   @override
   void initState() {
     super.initState();
+
     api = widget.session?.api ?? Api();
     user = widget.session?.user;
-    if (user != null) api.onExpired = reset;
+
+    if (user != null) {
+      api.onExpired = reset;
+    }
   }
 
   void reset() {
     if (!mounted) return;
+
     navigator.currentState?.popUntil((r) => r.isFirst);
     api.close();
+
     setState(() {
       user = null;
       leaving = false;
@@ -46,6 +57,7 @@ class _DevOnDeckState extends State<DevOnDeck> {
 
   Future<void> register(Json values) async {
     final developer = values['role'] == 'DEVELOPER';
+
     final data = <String, dynamic>{
       'email': values['email'],
       'password': values['password'],
@@ -55,12 +67,14 @@ class _DevOnDeckState extends State<DevOnDeck> {
         'lastName': values['lastName'],
         'skills': (values['skills'] as List).join(', '),
         'portfolio': values['portfolio'],
-        // GitHub is not supported by SignupRequest yet.
       } else
         'companyName': values['companyName'],
     };
+
     await api.request(
-      developer ? '/auth/register/developer' : '/auth/register/recruiter',
+      developer
+          ? '/auth/register/developer'
+          : '/auth/register/recruiter',
       method: 'POST',
       data: data,
     );
@@ -68,16 +82,43 @@ class _DevOnDeckState extends State<DevOnDeck> {
 
   Future<void> logout() async {
     if (leaving) return;
+
     final current = api;
+
     setState(() => leaving = true);
+
     try {
       await current.request('/auth/logout', method: 'POST');
-      if (mounted && current == api) reset();
+
+      if (mounted && current == api) {
+        reset();
+      }
     } catch (e) {
       if (!mounted || current != api) return;
+
       setState(() => leaving = false);
+
       notice(navigator.currentContext!, e);
     }
+  }
+
+  void openSignIn() {
+    navigator.currentState!.push(
+      MaterialPageRoute(
+        builder: (_) => SignIn(
+          api,
+          (u) {
+            setState(() {
+              user = u;
+            });
+
+            api.onExpired = reset;
+
+            navigator.currentState!.pop();
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -87,49 +128,70 @@ class _DevOnDeckState extends State<DevOnDeck> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'DevOnDeck',
-    theme: appTheme,
-    navigatorKey: navigator,
-    home: user == null
-        ? SignUp(onRegister: register)
-        : switch (user!['role']) {
-            'RECRUITER' => RecruiterHome(api, user!, leaving ? null : logout),
-            'ADMIN' => AdminReclamations(api, leaving ? null : logout),
-            _ => DeveloperWorkspace(
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'DevOnDeck',
+      theme: appTheme,
+      navigatorKey: navigator,
+      home: user == null
+          ? VisitorScreen(
               api: api,
-              user: user!,
-              onSignOut: leaving ? null : logout,
-            ),
-          },
-  );
+              onSignIn: openSignIn,
+            )
+          : switch (user!['role']) {
+              'RECRUITER' => RecruiterHome(
+                  api,
+                  user!,
+                  leaving ? null : logout,
+                ),
+              'ADMIN' => AdminReclamations(
+                  api,
+                  leaving ? null : logout,
+                ),
+              _ => DeveloperWorkspace(
+                  api: api,
+                  user: user!,
+                  onSignOut: leaving ? null : logout,
+                ),
+            },
+    );
+  }
 }
 
-/// Can be mounted directly by the team's router with a signed-in Api.
 class DeveloperWorkspace extends StatefulWidget {
   final Api api;
   final Json user;
   final VoidCallback? onSignOut;
+
   const DeveloperWorkspace({
     required this.api,
     required this.user,
     required this.onSignOut,
     super.key,
   });
+
   @override
   State<DeveloperWorkspace> createState() => _WorkspaceState();
 }
 
 class _WorkspaceState extends State<DeveloperWorkspace> {
   int page = 0;
-  void go(int index) => setState(() => page = index);
+
+  void go(int index) {
+    setState(() => page = index);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final api = widget.api, user = widget.user;
+    final api = widget.api;
+    final user = widget.user;
+
     return Scaffold(
       appBar: AppBar(
-        title: const FittedBox(child: Logo()),
+        title: const FittedBox(
+          child: Logo(),
+        ),
         actions: [
           TextButton.icon(
             onPressed: widget.onSignOut,
@@ -145,9 +207,10 @@ class _WorkspaceState extends State<DeveloperWorkspace> {
             constraints: const BoxConstraints(maxWidth: 680),
             child: switch (page) {
               1 => Directory(api),
-              2 => Messages(api, user),
-              3 => CvScreen(api, user),
-              4 => MyProfile(api, user),
+              2 => Organizations(api),
+              3 => Messages(api, user),
+              4 => CvScreen(api, user),
+              5 => MyProfile(api, user),
               _ => Overview(api, user, go),
             },
           ),
@@ -157,21 +220,34 @@ class _WorkspaceState extends State<DeveloperWorkspace> {
         selectedIndex: page,
         onDestinationSelected: go,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
           NavigationDestination(
             icon: Icon(Icons.people_outline),
+            selectedIcon: Icon(Icons.people),
             label: 'People',
           ),
           NavigationDestination(
+            icon: Icon(Icons.business_outlined),
+            selectedIcon: Icon(Icons.business),
+            label: 'Organizations',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.chat_bubble_outline),
+            selectedIcon: Icon(Icons.chat_bubble),
             label: 'Inbox',
           ),
           NavigationDestination(
             icon: Icon(Icons.description_outlined),
+            selectedIcon: Icon(Icons.description),
             label: 'My CV',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
             label: 'Profile',
           ),
         ],
@@ -184,190 +260,263 @@ class Overview extends StatelessWidget {
   final Api api;
   final Json user;
   final ValueChanged<int> go;
-  const Overview(this.api, this.user, this.go, {super.key});
-  @override
-  Widget build(BuildContext context) => Loaded(
-    () => Future.wait([
-      api.profile(),
-      api.request('/workspace'),
-      api.list('/messages/contacts'),
-    ]),
-    (data, refresh) {
-      final p = data[0] as Json?;
-      final stats = data[1] as Json;
-      final activity = (stats['entries'] as List).cast<Json>();
-      final recent = (data[2] as List<Json>)
-          .where((c) => str(c['preview']).isNotEmpty)
-          .take(3);
-      final steps = {
-        'biography': str(p?['biography']).isNotEmpty,
-        'featuredLanguages':
-            p != null && tags(p).any((s) => s.trim().isNotEmpty),
-        'education': str(p?['education']).isNotEmpty,
-        'portfolio': str(p?['portfolio']).isNotEmpty,
-        'experience':
-            str(p?['experience']).isNotEmpty ||
-            str(p?['workExperience']?['role']).isNotEmpty,
-      };
-      final completed = steps.values.where((done) => done).length;
-      final score = completed * 100 ~/ steps.length;
-      Future<void> complete(String field) async {
-        final saved = await open<bool>(
-          context,
-          ProfileEditor(api, user, p, initialField: field),
-        );
-        if (saved == true) await refresh();
-      }
 
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: pad,
-        children: [
-          Text(
-            'Hello, ${user['firstName'] ?? 'developer'}.',
-            style: titleStyle.copyWith(fontSize: 34),
-          ),
-          gap,
-          panel([
-            Row(
-              children: [
-                avatar(fullName(user), photo: p?['photo'], size: 54),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    fullName(user),
-                    style: titleStyle.copyWith(color: paper, fontSize: 21),
-                  ),
-                ),
-              ],
+  const Overview(
+    this.api,
+    this.user,
+    this.go, {
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Loaded(
+      () => Future.wait([
+        api.profile(),
+        api.request('/workspace'),
+        api.list('/messages/contacts'),
+      ]),
+      (data, refresh) {
+        final p = data[0] as Json?;
+        final stats = data[1] as Json;
+        final activity = (stats['entries'] as List).cast<Json>();
+
+        final recent = (data[2] as List<Json>)
+            .where((c) => str(c['preview']).isNotEmpty)
+            .take(3);
+
+        final steps = {
+          'biography': str(p?['biography']).isNotEmpty,
+          'featuredLanguages':
+              p != null && tags(p).any((s) => s.trim().isNotEmpty),
+          'education': str(p?['education']).isNotEmpty,
+          'portfolio': str(p?['portfolio']).isNotEmpty,
+          'experience':
+              str(p?['experience']).isNotEmpty ||
+              str(p?['workExperience']?['role']).isNotEmpty,
+        };
+
+        final completed =
+            steps.values.where((done) => done).length;
+
+        final score = completed * 100 ~/ steps.length;
+
+        Future<void> complete(String field) async {
+          final saved = await open<bool>(
+            context,
+            ProfileEditor(
+              api,
+              user,
+              p,
+              initialField: field,
             ),
-            const SizedBox(height: 22),
+          );
+
+          if (saved == true) {
+            await refresh();
+          }
+        }
+
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: pad,
+          children: [
             Text(
-              'Profile completion   $score%',
-              style: const TextStyle(color: paper),
+              'Hello, ${user['firstName'] ?? 'developer'}.',
+              style: titleStyle.copyWith(fontSize: 34),
             ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: score / 100,
-              color: butter,
-              backgroundColor: Colors.white24,
-              borderRadius: radius,
-              minHeight: 7,
-            ),
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              shape: const Border(),
-              collapsedShape: const Border(),
-              iconColor: butter,
-              collapsedIconColor: butter,
-              textColor: butter,
-              collapsedTextColor: butter,
-              title: Text('Profile checklist ($completed/${steps.length})'),
+
+            gap,
+
+            panel([
+              Row(
+                children: [
+                  avatar(
+                    fullName(user),
+                    photo: p?['photo'],
+                    size: 54,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      fullName(user),
+                      style: titleStyle.copyWith(
+                        color: paper,
+                        fontSize: 21,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 22),
+
+              Text(
+                'Profile completion   $score%',
+                style: const TextStyle(color: paper),
+              ),
+
+              const SizedBox(height: 8),
+
+              LinearProgressIndicator(
+                value: score / 100,
+                color: butter,
+                backgroundColor: Colors.white24,
+                borderRadius: radius,
+                minHeight: 7,
+              ),
+
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                shape: const Border(),
+                collapsedShape: const Border(),
+                iconColor: butter,
+                collapsedIconColor: butter,
+                textColor: butter,
+                collapsedTextColor: butter,
+                title: Text(
+                  'Profile checklist ($completed/${steps.length})',
+                ),
+                children: [
+                  for (final step in steps.entries)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      leading: Icon(
+                        step.value
+                            ? Icons.check_circle
+                            : Icons.add_circle_outline,
+                        color: step.value ? sky : butter,
+                        semanticLabel:
+                            step.value ? 'Complete' : 'Add',
+                      ),
+                      title: Text(
+                        step.key == 'featuredLanguages'
+                            ? 'Skills'
+                            : textFields[step.key]!,
+                        style: const TextStyle(color: paper),
+                      ),
+                      trailing: step.value
+                          ? null
+                          : const Icon(
+                              Icons.chevron_right,
+                              color: butter,
+                            ),
+                      onTap: step.value
+                          ? null
+                          : () => complete(step.key),
+                    ),
+                ],
+              ),
+
+              Wrap(
+                spacing: 8,
+                children: [
+                  FilledButton(
+                    onPressed: () => go(5),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: butter,
+                      foregroundColor: ink,
+                    ),
+                    child: const Text('My profile'),
+                  ),
+                  TextButton(
+                    onPressed: () => go(4),
+                    child: const Text(
+                      'Manage CV →',
+                      style: TextStyle(color: paper),
+                    ),
+                  ),
+                ],
+              ),
+            ], color: ink),
+
+            gap,
+
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
               children: [
-                for (final step in steps.entries)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    leading: Icon(
-                      step.value
-                          ? Icons.check_circle
-                          : Icons.add_circle_outline,
-                      color: step.value ? sky : butter,
-                      semanticLabel: step.value ? 'Complete' : 'Add',
-                    ),
-                    title: Text(
-                      step.key == 'featuredLanguages'
-                          ? 'Skills'
-                          : textFields[step.key]!,
-                      style: const TextStyle(color: paper),
-                    ),
-                    trailing: step.value
-                        ? null
-                        : const Icon(Icons.chevron_right, color: butter),
-                    onTap: step.value ? null : () => complete(step.key),
+                for (final item in {
+                  'Profile views': stats['profileViews'],
+                  'Matching jobs': activity
+                      .where(
+                        (a) => a['kind'] == 'MATCHING_JOB',
+                      )
+                      .length,
+                  'Applications': activity
+                      .where(
+                        (a) => a['kind'] == 'APPLICATION',
+                      )
+                      .length,
+                  'Interviews': activity
+                      .where(
+                        (a) => a['kind'] == 'INTERVIEW',
+                      )
+                      .length,
+                }.entries)
+                  FractionallySizedBox(
+                    widthFactor: .48,
+                    child: panel([
+                      Text(
+                        '${item.value}',
+                        style: titleStyle,
+                      ),
+                      Text(item.key),
+                    ], color: item.key == 'Profile views'
+                        ? sky
+                        : card),
                   ),
               ],
             ),
-            Wrap(
-              spacing: 8,
-              children: [
-                FilledButton(
-                  onPressed: () => go(4),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: butter,
-                    foregroundColor: ink,
-                  ),
-                  child: const Text('My profile'),
-                ),
+
+            heading('Recent messages'),
+
+            if (recent.isEmpty)
+              panel([
+                const Text('No messages yet.'),
                 TextButton(
                   onPressed: () => go(3),
-                  child: const Text(
-                    'Manage CV →',
-                    style: TextStyle(color: paper),
-                  ),
+                  child: const Text('Browse recruiters →'),
                 ),
-              ],
-            ),
-          ], color: ink),
-          gap,
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final item in {
-                'Profile views': stats['profileViews'],
-                'Matching jobs': activity
-                    .where((a) => a['kind'] == 'MATCHING_JOB')
-                    .length,
-                'Applications': activity
-                    .where((a) => a['kind'] == 'APPLICATION')
-                    .length,
-                'Interviews': activity
-                    .where((a) => a['kind'] == 'INTERVIEW')
-                    .length,
-              }.entries)
-                FractionallySizedBox(
-                  widthFactor: .48,
-                  child: panel([
-                    Text('${item.value}', style: titleStyle),
-                    Text(item.key),
-                  ], color: item.key == 'Profile views' ? sky : card),
+              ]),
+
+            for (final c in recent)
+              ListTile(
+                leading: avatar(c['name']),
+                title: Text(c['name']),
+                subtitle: Text(
+                  c['preview'],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-            ],
-          ),
-          heading('Recent messages'),
-          if (recent.isEmpty)
-            panel([
-              const Text('No messages yet.'),
-              TextButton(
-                onPressed: () => go(2),
-                child: const Text('Browse recruiters →'),
+                onTap: () async {
+                  await open(
+                    context,
+                    Thread(api, user, c),
+                  );
+
+                  await refresh();
+                },
               ),
-            ]),
-          for (final c in recent)
-            ListTile(
-              leading: avatar(c['name']),
-              title: Text(c['name']),
-              subtitle: Text(
-                c['preview'],
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+
+            heading('Activity'),
+
+            if (activity.isEmpty)
+              panel([
+                const Text(
+                  'Your latest updates will appear here.',
+                ),
+              ]),
+
+            for (final a in activity)
+              ListTile(
+                title: Text(str(a['title'])),
+                subtitle: Text(str(a['detail'])),
               ),
-              onTap: () async {
-                await open(context, Thread(api, user, c));
-                await refresh();
-              },
-            ),
-          heading('Activity'),
-          if (activity.isEmpty)
-            panel([const Text('Your latest updates will appear here.')]),
-          for (final a in activity)
-            ListTile(
-              title: Text(str(a['title'])),
-              subtitle: Text(str(a['detail'])),
-            ),
-        ],
-      );
-    },
-  );
+          ],
+        );
+      },
+    );
+  }
 }
