@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
-import 'signup.dart';
 import 'ui.dart';
 import 'profiles.dart';
 import 'cv.dart';
 import 'messages.dart';
-<<<<<<< Updated upstream
-=======
-import 'jobs.dart';
 import 'recruiter_workspace.dart';
 import 'reclamations.dart';
->>>>>>> Stashed changes
 
 void main() => runApp(const DevOnDeck());
 
@@ -97,16 +92,10 @@ class _DevOnDeckState extends State<DevOnDeck> {
     theme: appTheme,
     navigatorKey: navigator,
     home: user == null
-<<<<<<< Updated upstream
-        ? SignUp(onRegister: register)
-        : DeveloperWorkspace(
-            api: api,
-            user: user!,
-            onSignOut: leaving ? null : logout,
-=======
         ? SignIn(api, (u) => setState(() => user = u))
-               : switch (user!['role']) {
-'RECRUITER' => RecruiterHome(api, user!, leaving ? null : logout),            'ADMIN' => AdminReclamations(api, leaving ? null : logout),
+        : switch (user!['role']) {
+            'RECRUITER' => RecruiterHome(api, user!, leaving ? null : logout),
+            'ADMIN' => AdminReclamations(api, leaving ? null : logout),
             _ => DeveloperWorkspace(
               api: api,
               user: user!,
@@ -223,8 +212,10 @@ class _SignInState extends State<SignIn> {
                 ),
               ),
             ], color: paper),
->>>>>>> Stashed changes
           ),
+        ),
+      ),
+    ),
   );
 }
 
