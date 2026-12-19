@@ -120,6 +120,23 @@ class MyProfile extends StatelessWidget {
   });
 }
 
+void openDeveloperProfile(BuildContext context, Api api, int id) {
+  open<void>(
+    context,
+    Scaffold(
+      appBar: AppBar(title: const Text('Developer profile')),
+      body: Loaded(
+        () => api.request('/profiles/$id'),
+        (detail, _) => ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: pad,
+          children: profileDetails(detail),
+        ),
+      ),
+    ),
+  );
+}
+
 List<Widget> profileDetails(Json p) {
   final w = p['workExperience'];
   return [
@@ -269,20 +286,7 @@ class _DirectoryState extends State<Directory> {
               borderRadius: radius,
               child: InkWell(
                 borderRadius: radius,
-                onTap: () => open(
-                  context,
-                  Scaffold(
-                    appBar: AppBar(title: const Text('Developer profile')),
-                    body: Loaded(
-                      () => widget.api.request('/profiles/${p['id']}'),
-                      (detail, _) => ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: pad,
-                        children: profileDetails(detail),
-                      ),
-                    ),
-                  ),
-                ),
+                onTap: () => openDeveloperProfile(context, widget.api, p['id']),
                 child: Padding(
                   padding: const EdgeInsets.all(15),
                   child: Column(

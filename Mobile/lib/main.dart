@@ -12,6 +12,7 @@ import 'cv.dart';
 import 'job_matching.dart';
 import 'messages.dart';
 import 'recruiter_workspace.dart';
+import 'workspace_header.dart';
 import 'reclamations.dart';
 
 void main() => runApp(const DevOnDeck());
@@ -193,23 +194,6 @@ class DeveloperWorkspace extends StatefulWidget {
 class _WorkspaceState extends State<DeveloperWorkspace> {
   int page = 0;
 
-  void openMainMenu() {
-    void back() => Navigator.pop(context);
-    open<void>(
-      context,
-      Scaffold(
-        body: VisitorScreen(api: widget.api, onSignIn: back),
-        bottomNavigationBar: SafeArea(
-          child: TextButton.icon(
-            onPressed: back,
-            icon: const Icon(Icons.arrow_back),
-            label: const Text('Back to workspace'),
-          ),
-        ),
-      ),
-    );
-  }
-
   void go(int index) {
     setState(() => page = index);
   }
@@ -220,21 +204,7 @@ class _WorkspaceState extends State<DeveloperWorkspace> {
     final user = widget.user;
 
     return Scaffold(
-      appBar: AppBar(
-        title: FittedBox(
-          child: TextButton(
-            onPressed: openMainMenu,
-            child: const Logo(),
-          ),
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: widget.onSignOut,
-            icon: const Icon(Icons.logout, size: 18),
-            label: const Text('Sign out'),
-          ),
-        ],
-      ),
+      appBar: workspaceHeader(context, api, user, widget.onSignOut),
       body: SafeArea(
         top: false,
         child: Center(

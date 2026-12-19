@@ -1,19 +1,31 @@
 
 import 'package:flutter/material.dart';
 import 'api.dart';
+import 'jobs.dart';
+import 'profiles.dart' show openDeveloperProfile;
+import 'reclamations.dart' show SendReclamation;
+import 'ui.dart' show avatar, fullName, open, str;
 import 'visitor_desk.dart';
 
 class VisitorScreen extends StatefulWidget {
   final Api api;
-  final VoidCallback onSignIn;
+  final Json? user;
+  final VoidCallback? onSignIn;
   final void Function({bool? developer})? onSignUp;
 
   const VisitorScreen({
     required this.api,
-    required this.onSignIn,
+    required VoidCallback this.onSignIn,
     this.onSignUp,
     super.key,
-  });
+  }) : user = null;
+
+  const VisitorScreen.signedIn({
+    required this.api,
+    required Json this.user,
+    super.key,
+  }) : onSignIn = null,
+       onSignUp = null;
 
   @override
   State<VisitorScreen> createState() => _VisitorScreenState();
@@ -65,6 +77,49 @@ class _VisitorScreenState extends State<VisitorScreen> {
     super.initState();
     loadJobs();
     loadDevelopers();
+    if (signedIn) _loadAccount();
+  }
+
+  Json? _profile;
+  bool get signedIn => widget.user != null;
+  bool get recruiter => widget.user?['role'] == 'RECRUITER';
+
+  Future<void> _loadAccount() async {
+    try {
+      final profile = recruiter
+          ? await widget.api.request('/recruiter/profile') as Json
+          : await widget.api.profile();
+      if (mounted) setState(() => _profile = profile);
+    } on ApiError {
+      // Keep showing the session identity if the profile is unavailable.
+    }
+  }
+
+  void _workspace() => Navigator.pop(context);
+
+  void _complain() => open<void>(context, SendReclamation(widget.api));
+
+  Widget _accountButton({bool dark = false}) {
+    final user = widget.user!;
+    final name = [
+      if (recruiter) str(_profile?['companyName']),
+      if (recruiter) str(user['companyName']),
+      if (_profile != null) fullName(_profile!),
+      fullName(user),
+      str(user['email']),
+      'My workspace',
+    ].firstWhere((value) => value.isNotEmpty);
+    final photo = _profile?['photo'] ?? user['photo'];
+
+    return Tooltip(
+      message: 'Open my workspace',
+      child: TextButton.icon(
+        onPressed: _workspace,
+        style: TextButton.styleFrom(foregroundColor: dark ? white : brown),
+        icon: avatar(name, photo: photo, size: 34),
+        label: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+    );
   }
 
   @override
@@ -196,6 +251,15 @@ class _VisitorScreenState extends State<VisitorScreen> {
 
         return Scaffold(
           backgroundColor: cream,
+          bottomNavigationBar: signedIn
+              ? SafeArea(
+                  child: TextButton.icon(
+                    onPressed: _workspace,
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('Back to workspace'),
+                  ),
+                )
+              : null,
           body: SafeArea(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,11 +368,10 @@ class _VisitorScreenState extends State<VisitorScreen> {
             'About DevOnDeck',
             () => goToSection(_aboutKey),
           ),
-          _navItem(
-            Icons.login,
-            'Sign in',
-            widget.onSignIn,
-          ),
+          if (signedIn)
+            _navItem(Icons.report_outlined, 'Send a complaint', _complain)
+          else
+            _navItem(Icons.login, 'Sign in', widget.onSignIn!),
         ],
       ),
     );
@@ -352,11 +415,15 @@ class _VisitorScreenState extends State<VisitorScreen> {
               child: _logo(light: true),
             ),
           ),
-          const Spacer(),
-          IconButton(
-            onPressed: widget.onSignIn,
-            icon: const Icon(Icons.login, color: white),
-          ),
+          if (signedIn)
+            Expanded(child: _accountButton(dark: true))
+          else ...[
+            const Spacer(),
+            IconButton(
+              onPressed: widget.onSignIn,
+              icon: const Icon(Icons.login, color: white),
+            ),
+          ],
           PopupMenuButton<String>(
             icon: const Icon(Icons.menu, color: white, size: 28),
             color: cream,
@@ -383,8 +450,11 @@ class _VisitorScreenState extends State<VisitorScreen> {
                 case 'signup':
                   widget.onSignUp?.call();
                   break;
+                case 'complaint':
+                  _complain();
+                  break;
                 case 'login':
-                  widget.onSignIn();
+                  widget.onSignIn!();
                   break;
               }
             },
@@ -399,7 +469,10 @@ class _VisitorScreenState extends State<VisitorScreen> {
                 Icons.business_outlined,
               ),
               _menuItem('about', 'About DevOnDeck', Icons.info_outline),
-              _menuItem('login', 'Sign in', Icons.login),
+              if (signedIn)
+                _menuItem('complaint', 'Send a complaint', Icons.report_outlined)
+              else
+                _menuItem('login', 'Sign in', Icons.login),
               if (widget.onSignUp != null)
                 _menuItem('signup', 'Sign up', Icons.person_add_outlined),
             ],
@@ -454,32 +527,36 @@ class _VisitorScreenState extends State<VisitorScreen> {
             style: TextStyle(color: muted, fontSize: 13),
           ),
           const Spacer(),
-          TextButton(
-            onPressed: widget.onSignIn,
-            child: const Text(
-              'Sign in',
-              style: TextStyle(
-                color: brown,
-                fontWeight: FontWeight.bold,
+          if (signedIn)
+            Flexible(child: _accountButton())
+          else ...[
+            TextButton(
+              onPressed: widget.onSignIn,
+              child: const Text(
+                'Sign in',
+                style: TextStyle(
+                  color: brown,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          ElevatedButton(
-            onPressed: widget.onSignUp ?? widget.onSignIn,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: brown,
-              foregroundColor: yellow,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 14,
+            const SizedBox(width: 10),
+            ElevatedButton(
+              onPressed: widget.onSignUp ?? widget.onSignIn,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brown,
+                foregroundColor: yellow,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
+              child: const Text('Get started'),
             ),
-            child: const Text('Get started'),
-          ),
+          ],
         ],
       ),
     );
@@ -1080,49 +1157,56 @@ class _VisitorScreenState extends State<VisitorScreen> {
                       children: skills.map(_skillTag).toList(),
                     ),
                   ],
-                  const SizedBox(height: 25),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: blue,
-                      borderRadius: BorderRadius.circular(15),
+                  if (!recruiter)
+                    Container(
+                      margin: const EdgeInsets.only(top: 25),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: blue,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Interested in this opportunity?',
+                            style: TextStyle(
+                              fontFamily: 'Georgia',
+                              fontSize: screenWidth < 600 ? 19 : 22,
+                              color: brown,
+                            ),
+                          ),
+                          if (!signedIn) ...[
+                            const SizedBox(height: 10),
+                            const Text(
+                              'Sign in to your account to continue with your application.',
+                              style: TextStyle(
+                                color: brown,
+                                fontSize: 13,
+                                height: 1.6,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 15),
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.pop(dialogContext);
+                              if (signedIn) {
+                                JobsScreen(widget.api).apply(context, job);
+                              } else {
+                                widget.onSignIn!();
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: brown,
+                              foregroundColor: yellow,
+                            ),
+                            child: const Text('Apply now'),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Interested in this opportunity?',
-                          style: TextStyle(
-                            fontFamily: 'Georgia',
-                            fontSize: screenWidth < 600 ? 19 : 22,
-                            color: brown,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'Sign in to your account to continue with your application.',
-                          style: TextStyle(
-                            color: brown,
-                            fontSize: 13,
-                            height: 1.6,
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-                        ElevatedButton(
-                          onPressed: () {
-                            Navigator.pop(dialogContext);
-                            widget.onSignIn();
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: brown,
-                            foregroundColor: yellow,
-                          ),
-                          child: const Text('Apply now'),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -1316,7 +1400,9 @@ class _VisitorScreenState extends State<VisitorScreen> {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
-              onPressed: widget.onSignIn,
+              onPressed: signedIn
+                  ? () => openDeveloperProfile(context, widget.api, developer['id'])
+                  : widget.onSignIn,
               style: OutlinedButton.styleFrom(
                 foregroundColor: brown,
                 side: const BorderSide(color: border),
@@ -1406,30 +1492,32 @@ class _VisitorScreenState extends State<VisitorScreen> {
             height: 1.7,
           ),
         ),
-        const SizedBox(height: 20),
-        SizedBox(
-          width: screenWidth < 360 ? double.infinity : null,
-          child: ElevatedButton(
-            onPressed: widget.onSignUp == null
-                ? widget.onSignIn
-                : () => widget.onSignUp!(developer: developer),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: brown,
-              foregroundColor: yellow,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 18,
-                vertical: 14,
+        if (!signedIn) ...[
+          const SizedBox(height: 20),
+          SizedBox(
+            width: screenWidth < 360 ? double.infinity : null,
+            child: ElevatedButton(
+              onPressed: widget.onSignUp == null
+                  ? widget.onSignIn
+                  : () => widget.onSignUp!(developer: developer),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brown,
+                foregroundColor: yellow,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+              child: Text(
+                buttonText,
+                textAlign: TextAlign.center,
               ),
-            ),
-            child: Text(
-              buttonText,
-              textAlign: TextAlign.center,
             ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -1519,8 +1607,10 @@ class _VisitorScreenState extends State<VisitorScreen> {
         ),
         _faqItem(
           'How can I apply for an offer?',
-          'You can explore public job offers. Sign in to your account '
-          'to continue with the application process.',
+          signedIn
+              ? 'Developers can select Apply now in the job details.'
+              : 'You can explore public job offers. Sign in to your account '
+                'to continue with the application process.',
         ),
         _faqItem(
           'How can organizations find developers?',
