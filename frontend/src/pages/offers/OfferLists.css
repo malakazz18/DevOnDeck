@@ -348,3 +348,120 @@
     flex-direction: column;
   }
 }
+
+/* BACK TO DASHBOARD BUTTON */
+
+.back-to-dashboard {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 16px 9px 10px;
+  margin-bottom: 26px;
+
+  background: #FFFEFC;
+  border: 1px solid #EAE3DC;
+  border-radius: 50px;
+
+  color: #432F2E;
+  text-decoration: none;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  transition: all 0.25s ease;
+}
+
+.back-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #F5EEE8;
+  color: #432F2E;
+  border-radius: 50%;
+
+  font-size: 19px;
+  transition: all 0.25s ease;
+}
+
+.back-label {
+  letter-spacing: 0.1px;
+}
+
+.back-to-dashboard:hover {
+  background: #432F2E;
+  color: #FFFEFC;
+  border-color: #432F2E;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(67, 47, 46, 0.12);
+}
+
+.back-to-dashboard:hover .back-icon {
+  background: #B8D9C5;
+  color: #432F2E;
+  transform: translateX(-3px);
+}
+/* EDIT / DELETE ACTIONS */
+
+.offer-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+
+.edit-offer-btn,
+.delete-offer-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 15px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.edit-offer-btn {
+  background: #E4F1E7;
+  color: #426B4D;
+  border: 1px solid #C9DFCE;
+}
+
+.edit-offer-btn:hover {
+  background: #B8D9C5;
+  transform: translateY(-2px);
+}
+
+.delete-offer-btn {
+  background: #FFF0ED;
+  color: #A33D32;
+  border: 1px solid #F0D1CC;
+}
+
+.delete-offer-btn:hover {
+  background: #F4D9D4;
+  transform: translateY(-2px);
+}
+
+.delete-offer-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* RESPONSIVE ACTIONS */
+
+@media (max-width: 380px) {
+  .offer-actions {
+    flex-direction: column;
+  }
+}

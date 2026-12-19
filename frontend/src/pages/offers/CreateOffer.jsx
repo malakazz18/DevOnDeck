@@ -1,22 +1,61 @@
-
-import { useState } from "react";
-import { createOffer } from "../../services/offerService";
+import { useEffect, useState } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import {
+  createOffer,
+  getOfferById,
+  updateOffer,
+} from "../../services/offerService";
 import "./CreateOffer.css";
 
-function CreateOffer() {
-  const [formData, setFormData] = useState({
-    title: "",
-    companyName: "",
-    description: "",
-    location: "",
-    contractType: "CDI",
-    requiredSkills: "",
-    deadline: "",
-  });
+const initialForm = {
+  title: "",
+  companyName: "",
+  description: "",
+  location: "",
+  contractType: "CDI",
+  requiredSkills: "",
+  deadline: "",
+};
 
+function CreateOffer() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const isEditMode = Boolean(id);
+
+  const [formData, setFormData] = useState(initialForm);
   const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(isEditMode);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!isEditMode) return;
+
+    const fetchOffer = async () => {
+      try {
+        const offer = await getOfferById(id);
+
+        setFormData({
+          title: offer.title || "",
+          companyName: offer.companyName || "",
+          description: offer.description || "",
+          location: offer.location || "",
+          contractType: offer.contractType || "CDI",
+          requiredSkills: Array.isArray(offer.requiredSkills)
+            ? offer.requiredSkills.join(", ")
+            : "",
+          deadline: offer.deadline || "",
+          status: offer.status || "PUBLISHED",
+        });
+      } catch (err) {
+        setError(err.message || "Unable to load offer.");
+      } finally {
+        setFetching(false);
+      }
+    };
+
+    fetchOffer();
+  }, [id, isEditMode]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -41,36 +80,51 @@ function CreateOffer() {
         .map((skill) => skill.trim())
         .filter((skill) => skill !== ""),
       deadline: formData.deadline || null,
-      status: "PUBLISHED",
+      status: formData.status || "PUBLISHED",
     };
 
     try {
-      await createOffer(offerData);
+      if (isEditMode) {
+        await updateOffer(id, offerData);
+        setMessage("Job offer updated successfully!");
+      } else {
+        await createOffer(offerData);
+        setMessage("Job offer published successfully!");
+        setFormData(initialForm);
+      }
 
-      setMessage("Your job offer has been published successfully!");
-
-      setFormData({
-        title: "",
-        companyName: "",
-        description: "",
-        location: "",
-        contractType: "CDI",
-        requiredSkills: "",
-        deadline: "",
-      });
+      setTimeout(() => {
+        navigate("/recruiter-dashboard/offers");
+      }, 1000);
     } catch (err) {
-      setError(err.message || "Something went wrong. Please try again.");
+      setError(err.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
   };
 
+  if (fetching) {
+    return <p>Loading offer...</p>;
+  }
+
   return (
     <div className="create-offer-page">
+      <Link
+        to="/recruiter-dashboard/offers"
+        className="back-to-dashboard"
+      >
+        <span className="back-icon">←</span>
+        <span className="back-label">Back to My Offers</span>
+      </Link>
+
       <div className="create-offer-card">
         <div className="create-offer-header">
-          <h1>Publish a Job Offer</h1>
-          <p>Find the right talent for your team.</p>
+          <h1>{isEditMode ? "Edit Job Offer" : "Publish a Job Offer"}</h1>
+          <p>
+            {isEditMode
+              ? "Update the details of your job offer."
+              : "Find the right talent for your team."}
+          </p>
         </div>
 
         {message && <div className="success-message">{message}</div>}
@@ -81,9 +135,7 @@ function CreateOffer() {
             <label htmlFor="title">Job Title *</label>
             <input
               id="title"
-              type="text"
               name="title"
-              placeholder="e.g. Frontend Developer"
               value={formData.title}
               onChange={handleChange}
               required
@@ -94,9 +146,7 @@ function CreateOffer() {
             <label htmlFor="companyName">Company Name *</label>
             <input
               id="companyName"
-              type="text"
               name="companyName"
-              placeholder="Enter your company name"
               value={formData.companyName}
               onChange={handleChange}
               required
@@ -108,7 +158,6 @@ function CreateOffer() {
             <textarea
               id="description"
               name="description"
-              placeholder="Describe the role, responsibilities and expectations..."
               value={formData.description}
               onChange={handleChange}
               rows="5"
@@ -120,9 +169,7 @@ function CreateOffer() {
             <label htmlFor="location">Location</label>
             <input
               id="location"
-              type="text"
               name="location"
-              placeholder="e.g. Tunis, Tunisia"
               value={formData.location}
               onChange={handleChange}
             />
@@ -149,9 +196,7 @@ function CreateOffer() {
             <label htmlFor="requiredSkills">Required Skills *</label>
             <input
               id="requiredSkills"
-              type="text"
               name="requiredSkills"
-              placeholder="React, Java, Spring Boot..."
               value={formData.requiredSkills}
               onChange={handleChange}
               required
@@ -175,7 +220,11 @@ function CreateOffer() {
             className="publish-offer-btn"
             disabled={loading}
           >
-            {loading ? "Publishing..." : "Publish Job Offer"}
+            {loading
+              ? "Saving..."
+              : isEditMode
+                ? "Save Changes"
+                : "Publish Job Offer"}
           </button>
         </form>
       </div>
