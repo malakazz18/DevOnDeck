@@ -486,7 +486,7 @@ class Overview extends StatelessWidget {
                     ],
                   ),
                   heading('Recommended jobs'),
-                  RecommendedJobs(matches),
+                  RecommendedJobs(matches, api),
                 ],
               ),
             ),

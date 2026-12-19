@@ -18,6 +18,7 @@ class MatchApi extends SampleApi {
   bool unreadable = false;
   bool offline = false;
   int extractions = 0;
+  Json? submittedApplication;
 
   @override
   Future<List<Json>> list(String path) async {
@@ -46,6 +47,10 @@ class MatchApi extends SampleApi {
     String? filename,
     bool rawBytes = false,
   }) {
+    if (path == '/applications' && method == 'POST') {
+      submittedApplication = data;
+      return Future.value({'id': 7});
+    }
     if (path == '/workspace/cv/text') {
       extractions++;
       if (unreadable) throw const ApiError('Unreadable', 422);
@@ -164,6 +169,20 @@ void main() {
     expect(find.text('Missing skills: Rust'), findsOneWidget);
     expect(find.text('Develop data services.'), findsOneWidget);
     expect(api.extractions, 1);
+    await tester.ensureVisible(find.text('Apply now'));
+    await tester.tap(find.text('Apply now'));
+    await tester.pumpAndSettle();
+    expect(find.text('JOB OPPORTUNITY'), findsOneWidget);
+    expect(find.text('Required skills'), findsOneWidget);
+    await tester.tap(find.text('Apply now').last);
+    await tester.pumpAndSettle();
+    expect(find.text('YOUR CV'), findsOneWidget);
+    await tester.tap(find.text('Send my application'));
+    await tester.pumpAndSettle();
+    expect(api.submittedApplication, {
+      'offerId': 6,
+      'coverLetter': '',
+    });
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     api.cv['fields']['skills'] = 'Rust, Dart';
