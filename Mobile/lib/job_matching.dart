@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'jobs.dart';
 import 'ui.dart';
 
 typedef JobMatch = ({
   Json listing,
+  bool isOffer,
   List<String> matched,
   List<String> missing,
   int percent,
@@ -69,14 +71,16 @@ List<JobMatch> rankJobs({
   }
 
   final matches = <JobMatch>[];
-  for (final job in [
+  final listings = <({Json listing, bool isOffer})>[
     for (final offer in offers)
       if (offer['status'] == 'PUBLISHED' &&
           (str(offer['deadline']).isEmpty ||
               str(offer['deadline']).compareTo(date) >= 0))
-        offer,
-    ...jobs,
-  ]) {
+        (listing: offer, isOffer: true),
+    for (final job in jobs) (listing: job, isOffer: false),
+  ];
+  for (final item in listings) {
+    final job = item.listing;
     final raw = job['requiredSkills'];
     final required = raw is List ? raw.map(str) : words(str(raw));
     final seen = <String>{};
@@ -93,6 +97,7 @@ List<JobMatch> rankJobs({
     final percent = (100 * matched.length / seen.length).round();
     matches.add((
       listing: job,
+      isOffer: item.isOffer,
       matched: matched,
       missing: missing,
       percent: missing.isNotEmpty && percent == 100 ? 99 : percent,
@@ -173,9 +178,10 @@ Future<MatchReport?> loadJobMatches(Api api, Json? profile) async {
 }
 
 class RecommendedJobs extends StatelessWidget {
-  const RecommendedJobs(this.state, {super.key});
+  const RecommendedJobs(this.state, this.api, {super.key});
 
   final AsyncSnapshot<MatchReport?> state;
+  final Api api;
 
   @override
   Widget build(BuildContext context) {
@@ -191,18 +197,20 @@ class RecommendedJobs extends StatelessWidget {
       children: [
         Text(report.summary, style: const TextStyle(color: muted)),
         if (report.warning.isNotEmpty) Text(report.warning),
-        for (final match in report.jobs.take(3)) _job(match),
+        for (final match in report.jobs.take(3)) _job(context, match),
         if (report.jobs.length > 3)
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
             title: Text('More matches (${report.jobs.length - 3})'),
-            children: [for (final match in report.jobs.skip(3)) _job(match)],
+            children: [
+              for (final match in report.jobs.skip(3)) _job(context, match),
+            ],
           ),
       ],
     );
   }
 
-  Widget _job(JobMatch match) {
+  Widget _job(BuildContext context, JobMatch match) {
     final job = match.listing;
     final meta = ['companyName', 'location', 'workMode', 'contractType']
         .map((key) => str(job[key]))
@@ -258,6 +266,15 @@ class RecommendedJobs extends StatelessWidget {
               gap,
               Text(str(job['description'])),
             ],
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => _showJobOpportunity(context, api, match),
+                icon: const Icon(Icons.send_outlined),
+                label: const Text('Apply now'),
+              ),
+            ),
             if (str(job['deadline']).isNotEmpty) ...[
               gap,
               Text('Apply by ${job['deadline']}'),
@@ -268,3 +285,177 @@ class RecommendedJobs extends StatelessWidget {
     );
   }
 }
+
+Future<void> _showJobOpportunity(
+  BuildContext context,
+  Api api,
+  JobMatch match,
+) async {
+  final apply = await showDialog<bool>(
+    context: context,
+    builder: (_) => _JobOpportunityDialog(match: match),
+  );
+  if (apply == true && context.mounted) {
+    await applyForJob(
+      context,
+      api,
+      match.listing,
+      isOffer: match.isOffer,
+    );
+  }
+}
+
+class _JobOpportunityDialog extends StatelessWidget {
+  final JobMatch match;
+
+  const _JobOpportunityDialog({required this.match});
+
+  @override
+  Widget build(BuildContext context) {
+    final job = match.listing;
+    final required = job['requiredSkills'] is List
+        ? (job['requiredSkills'] as List).map(str).where((skill) => skill.isNotEmpty).toList()
+        : words(str(job['requiredSkills']));
+    final details = ['contractType', 'location', 'workMode']
+        .map((key) => str(job[key]))
+        .where((value) => value.isNotEmpty)
+        .toList();
+
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 580,
+          maxHeight: MediaQuery.sizeOf(context).height * .86,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 20),
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      tooltip: 'Close',
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                  Text(
+                    'JOB OPPORTUNITY',
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    str(job['title']),
+                    style: titleStyle.copyWith(fontSize: 25),
+                  ),
+                  if (str(job['companyName']).isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      str(job['companyName']),
+                      style: TextStyle(color: muted),
+                    ),
+                  ],
+                  if (details.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 7,
+                      runSpacing: 7,
+                      children: [
+                        for (final detail in details) _detailTag(detail),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  const Divider(height: 1),
+                  const SizedBox(height: 16),
+                  Text(
+                    'About the position',
+                    style: titleStyle.copyWith(fontSize: 19),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    str(job['description']).isEmpty
+                        ? 'No description provided.'
+                        : str(job['description']),
+                    style: TextStyle(color: muted, height: 1.6),
+                  ),
+                  if (required.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Text(
+                      'Required skills',
+                      style: titleStyle.copyWith(fontSize: 19),
+                    ),
+                    const SizedBox(height: 10),
+                    chips(required),
+                  ],
+                  if (str(job['deadline']).isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    Text(
+                      'Apply by ${str(job['deadline'])}',
+                      style: TextStyle(color: muted),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: sky,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Interested in this opportunity?',
+                    style: titleStyle.copyWith(fontSize: 19),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Send your CV and a personal message with your application.',
+                    style: TextStyle(color: ink.withAlpha(190), height: 1.5),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text('Apply now'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Widget _detailTag(String text) => Container(
+  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+  decoration: BoxDecoration(
+    color: butter,
+    borderRadius: BorderRadius.circular(8),
+  ),
+  child: Text(
+    text,
+    style: const TextStyle(
+      color: ink,
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+    ),
+  ),
+);
