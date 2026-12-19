@@ -1,0 +1,180 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:devondeck_mobile/api.dart';
+import 'package:devondeck_mobile/main.dart';
+import 'package:devondeck_mobile/ui.dart';
+import 'package:devondeck_mobile/visitor.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+
+import 'widget_test.dart' show SampleApi, user;
+
+class AccountApi extends SampleApi {
+  Json? complaint;
+  bool unavailable = false;
+
+  @override
+  Future<dynamic> request(
+    String path, {
+    String method = 'GET',
+    Json? data,
+    Uint8List? pdf,
+    String? filename,
+    bool rawBytes = false,
+  }) async {
+    switch (path) {
+      case '/recruiter/dashboard':
+        return {'companyName': 'Atlas Studio', 'recentApplications': []};
+      case '/recruiter/profile':
+        if (unavailable) throw const ApiError('Unavailable');
+        return {'companyName': 'Atlas Studio'};
+      case '/reclamations':
+        expect(method, 'POST');
+        complaint = data;
+        return null;
+      default:
+        return super.request(
+          path,
+          method: method,
+          data: data,
+          pdf: pdf,
+          filename: filename,
+          rawBytes: rawBytes,
+        );
+    }
+  }
+}
+
+const company = {'role': 'RECRUITER', 'id': 2, 'email': 'team@example.com'};
+
+Future<void> transition(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 450));
+  await tester.pump();
+}
+
+void main() {
+  for (final account in [user, company]) {
+    final role = account['role'];
+    final recruiter = role == 'RECRUITER';
+
+    for (final width in [320.0, 390.0, 1280.0]) {
+      testWidgets('$role can return via the signed-in account at $width', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = Size(width, 900);
+        addTearDown(tester.view.reset);
+        final api = AccountApi();
+        addTearDown(api.close);
+        api.person!['photo'] =
+            'data:image/jpeg;base64,${base64Encode(img.encodeJpg(img.Image(width: 2, height: 2)))}';
+        await tester.pumpWidget(DevOnDeck(session: (api: api, user: account)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Profile'));
+        await tester.pumpAndSettle();
+        final tab = tester
+            .widget<NavigationBar>(find.byType(NavigationBar))
+            .selectedIndex;
+        expect(tab, greaterThan(0));
+        expect(
+          find.text(width < 540 ? 'Complaint' : 'Send a complaint'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byType(Logo));
+        await transition(tester);
+        expect(find.byType(VisitorScreen), findsOneWidget);
+        expect(find.text('Sign in'), findsNothing);
+        expect(find.byIcon(Icons.login), findsNothing);
+        expect(find.text('Get started'), findsNothing);
+        expect(find.text('Create developer account'), findsNothing);
+        expect(find.text('Create organization account'), findsNothing);
+        final button = find.byTooltip('Open my workspace');
+        expect(
+          find.descendant(
+            of: button,
+            matching: find.text(recruiter ? 'Atlas Studio' : 'Nour Mejri'),
+          ),
+          findsOneWidget,
+        );
+        final avatar = find.descendant(
+          of: button,
+          matching: recruiter ? find.text('AS') : find.byType(Image),
+        );
+        expect(avatar, findsOneWidget);
+        if (width < 950) {
+          await tester.tap(find.byIcon(Icons.menu));
+          await transition(tester);
+          expect(find.text('Sign in'), findsNothing);
+          expect(find.text('Sign up'), findsNothing);
+          expect(find.text('Send a complaint'), findsOneWidget);
+          await tester.tap(find.text('Send a complaint'));
+          await tester.pumpAndSettle();
+          expect(find.text('Subject'), findsOneWidget);
+          await tester.pageBack();
+          // The home animation runs continuously, so wait for the route to exit.
+          for (
+            var i = 0;
+            i < 20 && find.text('Subject').evaluate().isNotEmpty;
+            i++
+          ) {
+            await tester.pump(const Duration(milliseconds: 80));
+          }
+          expect(find.text('Subject'), findsNothing);
+        }
+        await tester.tap(avatar.hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.byType(VisitorScreen), findsNothing);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byType(NavigationBar))
+              .selectedIndex,
+          tab,
+        );
+        expect(find.text('Sign out'), findsOneWidget);
+      });
+    }
+
+    testWidgets('$role submits a complaint using the current session', (
+      tester,
+    ) async {
+      final api = AccountApi();
+      addTearDown(api.close);
+      await tester.pumpWidget(DevOnDeck(session: (api: api, user: account)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.report_outlined));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Account help');
+      await tester.enterText(
+        find.byType(TextField).last,
+        'Please review my account.',
+      );
+      await tester.ensureVisible(find.text('Send'));
+      await tester.tap(find.text('Send'));
+      await transition(tester);
+      expect(api.complaint, {
+        'subject': 'Account help',
+        'message': 'Please review my account.',
+      });
+      expect(find.text('Complaint sent.'), findsOneWidget);
+      expect(find.text('Sign out'), findsOneWidget);
+    });
+  }
+
+  testWidgets('A profile error keeps the signed-in account available', (
+    tester,
+  ) async {
+    final api = AccountApi()..unavailable = true;
+    addTearDown(api.close);
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: company)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Logo));
+    await transition(tester);
+    expect(find.text('Sign in'), findsNothing);
+    await tester.tap(find.text('team@example.com'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out'), findsOneWidget);
+  });
+}

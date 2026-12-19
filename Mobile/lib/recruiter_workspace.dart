@@ -3,7 +3,7 @@ import 'api.dart';
 import 'ui.dart';
 import 'messages.dart';
 import 'profiles.dart';
-import 'reclamations.dart';
+import 'workspace_header.dart';
 import 'recruiter.dart';
 
 /// Recruiter app: Home, Offers, Applications, Inbox, Profile
@@ -25,21 +25,7 @@ class _RecruiterHomeState extends State<RecruiterHome> {
   Widget build(BuildContext context) {
     final api = widget.api;
     return Scaffold(
-      appBar: AppBar(
-        title: const FittedBox(child: Logo()),
-        actions: [
-          IconButton(
-            tooltip: 'Send a complaint',
-            icon: const Icon(Icons.report_outlined),
-            onPressed: () => open(context, SendReclamation(api)),
-          ),
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: widget.onSignOut,
-          ),
-        ],
-      ),
+      appBar: workspaceHeader(context, api, widget.user, widget.onSignOut),
       body: SafeArea(
         top: false,
         child: Center(
