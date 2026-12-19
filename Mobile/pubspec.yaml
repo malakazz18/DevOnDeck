@@ -9,8 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  http: ^1.7.0
   image: ^4.3.0
-  http: ^1.4.0
 
 dev_dependencies:
   flutter_test:
