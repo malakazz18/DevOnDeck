@@ -1193,7 +1193,12 @@ class _VisitorScreenState extends State<VisitorScreen> {
                             onPressed: () {
                               Navigator.pop(dialogContext);
                               if (signedIn) {
-                                JobsScreen(widget.api).apply(context, job);
+                                applyForJob(
+                                  context,
+                                  widget.api,
+                                  job,
+                                  isOffer: true,
+                                );
                               } else {
                                 widget.onSignIn!();
                               }
