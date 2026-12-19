@@ -10,18 +10,17 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  errors:
+    deprecated_member_use: ignore
+    unnecessary_import: ignore
   exclude:
     - build/**
     - android/**
     - ios/**
-<<<<<<< Updated upstream
     - web/**
     - windows/**
     - macos/**
     - linux/**
-=======
-    - macos/**
->>>>>>> Stashed changes
 
 linter:
   # The lint rules applied to this project can be customized in the
