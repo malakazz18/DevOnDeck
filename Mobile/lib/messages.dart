@@ -16,8 +16,19 @@ class Messages extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         heading('Inbox'),
-Text('Choose a ${user['role'] == 'RECRUITER' ? 'developer' : 'recruiter'} to start a conversation.'),        gap,
-if (items.isEmpty) Text('No ${user['role'] == 'RECRUITER' ? 'developers' : 'recruiters'} available yet.'),        for (final contact in items)
+        Text(
+          user['role'] == 'DEVELOPER'
+              ? 'Choose a developer or recruiter to start a conversation.'
+              : 'Choose a developer to start a conversation.',
+        ),
+        gap,
+        if (items.isEmpty)
+          Text(
+            user['role'] == 'DEVELOPER'
+                ? 'No developers or recruiters available yet.'
+                : 'No developers available yet.',
+          ),
+        for (final contact in items)
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: avatar(contact['name']),

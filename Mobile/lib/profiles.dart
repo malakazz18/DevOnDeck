@@ -125,7 +125,7 @@ void openDeveloperProfile(
   BuildContext context,
   Api api,
   int id, {
-  Json? recruiter,
+  Json? viewer,
 }) {
   open<void>(
     context,
@@ -138,12 +138,14 @@ void openDeveloperProfile(
           padding: pad,
           children: [
             ...profileDetails(detail),
-            if (recruiter?['role'] == 'RECRUITER' && userId != null) ...[
+            if (['DEVELOPER', 'RECRUITER'].contains(viewer?['role']) &&
+                userId != null &&
+                userId != viewer?['id']) ...[
               gap,
               FilledButton.icon(
                 onPressed: () => open<void>(
                   context,
-                  Thread(api, recruiter!, {
+                  Thread(api, viewer!, {
                     'id': userId,
                     'name': fullName(detail),
                   }),
@@ -194,8 +196,8 @@ List<Widget> profileDetails(Json p) {
 
 class Directory extends StatefulWidget {
   final Api api;
-  final Json? recruiter;
-  const Directory(this.api, {this.recruiter, super.key});
+  final Json? viewer;
+  const Directory(this.api, {this.viewer, super.key});
   @override
   State<Directory> createState() => _DirectoryState();
 }
@@ -219,6 +221,7 @@ class _DirectoryState extends State<Directory> {
     final labels = <String, String>{};
     final results = <Json>[];
     for (final p in people) {
+      if (p['userId'] == widget.viewer?['id']) continue;
       final skills = <String>{};
       for (final skill in tags(p)) {
         final name = skill.trim();
@@ -313,7 +316,7 @@ class _DirectoryState extends State<Directory> {
                   context,
                   widget.api,
                   p['id'],
-                  recruiter: widget.recruiter,
+                  viewer: widget.viewer,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(15),

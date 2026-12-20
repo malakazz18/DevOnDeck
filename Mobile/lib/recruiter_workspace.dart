@@ -154,7 +154,7 @@ class RecruiterOverview extends StatelessWidget {
                   ),
                   onPressed: () => open(
                     context,
-                    Scaffold(appBar: AppBar(title: const Text('Talent search')), body: Directory(api, recruiter: user)),
+                    Scaffold(appBar: AppBar(title: const Text('Talent search')), body: Directory(api, viewer: user)),
                   ),
                   icon: const Icon(Icons.search),
                   label: const Text('Search talent'),

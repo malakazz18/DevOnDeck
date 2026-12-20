@@ -1413,7 +1413,12 @@ class _VisitorScreenState extends State<VisitorScreen> {
             width: double.infinity,
             child: OutlinedButton(
               onPressed: signedIn
-                  ? () => openDeveloperProfile(context, widget.api, developer['id'])
+                  ? () => openDeveloperProfile(
+                      context,
+                      widget.api,
+                      developer['id'],
+                      viewer: widget.user,
+                    )
                   : widget.onSignIn,
               style: OutlinedButton.styleFrom(
                 foregroundColor: brown,

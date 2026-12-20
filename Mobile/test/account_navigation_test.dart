@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:devondeck_mobile/api.dart';
 import 'package:devondeck_mobile/main.dart';
+import 'package:devondeck_mobile/profiles.dart' show Directory;
 import 'package:devondeck_mobile/ui.dart';
 import 'package:devondeck_mobile/visitor.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ class AccountApi extends SampleApi {
   Json? sentMessage;
   bool unavailable = false;
   int logoutRequests = 0;
+  int senderId = 2;
   final developerProfile = <String, dynamic>{
     'id': 7,
     'userId': 99,
@@ -54,7 +56,7 @@ class AccountApi extends SampleApi {
           sentMessage = {
             ...?data,
             'id': 42,
-            'senderId': company['id'],
+            'senderId': senderId,
             'recipientId': developerProfile['userId'],
             'sentAt': '2026-12-20T14:00:00Z',
           };
@@ -108,6 +110,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.sentMessage?['content'], 'Hello, are you available?');
+    expect(api.sentMessage?['recipientId'], 99);
+  });
+
+  testWidgets('Developer can message another developer from directory', (
+    tester,
+  ) async {
+    final api = AccountApi()..senderId = 1;
+    addTearDown(api.close);
+    const developer = {
+      'id': 1,
+      'firstName': 'Nour',
+      'lastName': 'Mejri',
+      'role': 'DEVELOPER',
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: Directory(api, viewer: developer)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nour Mejri'));
+    await tester.pumpAndSettle();
+    expect(find.text('Message developer'), findsOneWidget);
+
+    await tester.tap(find.text('Message developer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Hello from another developer.');
+    await tester.tap(find.byTooltip('Send message'));
+    await tester.pumpAndSettle();
+
+    expect(api.sentMessage?['content'], 'Hello from another developer.');
     expect(api.sentMessage?['recipientId'], 99);
   });
 

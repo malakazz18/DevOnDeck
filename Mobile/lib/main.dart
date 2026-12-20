@@ -263,7 +263,7 @@ class _WorkspaceState extends State<DeveloperWorkspace> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: switch (page) {
-              1 => Directory(api),
+              1 => Directory(api, viewer: user),
               2 => Organizations(api),
               3 => Messages(api, user),
               4 => CvScreen(api, user),
