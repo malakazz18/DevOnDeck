@@ -25,6 +25,9 @@ public class Reclamation {
     @Column(nullable = false, length = 3000)
     private String message;
 
+    @Column(length = 3000)
+    private String adminReply;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status = Status.EN_ATTENTE;
@@ -52,6 +55,8 @@ public class Reclamation {
     public void setSubject(String subject) { this.subject = subject; }
     public String getMessage() { return message; }
     public void setMessage(String message) { this.message = message; }
+    public String getAdminReply() { return adminReply; }
+    public void setAdminReply(String adminReply) { this.adminReply = adminReply; }
     public Status getStatus() { return status; }
     public void setStatus(Status status) { this.status = status; }
     public LocalDateTime getCreatedAt() { return createdAt; }

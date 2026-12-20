@@ -1,7 +1,7 @@
 import Logo from "../../components/Logo";
 import ExperienceFields from "../profiles/ExperienceFields";
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import PhoneInput, {
   isValidPhoneNumber
 } from "react-phone-number-input";
@@ -24,6 +24,8 @@ import {
 function Signup() {
   // Rôle choisi : developer ou recruiter
   const [params] = useSearchParams();
+  const location = useLocation();
+  const returnTo = location.state?.returnTo;
   const [role, setRole] = useState(() => params.get("role") === "recruiter" ? "recruiter" : initialRole);
   // Informations du formulaire
   const [formData, setFormData] = useState({
@@ -630,6 +632,10 @@ function Signup() {
                 role="status"
               >
                 {success}
+                {role === "developer" && typeof returnTo === "string"
+                  && returnTo.startsWith("/developer-dashboard/jobs?job=") && (
+                    <> <Link to="/signin" state={{ returnTo }}>Sign in to continue applying</Link></>
+                  )}
               </div>
 
             )}

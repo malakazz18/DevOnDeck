@@ -1,7 +1,7 @@
 import Logo from "../../components/Logo";
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { accountRoutes } from "../../data/accountRoutes";
 import "./css/Signin.css";
 import { sessionRequest } from "../../services/profileApi";
@@ -18,6 +18,8 @@ function SignIn() {
 
   // Permettre la navigation entre les pages
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = location.state?.returnTo;
 
   // Fonction exécutée lors de la soumission du formulaire
   const handleSubmit = async (e) => {
@@ -52,7 +54,11 @@ function SignIn() {
         setMessage("No workspace is available for this account.");
         return;
       }
-      navigate(dashboard, { replace: true });
+      const applicationPath = typeof returnTo === "string"
+        && returnTo.startsWith("/developer-dashboard/jobs?job=")
+        ? returnTo
+        : dashboard;
+      navigate(role === "DEVELOPER" ? applicationPath : dashboard, { replace: true });
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -95,7 +101,7 @@ function SignIn() {
 
         <p>
           Don't have an account?{" "}
-          <Link to="/signup">Create an account</Link>
+          <Link to="/signup?role=developer" state={{ returnTo }}>Create a developer account</Link>
         </p>
 
       </form>

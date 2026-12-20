@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Reclamation from "../Reclamation/Reclamation.jsx";
 import DetailsReclamation from "../DetailsReclamation/DetailsReclamation.jsx";
-import { getReclamations, updateReclamationStatus } from "../../../services/reclamationApi.js";
+import { getReclamations, updateReclamationReply, updateReclamationStatus } from "../../../services/reclamationApi.js";
 import { getAdminDashboardStats } from "../../../services/adminDashboardApi.js";
 import { profileRequest } from "../../../services/profileApi";
 import { statuts, libelleStatut } from "../../../data/statutsReclamation.js";
@@ -47,7 +47,22 @@ function GererReclamations() {
     }
   }
 
+  async function enregistrerReponse(reponse) {
+    setErreur("");
+    setMessage("");
+    try {
+      const miseAJour = await updateReclamationReply(selection.id, reponse);
+      setReclamations((current) => current.map((r) => (r.id === miseAJour.id ? miseAJour : r)));
+      setSelection(null);
+      setMessage("Reply saved.");
+    } catch (e) {
+      setSelection(null);
+      setErreur(e.message);
+    }
+  }
+
   async function deconnecter() {
+    if (!window.confirm("Are you sure you want to sign out?")) return;
     try {
       await profileRequest("/auth/logout", "POST");
     } finally {
@@ -115,7 +130,8 @@ function GererReclamations() {
         </div>
       </section>
 
-      {selection && <DetailsReclamation reclamation={selection} onEnregistrer={enregistrerStatut} onFermer={() => setSelection(null)} />}
+      {selection && <DetailsReclamation reclamation={selection} onEnregistrer={enregistrerStatut}
+        onRepondre={enregistrerReponse} onFermer={() => setSelection(null)} />}
     </div>
   );
 }

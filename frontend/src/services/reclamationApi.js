@@ -31,3 +31,5 @@ export const createReclamation = (subject, message) =>
 export const getReclamations = () => call("/admin/reclamations");
 export const updateReclamationStatus = (id, status) =>
   call(`/admin/reclamations/${id}/status`, "PUT", { status });
+export const updateReclamationReply = (id, reply) =>
+  call(`/admin/reclamations/${id}/reply`, "PUT", { reply });

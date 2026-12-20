@@ -4,6 +4,7 @@ import { statuts, libelleStatut } from "../../../data/statutsReclamation.js";
 import useVerrouillageDefilement from "../../../hooks/useVerrouillageDefilement";
 function DetailsReclamation(props) {
   const [statut, setStatut] = useState(props.reclamation.status);
+  const [reponse, setReponse] = useState(props.reclamation.adminReply || "");
 
   // Phone: the page behind stops scrolling, Esc closes the popup
   useVerrouillageDefilement(props.onFermer);
@@ -63,6 +64,18 @@ function DetailsReclamation(props) {
           <p>{props.reclamation.message}</p>
         </div>
 
+        <div className={styles.reponse}>
+          <label className={styles.etiquette} htmlFor="reponse-reclamation">Administrator reply</label>
+          <textarea
+            id="reponse-reclamation"
+            value={reponse}
+            maxLength={3000}
+            rows={4}
+            onChange={(e) => setReponse(e.target.value)}
+            placeholder="Write a reply to the user..."
+          />
+        </div>
+
         <div className={styles.formGroup}>
           <label htmlFor="statut-reclamation">Processing status</label>
           <select
@@ -77,6 +90,10 @@ function DetailsReclamation(props) {
         </div>
 
         <div className={styles.buttons}>
+          <button type="button" className={styles.resetButton}
+            disabled={!reponse.trim()} onClick={() => props.onRepondre(reponse.trim())}>
+            Save reply
+          </button>
           <button type="submit" className={styles.submitButton}>Update status</button>
           <button type="button" className={styles.resetButton} onClick={props.onFermer}>Close</button>
         </div>

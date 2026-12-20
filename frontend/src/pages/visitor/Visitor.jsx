@@ -76,6 +76,7 @@ function Visitor({ section = "Overview" }) {
   const [logoutError, setLogoutError] = useState("");
 
   async function logout() {
+    if (!window.confirm("Are you sure you want to sign out?")) return;
     setSigningOut(true);
     setLogoutError("");
     try {
@@ -197,9 +198,12 @@ useEffect(() => {
   }
 
   function handleApply() {
+    const applicationPath = "/developer-dashboard/jobs?job=" + encodeURIComponent(selectedJob.key);
     navigate(user?.role === "DEVELOPER"
-      ? "/developer-dashboard/jobs?job=" + selectedJob.key
-      : "/auth-choice");
+      ? applicationPath
+      : "/auth-choice", {
+        state: { returnTo: applicationPath },
+      });
   }
 
   const navigation = (
@@ -525,20 +529,20 @@ useEffect(() => {
               </>
             )}
 
-            <div className="visitor-apply-box">
+            {user?.role !== "RECRUITER" && (
+              <div className="visitor-apply-box">
+                <h3>Interested in this opportunity?</h3>
 
-              <h3>Interested in this opportunity?</h3>
+                {user?.role !== "DEVELOPER" && <p>Sign in or create a developer account to apply.</p>}
 
-              {user?.role !== "DEVELOPER" && <p>Sign in or create a developer account to apply.</p>}
-
-              <button
-                className="visitor-apply-button"
-                onClick={handleApply}
-              >
-                Apply now →
-              </button>
-
-            </div>
+                <button
+                  className="visitor-apply-button"
+                  onClick={handleApply}
+                >
+                  Apply now →
+                </button>
+              </div>
+            )}
 
           </div>
 
