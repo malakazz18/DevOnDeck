@@ -87,6 +87,24 @@
     white-space: pre-wrap;
 }
 
+.reponse {
+    display: grid;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.reponse textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+}
+
 .formGroup {
     display: grid;
     gap: 8px;

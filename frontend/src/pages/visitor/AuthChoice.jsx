@@ -1,10 +1,12 @@
 import Logo from "../../components/Logo";
 
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import "./AuthChoice.css";
 
 function AuthChoice() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = location.state?.returnTo;
 
   return (
     <div className="auth-choice-page">
@@ -16,7 +18,7 @@ function AuthChoice() {
 
         <button
           className="auth-choice-login"
-          onClick={() => navigate("/signin")}
+          onClick={() => navigate("/signin", { state: { returnTo } })}
         >
           Already have an account? Sign in
         </button>
@@ -65,7 +67,7 @@ function AuthChoice() {
 
             <button
               className="auth-choice-button developer-button"
-              onClick={() => navigate("/signup?role=developer")}
+              onClick={() => navigate("/signup?role=developer", { state: { returnTo } })}
             >
               Continue as Developer →
             </button>

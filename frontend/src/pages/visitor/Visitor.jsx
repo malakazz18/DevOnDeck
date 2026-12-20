@@ -197,9 +197,12 @@ useEffect(() => {
   }
 
   function handleApply() {
+    const applicationPath = "/developer-dashboard/jobs?job=" + encodeURIComponent(selectedJob.key);
     navigate(user?.role === "DEVELOPER"
-      ? "/developer-dashboard/jobs?job=" + selectedJob.key
-      : "/auth-choice");
+      ? applicationPath
+      : "/auth-choice", {
+        state: { returnTo: applicationPath },
+      });
   }
 
   const navigation = (
