@@ -26,21 +26,24 @@ public class MessageController {
     private User current(Principal principal) {
         return users.findById(Long.parseLong(principal.getName())).orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED));
     }
-    private String opposite(User user) {
+    private List<String> contactRoles(User user) {
         return switch (user.getRole()) {
-            case "DEVELOPER" -> "RECRUITER";
-            case "RECRUITER" -> "DEVELOPER";
+            case "DEVELOPER" -> List.of("DEVELOPER", "RECRUITER");
+            case "RECRUITER" -> List.of("DEVELOPER");
             default -> throw new ResponseStatusException(FORBIDDEN);
         };
     }
     private User peer(User me, long id) {
-        String role = opposite(me);
-        return users.findById(id).filter(u -> role.equals(u.getRole())).orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+        User peer = users.findById(id).orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+        if (me.getId().equals(peer.getId()) || !contactRoles(me).contains(peer.getRole())) {
+            throw new ResponseStatusException(NOT_FOUND);
+        }
+        return peer;
     }
     @GetMapping("/contacts")
     public List<DirectMessageRepository.Contact> contacts(Principal principal) {
         var me = current(principal);
-        return messages.contacts(me.getId(), opposite(me));
+        return messages.contacts(me.getId(), contactRoles(me));
     }
     @GetMapping("/{id}")
     public List<DirectMessage> conversation(Principal principal, @PathVariable long id) {

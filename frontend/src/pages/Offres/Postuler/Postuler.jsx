@@ -69,29 +69,32 @@ function Postuler({ skills }) {
       )}
 
       <div className={selected ? styles.detail : styles.offres}>
-        {offres.map((offre) => (
-          <Offre
-            key={offre.key}
-            titre={offre.title}
-            entreprise={offre.companyName}
-            lieu={offre.location}
-            contrat={offre.contractType}
-            mode={offre.workMode}
-            match={offre}
-            detail={Boolean(selected)}
-            description={offre.description}
-          >
-            {dejaPostule.has(offre.key) ? (
-              <button disabled>Already applied</button>
-            ) : (
-              <button disabled={!candidatures && !erreur} onClick={() => setOffreChoisie(offre)}>Apply</button>
-            )}
-            {offre.source === "offer" && (
-              <Link className={styles.contact} to="/developer-dashboard/messages"
-                state={{ contactId: offre.recruiterId }}>Message recruiter →</Link>
-            )}
-          </Offre>
-        ))}
+        {offres.map((offre) => {
+          const recruiterUserId = offre.source === "offer" ? offre.recruiterId : offre.recruiterUserId;
+          return (
+            <Offre
+              key={offre.key}
+              titre={offre.title}
+              entreprise={offre.companyName}
+              lieu={offre.location}
+              contrat={offre.contractType}
+              mode={offre.workMode}
+              match={offre}
+              detail={Boolean(selected)}
+              description={offre.description}
+            >
+              {dejaPostule.has(offre.key) ? (
+                <button disabled>Already applied</button>
+              ) : (
+                <button disabled={!candidatures && !erreur} onClick={() => setOffreChoisie(offre)}>Apply</button>
+              )}
+              {recruiterUserId && (
+                <Link className={styles.contact} to="/developer-dashboard/messages"
+                  state={{ contactId: recruiterUserId }}>Message recruiter →</Link>
+              )}
+            </Offre>
+          );
+        })}
       </div>
 
       {offreChoisie && (

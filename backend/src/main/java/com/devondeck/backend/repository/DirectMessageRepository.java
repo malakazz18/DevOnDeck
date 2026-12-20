@@ -21,9 +21,9 @@ public interface DirectMessageRepository extends JpaRepository<DirectMessage, Lo
             where (m.sender_id=:me and m.recipient_id=u.id) or (m.sender_id=u.id and m.recipient_id=:me)
             order by m.id desc limit 1
         ) latest on true
-        where u.role=:role order by latest.id desc nulls last, name, u.id
+        where u.role in (:roles) and u.id<>:me order by latest.id desc nulls last, name, u.id
         """, nativeQuery = true)
-    List<Contact> contacts(long me, String role);
+    List<Contact> contacts(long me, List<String> roles);
 
     @Query("""
         select m from DirectMessage m where (m.sender.id=:me and m.recipient.id=:peer)

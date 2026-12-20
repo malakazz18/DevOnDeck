@@ -91,7 +91,7 @@ export default function Messages({ user }) {
   const [query, setQuery] = useState("");
   const [revision, setRevision] = useState(0);
   const { data, error } = useMailbox("contacts", revision);
-  const role = user.role === "DEVELOPER" ? "recruiters" : "developers";
+  const role = user.role === "DEVELOPER" ? "developers and recruiters" : "developers";
   const matches = data?.filter(person => person.name.toLowerCase().includes(query.trim().toLowerCase()));
   const peer = data?.find(person => person.id === selected);
   return <section className="dm"><div className="dm-layout">

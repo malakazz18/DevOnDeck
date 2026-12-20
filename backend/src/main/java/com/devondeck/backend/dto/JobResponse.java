@@ -12,5 +12,6 @@ public record JobResponse(
     String contractType,
     String requiredSkills,
     LocalDateTime postedAt,
-    String companyName
+    String companyName,
+    Long recruiterUserId
 ) {}

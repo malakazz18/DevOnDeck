@@ -86,6 +86,18 @@ class ProfileFlowTests {
         legacyJob.setTitle("Existing job");
         legacyJob.setRecruiter(entityManager.getReference(com.devondeck.backend.entity.Recruiter.class, company));
         entityManager.persist(legacyJob);
+        var jobsResponse = mvc.perform(get("/api/jobs").session(developer))
+                .andExpect(status().isOk()).andReturn();
+        var jobResponses = json.readTree(jobsResponse.getResponse().getContentAsString());
+        tools.jackson.databind.JsonNode legacyJobResponse = null;
+        for (var jobResponse : jobResponses) {
+            if ("Existing job".equals(jobResponse.path("title").asString())) {
+                legacyJobResponse = jobResponse;
+                break;
+            }
+        }
+        assertNotNull(legacyJobResponse);
+        assertEquals(accountId(recruiter), legacyJobResponse.path("recruiterUserId").asLong());
         mvc.perform(get("/api/recruiter/dashboard").session(recruiter))
                 .andExpect(jsonPath("$.activeJobs").value(2));
         mvc.perform(get("/api/recruiter/dashboard").session(other))
@@ -152,7 +164,18 @@ class ProfileFlowTests {
         mvc.perform(get(toRec).session(developer)).andExpect(jsonPath("$[1].content").value("Hi there"));
         mvc.perform(get(toRec).session(outsider)).andExpect(jsonPath("$").isEmpty());
         mvc.perform(csrf(post(toDev), outsider).contentType("application/json").content("{\"content\":\"Hello\"}"))
+                .andExpect(status().isCreated());
+        long outsiderId = accountId(outsider);
+        mvc.perform(csrf(post("/api/messages/" + outsiderId), outsider)
+                .contentType("application/json").content("{\"content\":\"Talking to myself\"}"))
                 .andExpect(status().isNotFound());
+        var contacts = mvc.perform(get("/api/messages/contacts").session(outsider))
+                .andExpect(status().isOk()).andReturn();
+        var contactIds = json.readTree(contacts.getResponse().getContentAsString());
+        assertTrue(java.util.stream.StreamSupport.stream(contactIds.spliterator(), false)
+                .anyMatch(contact -> contact.get("id").asLong() == devId));
+        assertTrue(java.util.stream.StreamSupport.stream(contactIds.spliterator(), false)
+                .anyMatch(contact -> contact.get("id").asLong() == recId));
         mvc.perform(csrf(post(toDev), recruiter).contentType("application/json").content("{\"content\":\"  \"}"))
                 .andExpect(status().isBadRequest());
     }

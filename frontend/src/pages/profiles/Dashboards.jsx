@@ -203,7 +203,7 @@ function DeveloperHome({ user, logout, sessionError }) {
     {message && <p role="status">{message}</p>}
     {page === "Add complaint" ? <EnvoyerReclamation />
       : page === "Messages" ? <Messages user={user}/>
-      : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" />
+      : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" ownId={user.id} />
       : page === "Organizations" ? (id ? <RecruiterDetails key={id} /> : <Recruiters />)
       : page === "Discover jobs" ? <Postuler skills={skills} />
       : page === "My applications" ? <MyApplications />
@@ -232,10 +232,12 @@ function DeveloperDirectory({ base, ownId }) {
     {state.data ? <>
       <div className="profile-actions">
         <h1>{state.data.firstName} {state.data.lastName}</h1>
-        {base === "/recruiter-dashboard/developers" && (
+        {state.data.userId !== ownId && (
           <Link
             className="profile-message-link"
-            to="/recruiter-dashboard/messages"
+            to={base.startsWith("/recruiter-dashboard")
+              ? "/recruiter-dashboard/messages"
+              : "/developer-dashboard/messages"}
             state={{ contactId: state.data.userId }}
           >
             Message developer
@@ -246,7 +248,7 @@ function DeveloperDirectory({ base, ownId }) {
     </> : <Feedback state={state}/>}
   </>;
   if (!state.data) return <Feedback state={state} />;
-  const directory = state.data.filter(profile => profile.id !== ownId);
+  const directory = state.data.filter(profile => profile.userId !== ownId);
   const results = directory.filter(p => {
     const tags = allSkills(p);
     const text = [p.firstName, p.lastName, p.biography, p.portfolio, ...tags].join(" ").toLowerCase();

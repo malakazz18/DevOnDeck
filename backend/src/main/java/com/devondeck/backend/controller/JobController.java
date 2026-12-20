@@ -45,7 +45,8 @@ public List<JobResponse> getAllJobs() {
                     job.getContractType(),
                     job.getRequiredSkills(),
                     job.getPostedAt(),
-                    job.getRecruiter().getCompanyName()
+                    job.getRecruiter().getCompanyName(),
+                    job.getRecruiter().getUser().getId()
             ))
             .toList();
 }
