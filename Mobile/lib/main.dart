@@ -34,6 +34,7 @@ class _DevOnDeckState extends State<DevOnDeck> {
   Json? user;
   Json? pendingApplication;
   bool leaving = false;
+  bool confirmingLogout = false;
 
   @override
   void initState() {
@@ -87,7 +88,28 @@ class _DevOnDeckState extends State<DevOnDeck> {
   }
 
   Future<void> logout() async {
-    if (leaving) return;
+    if (leaving || confirmingLogout) return;
+
+    confirmingLogout = true;
+    final confirmed = await showDialog<bool>(
+      context: navigator.currentContext!,
+      builder: (context) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text('Are you sure you want to sign out?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+    confirmingLogout = false;
+    if (!mounted || confirmed != true) return;
 
     final current = api;
 

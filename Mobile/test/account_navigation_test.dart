@@ -14,6 +14,7 @@ import 'widget_test.dart' show SampleApi, user;
 class AccountApi extends SampleApi {
   Json? complaint;
   bool unavailable = false;
+  int logoutRequests = 0;
 
   @override
   Future<dynamic> request(
@@ -25,6 +26,9 @@ class AccountApi extends SampleApi {
     bool rawBytes = false,
   }) async {
     switch (path) {
+      case '/auth/logout':
+        logoutRequests++;
+        return null;
       case '/recruiter/dashboard':
         return {'companyName': 'Atlas Studio', 'recentApplications': []};
       case '/recruiter/profile':
@@ -56,6 +60,28 @@ Future<void> transition(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Sign out requires confirmation', (tester) async {
+    final api = AccountApi();
+    addTearDown(api.close);
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
+    await transition(tester);
+
+    await tester.tap(find.text('Sign out'));
+    await transition(tester);
+    expect(find.text('Are you sure you want to sign out?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await transition(tester);
+    expect(api.logoutRequests, 0);
+    expect(find.byType(DeveloperWorkspace), findsOneWidget);
+
+    await tester.tap(find.text('Sign out'));
+    await transition(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await transition(tester);
+    expect(api.logoutRequests, 1);
+    expect(find.byType(VisitorScreen), findsOneWidget);
+  });
+
   for (final account in [user, company]) {
     final role = account['role'];
     final recruiter = role == 'RECRUITER';
