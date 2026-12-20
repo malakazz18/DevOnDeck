@@ -107,7 +107,7 @@ export function Dashboard({ role, children }) {
         </nav>
       </aside>
     </div>
-    <main><header className="profile-top"><span>{pathname.endsWith("/applications") ? "Applications" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
+    <main><header className="profile-top"><span>{(links.find(([p]) => p ? pathname.startsWith(home + p) : pathname === home) || links[0])[1]}</span><button onClick={logout}>Sign out</button></header>
 <div className="profile-content">
   {error && <p role="alert">{error}</p>}
 
