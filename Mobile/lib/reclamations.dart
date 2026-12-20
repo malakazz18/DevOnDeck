@@ -102,6 +102,14 @@ class AdminReclamations extends StatelessWidget {
               Text('${str(r['authorName'])}, ${str(r['authorEmail'])}'),
               gap,
               Text(str(r['message'])),
+              if (str(r['adminReply']).isNotEmpty) ...[
+                gap,
+                const Text(
+                  'Administrator reply',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(str(r['adminReply'])),
+              ],
               gap,
               DropdownButton<String>(
                 value: str(r['status']),
@@ -122,11 +130,87 @@ class AdminReclamations extends StatelessWidget {
                   }
                 },
               ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    final reply = await showDialog<String>(
+                      context: context,
+                      builder: (_) =>
+                          _ReplyDialog(initialReply: str(r['adminReply'])),
+                    );
+                    if (reply == null || reply.trim().isEmpty) return;
+                    try {
+                      await api.request(
+                        '/admin/reclamations/${r['id']}/reply',
+                        method: 'PUT',
+                        data: {'reply': reply.trim()},
+                      );
+                      await refresh();
+                    } catch (e) {
+                      if (context.mounted) notice(context, e);
+                    }
+                  },
+                  icon: const Icon(Icons.reply_outlined),
+                  label: Text(
+                    str(r['adminReply']).isEmpty ? 'Reply' : 'Edit reply',
+                  ),
+                ),
+              ),
             ]),
             gap,
           ],
         ],
       ),
     ),
+  );
+}
+
+class _ReplyDialog extends StatefulWidget {
+  final String initialReply;
+  const _ReplyDialog({required this.initialReply});
+
+  @override
+  State<_ReplyDialog> createState() => _ReplyDialogState();
+}
+
+class _ReplyDialogState extends State<_ReplyDialog> {
+  late final TextEditingController reply;
+
+  @override
+  void initState() {
+    super.initState();
+    reply = TextEditingController(text: widget.initialReply);
+  }
+
+  @override
+  void dispose() {
+    reply.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Reply to complaint'),
+    content: TextField(
+      controller: reply,
+      autofocus: true,
+      maxLength: 3000,
+      maxLines: 5,
+      onChanged: (_) => setState(() {}),
+      decoration: const InputDecoration(labelText: 'Administrator reply'),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: reply.text.trim().isEmpty
+            ? null
+            : () => Navigator.pop(context, reply.text.trim()),
+        child: const Text('Save reply'),
+      ),
+    ],
   );
 }

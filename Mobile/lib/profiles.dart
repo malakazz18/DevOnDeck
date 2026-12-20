@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
 import 'documents.dart';
+import 'messages.dart';
 
 const groups = {
   'featuredLanguages': 'Top languages (up to 5)',
@@ -120,19 +121,42 @@ class MyProfile extends StatelessWidget {
   });
 }
 
-void openDeveloperProfile(BuildContext context, Api api, int id) {
+void openDeveloperProfile(
+  BuildContext context,
+  Api api,
+  int id, {
+  Json? viewer,
+}) {
   open<void>(
     context,
     Scaffold(
       appBar: AppBar(title: const Text('Developer profile')),
-      body: Loaded(
-        () => api.request('/profiles/$id'),
-        (detail, _) => ListView(
+      body: Loaded(() => api.request('/profiles/$id'), (detail, _) {
+        final userId = detail['userId'];
+        return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: pad,
-          children: profileDetails(detail),
-        ),
-      ),
+          children: [
+            ...profileDetails(detail),
+            if (['DEVELOPER', 'RECRUITER'].contains(viewer?['role']) &&
+                userId != null &&
+                userId != viewer?['id']) ...[
+              gap,
+              FilledButton.icon(
+                onPressed: () => open<void>(
+                  context,
+                  Thread(api, viewer!, {
+                    'id': userId,
+                    'name': fullName(detail),
+                  }),
+                ),
+                icon: const Icon(Icons.message_outlined),
+                label: const Text('Message developer'),
+              ),
+            ],
+          ],
+        );
+      }),
     ),
   );
 }
@@ -172,7 +196,8 @@ List<Widget> profileDetails(Json p) {
 
 class Directory extends StatefulWidget {
   final Api api;
-  const Directory(this.api, {super.key});
+  final Json? viewer;
+  const Directory(this.api, {this.viewer, super.key});
   @override
   State<Directory> createState() => _DirectoryState();
 }
@@ -196,6 +221,7 @@ class _DirectoryState extends State<Directory> {
     final labels = <String, String>{};
     final results = <Json>[];
     for (final p in people) {
+      if (p['userId'] == widget.viewer?['id']) continue;
       final skills = <String>{};
       for (final skill in tags(p)) {
         final name = skill.trim();
@@ -286,7 +312,12 @@ class _DirectoryState extends State<Directory> {
               borderRadius: radius,
               child: InkWell(
                 borderRadius: radius,
-                onTap: () => openDeveloperProfile(context, widget.api, p['id']),
+                onTap: () => openDeveloperProfile(
+                  context,
+                  widget.api,
+                  p['id'],
+                  viewer: widget.viewer,
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(15),
                   child: Column(

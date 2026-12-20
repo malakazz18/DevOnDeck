@@ -10,6 +10,7 @@ import 'ui.dart';
 import 'profiles.dart';
 import 'cv.dart';
 import 'job_matching.dart';
+import 'jobs.dart';
 import 'messages.dart';
 import 'recruiter_workspace.dart';
 import 'workspace_header.dart';
@@ -31,7 +32,9 @@ class _DevOnDeckState extends State<DevOnDeck> {
 
   late Api api;
   Json? user;
+  Json? pendingApplication;
   bool leaving = false;
+  bool confirmingLogout = false;
 
   @override
   void initState() {
@@ -53,6 +56,7 @@ class _DevOnDeckState extends State<DevOnDeck> {
 
     setState(() {
       user = null;
+      pendingApplication = null;
       leaving = false;
       api = Api();
     });
@@ -84,7 +88,28 @@ class _DevOnDeckState extends State<DevOnDeck> {
   }
 
   Future<void> logout() async {
-    if (leaving) return;
+    if (leaving || confirmingLogout) return;
+
+    confirmingLogout = true;
+    final confirmed = await showDialog<bool>(
+      context: navigator.currentContext!,
+      builder: (context) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text('Are you sure you want to sign out?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+    confirmingLogout = false;
+    if (!mounted || confirmed != true) return;
 
     final current = api;
 
@@ -154,6 +179,12 @@ class _DevOnDeckState extends State<DevOnDeck> {
               api: api,
               onSignIn: openSignIn,
               onSignUp: openSignUp,
+              onApply: (job) {
+                setState(() {
+                  pendingApplication = Map<String, dynamic>.from(job);
+                });
+                openSignIn();
+              },
             )
           : switch (user!['role']) {
               'RECRUITER' => RecruiterHome(
@@ -169,6 +200,12 @@ class _DevOnDeckState extends State<DevOnDeck> {
                   api: api,
                   user: user!,
                   onSignOut: leaving ? null : logout,
+                  pendingApplication: user!['role'] == 'DEVELOPER'
+                      ? pendingApplication
+                      : null,
+                  onPendingApplicationHandled: () {
+                    if (mounted) setState(() => pendingApplication = null);
+                  },
                 ),
             },
     );
@@ -179,11 +216,15 @@ class DeveloperWorkspace extends StatefulWidget {
   final Api api;
   final Json user;
   final VoidCallback? onSignOut;
+  final Json? pendingApplication;
+  final VoidCallback? onPendingApplicationHandled;
 
   const DeveloperWorkspace({
     required this.api,
     required this.user,
     required this.onSignOut,
+    this.pendingApplication,
+    this.onPendingApplicationHandled,
     super.key,
   });
 
@@ -193,6 +234,17 @@ class DeveloperWorkspace extends StatefulWidget {
 
 class _WorkspaceState extends State<DeveloperWorkspace> {
   int page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final job = widget.pendingApplication;
+      if (!mounted || job == null) return;
+      widget.onPendingApplicationHandled?.call();
+      applyForJob(context, widget.api, job, isOffer: true);
+    });
+  }
 
   void go(int index) {
     setState(() => page = index);
@@ -211,7 +263,7 @@ class _WorkspaceState extends State<DeveloperWorkspace> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: switch (page) {
-              1 => Directory(api),
+              1 => Directory(api, viewer: user),
               2 => Organizations(api),
               3 => Messages(api, user),
               4 => CvScreen(api, user),

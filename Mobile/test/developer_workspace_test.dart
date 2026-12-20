@@ -191,6 +191,36 @@ void main() {
     expect(find.text('100% match'), findsOneWidget);
   });
 
+  testWidgets('Workspace resumes the selected job application after sign-in', (
+    tester,
+  ) async {
+    final api = SampleApi();
+    addTearDown(api.close);
+    var handled = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DeveloperWorkspace(
+          api: api,
+          user: user,
+          onSignOut: null,
+          pendingApplication: {
+            'id': 6,
+            'title': 'Platform engineer',
+            'companyName': 'Example',
+          },
+          onPendingApplicationHandled: () => handled = true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(handled, isTrue);
+    expect(find.text('APPLICATION'), findsOneWidget);
+    expect(find.text('Platform engineer'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Logo opens the main menu and returns to the signed-in profile', (
     tester,
   ) async {

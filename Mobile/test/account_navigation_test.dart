@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:devondeck_mobile/api.dart';
 import 'package:devondeck_mobile/main.dart';
+import 'package:devondeck_mobile/profiles.dart' show Directory;
 import 'package:devondeck_mobile/ui.dart';
 import 'package:devondeck_mobile/visitor.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +14,20 @@ import 'widget_test.dart' show SampleApi, user;
 
 class AccountApi extends SampleApi {
   Json? complaint;
+  Json? sentMessage;
   bool unavailable = false;
+  int logoutRequests = 0;
+  int senderId = 2;
+  final developerProfile = <String, dynamic>{
+    'id': 7,
+    'userId': 99,
+    'firstName': 'Nour',
+    'lastName': 'Mejri',
+    'featuredLanguages': <String>[],
+    'otherLanguages': <String>[],
+    'frameworks': <String>[],
+    'libraries': <String>[],
+  };
 
   @override
   Future<dynamic> request(
@@ -25,11 +39,30 @@ class AccountApi extends SampleApi {
     bool rawBytes = false,
   }) async {
     switch (path) {
+      case '/auth/logout':
+        logoutRequests++;
+        return null;
       case '/recruiter/dashboard':
         return {'companyName': 'Atlas Studio', 'recentApplications': []};
       case '/recruiter/profile':
         if (unavailable) throw const ApiError('Unavailable');
         return {'companyName': 'Atlas Studio'};
+      case '/profiles':
+        return [developerProfile];
+      case '/profiles/7':
+        return developerProfile;
+      case '/messages/99':
+        if (method == 'POST') {
+          sentMessage = {
+            ...?data,
+            'id': 42,
+            'senderId': senderId,
+            'recipientId': developerProfile['userId'],
+            'sentAt': '2026-12-20T14:00:00Z',
+          };
+          return sentMessage;
+        }
+        return sentMessage == null ? <Json>[] : [sentMessage!];
       case '/reclamations':
         expect(method, 'POST');
         complaint = data;
@@ -56,6 +89,83 @@ Future<void> transition(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Recruiter can message a developer from talent search', (
+    tester,
+  ) async {
+    final api = AccountApi();
+    addTearDown(api.close);
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: company)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search talent'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nour Mejri'));
+    await tester.pumpAndSettle();
+    expect(find.text('Message developer'), findsOneWidget);
+
+    await tester.tap(find.text('Message developer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Hello, are you available?');
+    await tester.tap(find.byTooltip('Send message'));
+    await tester.pumpAndSettle();
+
+    expect(api.sentMessage?['content'], 'Hello, are you available?');
+    expect(api.sentMessage?['recipientId'], 99);
+  });
+
+  testWidgets('Developer can message another developer from directory', (
+    tester,
+  ) async {
+    final api = AccountApi()..senderId = 1;
+    addTearDown(api.close);
+    const developer = {
+      'id': 1,
+      'firstName': 'Nour',
+      'lastName': 'Mejri',
+      'role': 'DEVELOPER',
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: Directory(api, viewer: developer)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nour Mejri'));
+    await tester.pumpAndSettle();
+    expect(find.text('Message developer'), findsOneWidget);
+
+    await tester.tap(find.text('Message developer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Hello from another developer.');
+    await tester.tap(find.byTooltip('Send message'));
+    await tester.pumpAndSettle();
+
+    expect(api.sentMessage?['content'], 'Hello from another developer.');
+    expect(api.sentMessage?['recipientId'], 99);
+  });
+
+  testWidgets('Sign out requires confirmation', (tester) async {
+    final api = AccountApi();
+    addTearDown(api.close);
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
+    await transition(tester);
+
+    await tester.tap(find.text('Sign out'));
+    await transition(tester);
+    expect(find.text('Are you sure you want to sign out?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await transition(tester);
+    expect(api.logoutRequests, 0);
+    expect(find.byType(DeveloperWorkspace), findsOneWidget);
+
+    await tester.tap(find.text('Sign out'));
+    await transition(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await transition(tester);
+    expect(api.logoutRequests, 1);
+    expect(find.byType(VisitorScreen), findsOneWidget);
+  });
+
   for (final account in [user, company]) {
     final role = account['role'];
     final recruiter = role == 'RECRUITER';
