@@ -157,6 +157,22 @@ class ProfileFlowTests {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void developerProfileExposesAccountIdForRecruiterMessaging() throws Exception {
+        var recruiter = registerAndLogin("recruiter");
+        var developer = registerAndLogin("developer");
+        long developerUserId = accountId(developer);
+        var profile = mvc.perform(get(ME).session(developer))
+                .andExpect(status().isOk()).andReturn();
+        long profileId = json.readTree(profile.getResponse().getContentAsString()).get("id").asLong();
+
+        assertNotEquals(profileId, developerUserId);
+        mvc.perform(get("/api/profiles/" + profileId).session(recruiter))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(profileId))
+                .andExpect(jsonPath("$.userId").value(developerUserId));
+    }
+
     private long accountId(MockHttpSession session) throws Exception {
         var response = mvc.perform(get("/api/auth/me").session(session)).andReturn().getResponse();
         return json.readTree(response.getContentAsString()).get("id").asLong();

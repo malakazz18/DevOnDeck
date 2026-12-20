@@ -230,7 +230,18 @@ function DeveloperDirectory({ base, ownId }) {
   if (id) return <>
     <Link className="directory-back" to={base}>← All developers</Link>
     {state.data ? <>
-      <h1>{state.data.firstName} {state.data.lastName}</h1>
+      <div className="profile-actions">
+        <h1>{state.data.firstName} {state.data.lastName}</h1>
+        {base === "/recruiter-dashboard/developers" && (
+          <Link
+            className="profile-message-link"
+            to="/recruiter-dashboard/messages"
+            state={{ contactId: state.data.userId }}
+          >
+            Message developer
+          </Link>
+        )}
+      </div>
       <Details profile={state.data} />
     </> : <Feedback state={state}/>}
   </>;
