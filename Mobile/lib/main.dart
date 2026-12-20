@@ -10,6 +10,7 @@ import 'ui.dart';
 import 'profiles.dart';
 import 'cv.dart';
 import 'job_matching.dart';
+import 'jobs.dart';
 import 'messages.dart';
 import 'recruiter_workspace.dart';
 import 'workspace_header.dart';
@@ -31,6 +32,7 @@ class _DevOnDeckState extends State<DevOnDeck> {
 
   late Api api;
   Json? user;
+  Json? pendingApplication;
   bool leaving = false;
 
   @override
@@ -53,6 +55,7 @@ class _DevOnDeckState extends State<DevOnDeck> {
 
     setState(() {
       user = null;
+      pendingApplication = null;
       leaving = false;
       api = Api();
     });
@@ -154,6 +157,12 @@ class _DevOnDeckState extends State<DevOnDeck> {
               api: api,
               onSignIn: openSignIn,
               onSignUp: openSignUp,
+              onApply: (job) {
+                setState(() {
+                  pendingApplication = Map<String, dynamic>.from(job);
+                });
+                openSignIn();
+              },
             )
           : switch (user!['role']) {
               'RECRUITER' => RecruiterHome(
@@ -169,6 +178,12 @@ class _DevOnDeckState extends State<DevOnDeck> {
                   api: api,
                   user: user!,
                   onSignOut: leaving ? null : logout,
+                  pendingApplication: user!['role'] == 'DEVELOPER'
+                      ? pendingApplication
+                      : null,
+                  onPendingApplicationHandled: () {
+                    if (mounted) setState(() => pendingApplication = null);
+                  },
                 ),
             },
     );
@@ -179,11 +194,15 @@ class DeveloperWorkspace extends StatefulWidget {
   final Api api;
   final Json user;
   final VoidCallback? onSignOut;
+  final Json? pendingApplication;
+  final VoidCallback? onPendingApplicationHandled;
 
   const DeveloperWorkspace({
     required this.api,
     required this.user,
     required this.onSignOut,
+    this.pendingApplication,
+    this.onPendingApplicationHandled,
     super.key,
   });
 
@@ -193,6 +212,17 @@ class DeveloperWorkspace extends StatefulWidget {
 
 class _WorkspaceState extends State<DeveloperWorkspace> {
   int page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final job = widget.pendingApplication;
+      if (!mounted || job == null) return;
+      widget.onPendingApplicationHandled?.call();
+      applyForJob(context, widget.api, job, isOffer: true);
+    });
+  }
 
   void go(int index) {
     setState(() => page = index);

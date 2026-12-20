@@ -12,11 +12,13 @@ class VisitorScreen extends StatefulWidget {
   final Json? user;
   final VoidCallback? onSignIn;
   final void Function({bool? developer})? onSignUp;
+  final ValueChanged<Json>? onApply;
 
   const VisitorScreen({
     required this.api,
     required VoidCallback this.onSignIn,
     this.onSignUp,
+    this.onApply,
     super.key,
   }) : user = null;
 
@@ -25,7 +27,8 @@ class VisitorScreen extends StatefulWidget {
     required Json this.user,
     super.key,
   }) : onSignIn = null,
-       onSignUp = null;
+       onSignUp = null,
+       onApply = null;
 
   @override
   State<VisitorScreen> createState() => _VisitorScreenState();
@@ -1200,7 +1203,11 @@ class _VisitorScreenState extends State<VisitorScreen> {
                                   isOffer: true,
                                 );
                               } else {
-                                widget.onSignIn!();
+                                if (widget.onApply != null) {
+                                  widget.onApply!(job);
+                                } else {
+                                  widget.onSignIn!();
+                                }
                               }
                             },
                             style: ElevatedButton.styleFrom(
