@@ -106,7 +106,6 @@ export function Dashboard({ role, children }) {
   if (role !== user.role) return <Navigate to="/" replace />;
   if (role === "ADMIN") return children;
   async function logout() {
-    if (!window.confirm("Are you sure you want to sign out?")) return;
     try { await profileRequest("/auth/logout", "POST"); navigate("/", { replace: true }); }
     catch (err) { setError(err.message); }
   }

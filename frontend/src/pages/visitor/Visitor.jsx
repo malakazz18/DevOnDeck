@@ -76,7 +76,6 @@ function Visitor({ section = "Overview" }) {
   const [logoutError, setLogoutError] = useState("");
 
   async function logout() {
-    if (!window.confirm("Are you sure you want to sign out?")) return;
     setSigningOut(true);
     setLogoutError("");
     try {

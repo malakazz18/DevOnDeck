@@ -62,7 +62,6 @@ function GererReclamations() {
   }
 
   async function deconnecter() {
-    if (!window.confirm("Are you sure you want to sign out?")) return;
     try {
       await profileRequest("/auth/logout", "POST");
     } finally {
