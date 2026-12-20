@@ -92,7 +92,7 @@ function DetailsReclamation(props) {
         <div className={styles.buttons}>
           <button type="button" className={styles.resetButton}
             disabled={!reponse.trim()} onClick={() => props.onRepondre(reponse.trim())}>
-            Save reply
+            Send reply
           </button>
           <button type="submit" className={styles.submitButton}>Update status</button>
           <button type="button" className={styles.resetButton} onClick={props.onFermer}>Close</button>

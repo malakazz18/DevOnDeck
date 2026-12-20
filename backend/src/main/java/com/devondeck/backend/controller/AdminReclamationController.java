@@ -1,11 +1,17 @@
 package com.devondeck.backend.controller;
 
 import com.devondeck.backend.entity.Reclamation;
+import com.devondeck.backend.entity.DirectMessage;
+import com.devondeck.backend.entity.DeveloperActivity;
 import com.devondeck.backend.repository.ReclamationRepository;
+import com.devondeck.backend.repository.DirectMessageRepository;
+import com.devondeck.backend.repository.DeveloperActivityRepository;
+import com.devondeck.backend.repository.UserRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -20,9 +26,17 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdminReclamationController {
 
     private final ReclamationRepository reclamations;
+    private final UserRepository users;
+    private final DirectMessageRepository messages;
+    private final DeveloperActivityRepository activities;
 
-    public AdminReclamationController(ReclamationRepository reclamations) {
+    public AdminReclamationController(ReclamationRepository reclamations, UserRepository users,
+                                      DirectMessageRepository messages,
+                                      DeveloperActivityRepository activities) {
         this.reclamations = reclamations;
+        this.users = users;
+        this.messages = messages;
+        this.activities = activities;
     }
 
     // Données renvoyées au frontend (détails complets d'une réclamation)
@@ -67,10 +81,22 @@ public class AdminReclamationController {
 
     @PutMapping("/{id}/reply")
     @Transactional
-    public ReclamationView updateReply(@PathVariable Long id, @Valid @RequestBody ReplyUpdate body) {
+    public ReclamationView updateReply(@PathVariable Long id, @Valid @RequestBody ReplyUpdate body,
+                                       Principal principal) {
         Reclamation r = reclamations.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        r.setAdminReply(body.reply().trim());
+        var admin = users.findById(Long.parseLong(principal.getName()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        var author = r.getAuthor();
+        var reply = body.reply().trim();
+
+        r.setAdminReply(reply);
+        messages.save(new DirectMessage(admin, author, reply));
+        activities.save(new DeveloperActivity(author, DeveloperActivity.Kind.NOTIFICATION,
+                "Complaint reply",
+                "An administrator replied to your complaint: \"" + r.getSubject() + "\".",
+                "DEVELOPER".equals(author.getRole()) ? "/developer-dashboard/messages"
+                        : "/recruiter-dashboard/messages"));
         return view(reclamations.save(r));
     }
 }

@@ -12,7 +12,7 @@ public class DirectMessage {
     private User sender;
     @ManyToOne(optional = false, fetch = FetchType.LAZY) @JoinColumn(name = "recipient_id")
     private User recipient;
-    @Column(nullable = false, length = 2000)
+    @Column(nullable = false, length = 3000)
     private String content;
     @Column(nullable = false)
     private Instant sentAt;

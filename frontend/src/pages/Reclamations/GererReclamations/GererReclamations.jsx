@@ -54,7 +54,7 @@ function GererReclamations() {
       const miseAJour = await updateReclamationReply(selection.id, reponse);
       setReclamations((current) => current.map((r) => (r.id === miseAJour.id ? miseAJour : r)));
       setSelection(null);
-      setMessage("Reply saved.");
+      setMessage("Reply sent to the complainant.");
     } catch (e) {
       setSelection(null);
       setErreur(e.message);
