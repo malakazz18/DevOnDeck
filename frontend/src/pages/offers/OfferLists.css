@@ -180,6 +180,27 @@
   color: #8A6258;
 }
 
+.offer-status-btn {
+  padding: 9px 13px;
+  border: 1px solid #C9B8A9;
+  border-radius: 8px;
+  background: #FFFDF9;
+  color: var(--brown);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.offer-status-btn:hover:not(:disabled) {
+  background: #F4EEE6;
+}
+
+.offer-status-btn:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 /* COMPANY */
 
 .offer-company {

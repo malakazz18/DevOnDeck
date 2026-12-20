@@ -48,6 +48,21 @@ export async function updateOffer(id, data) {
   return response.json();
 }
 
+// Fermer une offre ou la republier depuis l'espace recruteur.
+export async function changeOfferStatus(id, status) {
+  const response = await sessionRequest(
+    `${API_URL}/${id}/status?value=${encodeURIComponent(status)}`,
+    "PATCH"
+  );
+
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(error || "Error updating offer status");
+  }
+
+  return response.json();
+}
+
 // Supprimer une offre
 export async function deleteOffer(id) {
   const response = await sessionRequest(`${API_URL}/${id}`, "DELETE");

@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { getMyOffers, deleteOffer } from "../../services/offerService";
+import {
+  changeOfferStatus,
+  deleteOffer,
+  getMyOffers,
+} from "../../services/offerService";
 import "./OfferLists.css";
 import { Link } from "react-router-dom";
 
@@ -8,6 +12,7 @@ function OffersList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState(null);
 
   useEffect(() => {
     const fetchOffers = async () => {
@@ -44,6 +49,25 @@ function OffersList() {
       setError(err.message || "Unable to delete this offer.");
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleStatusChange = async (offer) => {
+    const nextStatus = offer.status === "PUBLISHED" ? "CLOSED" : "PUBLISHED";
+
+    try {
+      setUpdatingStatusId(offer.id);
+      setError("");
+      const updatedOffer = await changeOfferStatus(offer.id, nextStatus);
+      setOffers((previous) =>
+        previous.map((item) =>
+          item.id === offer.id ? { ...item, ...updatedOffer } : item
+        )
+      );
+    } catch (err) {
+      setError(err.message || "Unable to update this offer status.");
+    } finally {
+      setUpdatingStatusId(null);
     }
   };
 
@@ -135,6 +159,19 @@ function OffersList() {
                   >
                     Edit
                   </Link>
+
+                  <button
+                    type="button"
+                    className="offer-status-btn"
+                    onClick={() => handleStatusChange(offer)}
+                    disabled={updatingStatusId === offer.id}
+                  >
+                    {updatingStatusId === offer.id
+                      ? "Updating..."
+                      : offer.status === "PUBLISHED"
+                        ? "Close offer"
+                        : "Republish"}
+                  </button>
 
                   <button
                     type="button"
