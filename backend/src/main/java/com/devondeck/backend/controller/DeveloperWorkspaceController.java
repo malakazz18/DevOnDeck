@@ -1,5 +1,5 @@
 package com.devondeck.backend.controller;
-
+import java.time.LocalDateTime;
 import com.devondeck.backend.entity.DeveloperActivity.Kind;
 import com.devondeck.backend.entity.DeveloperCv;
 import com.devondeck.backend.entity.DeveloperCv.CvEntry;
@@ -33,7 +33,7 @@ public class DeveloperWorkspaceController {
         this.activities = activities;
     }
 
-    public record Activity(long id, Kind kind, String title, String detail) {}
+    public record Activity(long id, Kind kind, String title, String detail, String link, LocalDateTime createdAt) {}
     public record Overview(long profileViews, List<Activity> entries) {}
     public record CvText(@Size(max=10000) String summary, @Size(max=10000) String experience,
                          @Size(max=10000) String education, @Size(max=10000) String skills,
@@ -45,7 +45,7 @@ public class DeveloperWorkspaceController {
         long id = Long.parseLong(principal.getName());
         return new Overview(activities.sumViews(id, Kind.PROFILE_VIEW),
             activities.findByOwnerIdAndKindNotOrderByIdDesc(id, Kind.PROFILE_VIEW).stream()
-                .map(a -> new Activity(a.getId(), a.getKind(), a.getTitle(), a.getDetail())).toList());
+                    .map(a -> new Activity(a.getId(), a.getKind(), a.getTitle(), a.getDetail(), a.getLink(), a.getCreatedAt())).toList());
     }
 
     private CvView view(DeveloperCv cv) {

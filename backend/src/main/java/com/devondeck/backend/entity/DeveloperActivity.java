@@ -1,6 +1,7 @@
 package com.devondeck.backend.entity;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "developer_activity", uniqueConstraints =
@@ -22,7 +23,17 @@ public class DeveloperActivity {
     private String title;
     @Column(length = 2000)
     private String detail;
-
+    private String link;
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+    public DeveloperActivity() {}
+    public DeveloperActivity(User owner, Kind kind, String title, String detail) { this(owner, kind, title, detail, null); }
+    public DeveloperActivity(User owner, Kind kind, String title, String detail, String link) {
+        this.owner = owner; this.kind = kind; this.title = title; this.detail = detail; this.link = link;
+    }
+    @PrePersist void onCreate() { if (createdAt == null) createdAt = LocalDateTime.now(); }
+    public String getLink() { return link; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
     public Kind getKind() { return kind; }
     public String getTitle() { return title; }
     public String getDetail() { return detail; }

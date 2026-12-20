@@ -21,6 +21,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import com.devondeck.backend.entity.DeveloperActivity;
+import com.devondeck.backend.repository.DeveloperActivityRepository;
 
 @RestController
 @RequestMapping("/api/recruiter/applications")
@@ -30,15 +32,14 @@ public class RecruiterApplicationController {
     private final ApplicationRepository applications;
     private final RecruiterRepository recruiters;
     private final DeveloperCvRepository cvs;
+    private final DeveloperActivityRepository activities;
 
-    public RecruiterApplicationController(
-            ApplicationRepository applications,
-            RecruiterRepository recruiters,
-            DeveloperCvRepository cvs) {
-
+    public RecruiterApplicationController(ApplicationRepository applications, RecruiterRepository recruiters,
+                                          DeveloperCvRepository cvs, DeveloperActivityRepository activities) {
         this.applications = applications;
         this.recruiters = recruiters;
         this.cvs = cvs;
+        this.activities = activities;
     }
 
     // Les statuts autorisés
@@ -199,7 +200,11 @@ public class RecruiterApplicationController {
         Application application =
                 findApplication(id, principal);
 
+        boolean newlyAccepted = "ACCEPTED".equals(request.status()) && !"ACCEPTED".equals(application.getStatus());
         application.setStatus(request.status());
+        if (newlyAccepted)
+            activities.save(new DeveloperActivity(application.getApplicant(), DeveloperActivity.Kind.NOTIFICATION,
+                    "Application accepted", "Your application for " + application.getJobTitle() + " was accepted.","/developer-dashboard/applications"));
 
         return toView(applications.save(application));
     }

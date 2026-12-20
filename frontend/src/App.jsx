@@ -41,6 +41,7 @@ function App() {
         <Route path="/recruiter-dashboard/profile" element={<Dashboard role="RECRUITER" />} />
         <Route path="/recruiter-dashboard/reclamations" element={<Dashboard role="RECRUITER" />} />
         <Route path="/recruiter-dashboard/applications" element={<Dashboard role="RECRUITER" />} />
+        <Route path="/recruiter-dashboard/notifications" element={<Dashboard role="RECRUITER" />} />
 
         {/* Recruiter offers */}
         <Route path="/recruiter-dashboard/create" element={<CreateOffer />} />

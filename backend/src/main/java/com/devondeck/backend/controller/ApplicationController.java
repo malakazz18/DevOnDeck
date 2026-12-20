@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import com.devondeck.backend.entity.DeveloperActivity;
+import com.devondeck.backend.entity.User;
 
 // DEV-6 : le développeur connecté postule aux offres et consulte ses candidatures
 @RestController
@@ -26,14 +28,16 @@ public class ApplicationController {
     private final JobOfferRepository offers;
     private final UserRepository users;
     private final DeveloperCvRepository cvs;
+    private final DeveloperActivityRepository activities;
 
     public ApplicationController(ApplicationRepository applications, JobRepository jobs,
-                                 JobOfferRepository offers, UserRepository users, DeveloperCvRepository cvs) {
+                                 JobOfferRepository offers, UserRepository users, DeveloperCvRepository cvs,DeveloperActivityRepository activities) {
         this.applications = applications;
         this.jobs = jobs;
         this.offers = offers;
         this.users = users;
         this.cvs = cvs;
+        this.activities=activities;
     }
 
     public record ApplyRequest(Long jobId, Long offerId, @Size(max = 3000) String coverLetter) {}
@@ -97,6 +101,14 @@ public class ApplicationController {
 
         application.setApplicant(applicant);
         application.setCoverLetter(body.coverLetter());
-        return view(applications.save(application));
+        var saved = applications.save(application);
+        User owner = application.getOffer() != null
+                ? users.findById(application.getOffer().getRecruiterId()).orElse(null)
+                : application.getJob().getRecruiter().getUser();
+        if (owner != null)
+            activities.save(new DeveloperActivity(owner, DeveloperActivity.Kind.NOTIFICATION, "New application",
+                    applicant.getFirstName() + " " + applicant.getLastName() + " applied to " + application.getJobTitle() + ".",
+                    "/recruiter-dashboard/applications"));
+        return view(saved);
     }
 }

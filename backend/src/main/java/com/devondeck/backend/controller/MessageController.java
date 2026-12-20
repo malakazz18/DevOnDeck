@@ -10,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.*;
+import com.devondeck.backend.entity.DeveloperActivity;
+import com.devondeck.backend.repository.DeveloperActivityRepository;
 
 @RestController
 @RequestMapping("/api/messages")
@@ -17,12 +19,12 @@ import static org.springframework.http.HttpStatus.*;
 public class MessageController {
     private final DirectMessageRepository messages;
     private final UserRepository users;
-
-    public MessageController(DirectMessageRepository messages, UserRepository users) {
+    private final DeveloperActivityRepository activities;
+    public MessageController(DirectMessageRepository messages, UserRepository users, DeveloperActivityRepository activities) {
         this.messages = messages;
         this.users = users;
+        this.activities = activities;
     }
-
     private User current(Principal principal) {
         return users.findById(Long.parseLong(principal.getName())).orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED));
     }
@@ -55,6 +57,13 @@ public class MessageController {
     @PostMapping("/{id}") @ResponseStatus(CREATED) @Transactional
     public DirectMessage send(Principal principal, @PathVariable long id, @Valid @RequestBody Compose body) {
         var me = current(principal);
-        return messages.save(new DirectMessage(me, peer(me, id), body.content().strip()));
+        var peer = peer(me, id);
+        var saved = messages.save(new DirectMessage(me, peer, body.content().strip()));
+        String base = "DEVELOPER".equals(peer.getRole()) ? "/developer-dashboard" : "/recruiter-dashboard";
+        activities.save(new DeveloperActivity(peer, DeveloperActivity.Kind.NOTIFICATION, "New message",
+                "DEVELOPER".equals(me.getRole()) ? me.getFirstName() + " " + me.getLastName() + " sent you a message."
+                        : "A recruiter sent you a message.",
+                base + "/messages"));
+        return saved;
     }
 }

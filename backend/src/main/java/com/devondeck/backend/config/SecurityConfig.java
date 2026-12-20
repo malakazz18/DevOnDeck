@@ -96,7 +96,7 @@ public class SecurityConfig {
                                 "/api/profiles/*"
                         ).hasAnyRole("DEVELOPER", "RECRUITER")
 
-                        .requestMatchers("/api/recruiter/profile").hasRole("RECRUITER")
+                        .requestMatchers("/api/recruiter/profile", "/api/recruiter/notifications").hasRole("RECRUITER")
 
                        // Developer applications
                         .requestMatchers(

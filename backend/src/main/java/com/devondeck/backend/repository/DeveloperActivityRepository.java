@@ -18,4 +18,5 @@ public interface DeveloperActivityRepository extends JpaRepository<DeveloperActi
         set view_count = developer_activity.view_count + 1
         """, nativeQuery = true)
     void recordView(long ownerId, long viewerId);
+    List<DeveloperActivity> findByOwnerIdAndKindOrderByIdDesc(long ownerId, Kind kind);
 }
