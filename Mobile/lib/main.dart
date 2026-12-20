@@ -12,6 +12,7 @@ import 'cv.dart';
 import 'job_matching.dart';
 import 'jobs.dart';
 import 'messages.dart';
+import 'notifications.dart';
 import 'recruiter_workspace.dart';
 import 'workspace_header.dart';
 import 'reclamations.dart';
@@ -256,7 +257,7 @@ class _WorkspaceState extends State<DeveloperWorkspace> {
     final user = widget.user;
 
     return Scaffold(
-      appBar: workspaceHeader(context, api, user, widget.onSignOut),
+      appBar: workspaceHeader(context, api, user, widget.onSignOut, go),
       body: SafeArea(
         top: false,
         child: Center(
@@ -351,6 +352,18 @@ class Overview extends StatelessWidget {
         final stats = data[1] as Json;
         final applicationCount = data[3] as int?;
         final activity = (stats['entries'] as List).cast<Json>();
+
+        Widget activityTile(Json item) {
+          final target = item['kind'] == 'NOTIFICATION'
+              ? notificationTarget(str(item['link']), recruiter: false)
+              : null;
+          return ListTile(
+            title: Text(str(item['title'])),
+            subtitle: Text(str(item['detail'])),
+            trailing: target == null ? null : const Icon(Icons.chevron_right),
+            onTap: target == NotificationTarget.inbox ? () => go(3) : null,
+          );
+        }
 
         final recent = (data[2] as List<Json>)
             .where((c) => str(c['preview']).isNotEmpty)
@@ -582,11 +595,7 @@ class Overview extends StatelessWidget {
                 ),
               ]),
 
-            for (final a in activity)
-              ListTile(
-                title: Text(str(a['title'])),
-                subtitle: Text(str(a['detail'])),
-              ),
+            for (final item in activity) activityTile(item),
           ],
         );
       },

@@ -19,13 +19,18 @@ class RecruiterHome extends StatefulWidget {
 
 class _RecruiterHomeState extends State<RecruiterHome> {
   int page = 0;
-  void go(int i) => setState(() => page = i);
+  int applicantsRevision = 0;
+  void go(int i) => setState(() {
+    // Reload when a new application alert targets the already visible tab.
+    if (i == 2 && page == 2) applicantsRevision++;
+    page = i;
+  });
 
   @override
   Widget build(BuildContext context) {
     final api = widget.api;
     return Scaffold(
-      appBar: workspaceHeader(context, api, widget.user, widget.onSignOut),
+      appBar: workspaceHeader(context, api, widget.user, widget.onSignOut, go),
       body: SafeArea(
         top: false,
         child: Center(
@@ -33,7 +38,7 @@ class _RecruiterHomeState extends State<RecruiterHome> {
             constraints: const BoxConstraints(maxWidth: 680),
             child: switch (page) {
               1 => OffersScreen(api),
-              2 => ApplicationsScreen(api),
+              2 => ApplicationsScreen(api, key: ValueKey(applicantsRevision)),
               3 => Messages(api, widget.user),
               4 => CompanyProfile(api),
               _ => RecruiterOverview(api, go, widget.user),

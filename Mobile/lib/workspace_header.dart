@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'notifications.dart';
 import 'reclamations.dart';
 import 'ui.dart';
 import 'visitor.dart';
@@ -10,8 +11,19 @@ AppBar workspaceHeader(
   Api api,
   Json user,
   VoidCallback? onSignOut,
+  ValueChanged<int> go,
 ) {
-  final compact = MediaQuery.sizeOf(context).width < 540;
+  final compact = MediaQuery.sizeOf(context).width < 610;
+
+  Future<void> showNotifications() async {
+    final recruiter = user['role'] == 'RECRUITER';
+    final target = await open<NotificationTarget>(
+      context,
+      NotificationsScreen(api, recruiter: recruiter),
+    );
+    if (!context.mounted || target == null) return;
+    go(target == NotificationTarget.inbox ? 3 : 2);
+  }
 
   Widget action(IconData icon, String label, VoidCallback? onPressed) {
     if (!compact) {
@@ -47,6 +59,11 @@ AppBar workspaceHeader(
       ),
     ),
     actions: [
+      IconButton(
+        tooltip: 'Notifications',
+        onPressed: showNotifications,
+        icon: const Icon(Icons.notifications_outlined),
+      ),
       action(
         Icons.report_outlined,
         compact ? 'Complaint' : 'Send a complaint',

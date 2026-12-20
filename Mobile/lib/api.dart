@@ -10,11 +10,79 @@ class ApiError implements Exception {
   final String message;
   final int? status;
   const ApiError(this.message, [this.status]);
+
+  factory ApiError.fromResponse(int status, String path, String body) {
+    if (status == 401) {
+      return ApiError(
+        path == '/auth/signin'
+            ? 'Incorrect email or password.'
+            : 'Please sign in again.',
+        status,
+      );
+    }
+    if (status >= 400 && status < 500 && body.isNotEmpty) {
+      // Spring may send a ProblemDetail, a message, or only a status.
+      try {
+        final payload = jsonDecode(body);
+        if (payload is Map) {
+          for (final key in ['detail', 'message']) {
+            final value = payload[key];
+            if (value is! String) continue;
+            final text = value.trim();
+            if (text.isNotEmpty &&
+                text.length <= 300 &&
+                !text.contains('\n') &&
+                !text.startsWith('<') &&
+                !const {
+                  'No message available',
+                  'Conflict',
+                  'Not Found',
+                  'Bad Request',
+                }.contains(text)) {
+              return ApiError(text, status);
+            }
+          }
+        }
+      } on FormatException {
+        // Ignore HTML or malformed error pages and keep the HTTP status.
+      }
+    }
+
+    final message = switch (status) {
+      400 when path == '/applications' =>
+        'Add your CV in "My CV" before applying.',
+      400 => 'Check the values and try again.',
+      403 => 'Your account does not have permission to do this.',
+      404 when path == '/applications' => 'This job is no longer available.',
+      404 when path.startsWith('/recruiter/applications/') =>
+        path.endsWith('/cv')
+            ? 'No CV is available for this application.'
+            : 'Application not found.',
+      404 when path.startsWith('/profiles/') => 'Profile not found.',
+      404 when path.startsWith('/offers/') => 'Offer not found.',
+      404 => 'This item could not be found.',
+      409 when path == '/applications' => 'You already applied to this job.',
+      409 when path == '/profiles/me' =>
+        'This profile already exists. Refresh and try again.',
+      409 when path.startsWith('/auth/register/') =>
+        'An account with these details already exists.',
+      409 => 'This change conflicts with existing data. Refresh and try again.',
+      413 when path.startsWith('/workspace/cv') =>
+        'Choose a PDF smaller than 5 MB.',
+      413 => 'The upload is too large.',
+      422 when path.startsWith('/workspace/cv') =>
+        'Cannot read this PDF. Try a text-based, unlocked file.',
+      422 => 'Check the submitted details and try again.',
+      _ => 'The server could not complete the request ($status).',
+    };
+    return ApiError(message, status);
+  }
+
   @override
   String toString() => message;
 }
 
-/// One in-memory Spring session per signed-in developer.
+/// One in-memory Spring session per signed-in account.
 class Api {
   static const configured = String.fromEnvironment('API_BASE_URL');
   final String base;
@@ -88,19 +156,11 @@ class Api {
       final code = response.statusCode;
       if (code == 401 && path != '/auth/signin') onExpired?.call();
       if (code < 200 || code >= 300) {
-        throw ApiError(switch (code) {
-          400 => 'Check the values and try again.',
-          401 =>
-            path == '/auth/signin'
-                ? 'Incorrect email or password.'
-                : 'Please sign in again.',
-          403 => 'Access denied. Please sign in again.',
-          404 => 'This item could not be found.',
-          409 => 'This profile already exists. Refresh and try again.',
-          413 => 'Choose a PDF smaller than 5 MB.',
-          422 => 'Cannot read this PDF. Try a text-based, unlocked file.',
-          _ => 'The server could not complete the request ($code).',
-        }, code);
+        throw ApiError.fromResponse(
+          code,
+          path,
+          utf8.decode(bytes, allowMalformed: true),
+        );
       }
       if (path == '/auth/logout') _session = null;
       if (rawBytes) return Uint8List.fromList(bytes);
