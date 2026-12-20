@@ -565,6 +565,10 @@ class _RecruiterApplicationDetailsState
   // ============================================
 
   Widget statusActions(String currentStatus, Future<void> Function() refresh) {
+    if (currentStatus == 'ACCEPTED') {
+      return const SizedBox.shrink();
+    }
+
     return panel([
       const Text(
         'Choose the new status for this application.',
