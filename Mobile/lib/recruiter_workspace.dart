@@ -36,7 +36,7 @@ class _RecruiterHomeState extends State<RecruiterHome> {
               2 => ApplicationsScreen(api),
               3 => Messages(api, widget.user),
               4 => CompanyProfile(api),
-              _ => RecruiterOverview(api, go),
+              _ => RecruiterOverview(api, go, widget.user),
             },
           ),
         ),
@@ -99,7 +99,8 @@ String _day(dynamic iso) {
 class RecruiterOverview extends StatelessWidget {
   final Api api;
   final ValueChanged<int> go;
-  const RecruiterOverview(this.api, this.go, {super.key});
+  final Json user;
+  const RecruiterOverview(this.api, this.go, this.user, {super.key});
 
   Widget _stat(String label, dynamic value, Color color) => Container(
     padding: const EdgeInsets.all(16),
@@ -153,7 +154,7 @@ class RecruiterOverview extends StatelessWidget {
                   ),
                   onPressed: () => open(
                     context,
-                    Scaffold(appBar: AppBar(title: const Text('Talent search')), body: Directory(api)),
+                    Scaffold(appBar: AppBar(title: const Text('Talent search')), body: Directory(api, recruiter: user)),
                   ),
                   icon: const Icon(Icons.search),
                   label: const Text('Search talent'),
