@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./RecruiterApplications.css";
 import {
   profileRequest,
@@ -24,6 +24,16 @@ export default function RecruiterApplications() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const statusSectionRef = useRef(null);
+
+  useEffect(() => {
+    if (selected) {
+      statusSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [selected]);
 
   // Récupérer les candidatures depuis le backend
   async function loadApplications() {
@@ -472,8 +482,9 @@ export default function RecruiterApplications() {
           )}
 
           {/* Modification du statut */}
-          <h3>Update Application Status</h3>
+          <h3 ref={statusSectionRef}>Update Application Status</h3>
 
+          {selected.application.status !== "ACCEPTED" && (
           <div className="application-actions">
 
             <button
@@ -528,6 +539,7 @@ export default function RecruiterApplications() {
             </button>
 
           </div>
+          )}
 
           {/* Feedback visible dans les détails */}
           {busy && (

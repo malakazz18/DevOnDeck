@@ -200,6 +200,14 @@ public class RecruiterApplicationController {
         Application application =
                 findApplication(id, principal);
 
+        if ("ACCEPTED".equals(application.getStatus())
+                && !"ACCEPTED".equals(request.status())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Accepted applications cannot change status"
+            );
+        }
+
         boolean newlyAccepted = "ACCEPTED".equals(request.status()) && !"ACCEPTED".equals(application.getStatus());
         application.setStatus(request.status());
         if (newlyAccepted)
