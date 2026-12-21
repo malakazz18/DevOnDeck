@@ -47,14 +47,19 @@ class SignUp extends StatelessWidget {
                         borderRadius: BorderRadius.circular(18),
                       ),
                     ),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => _SignUpForm(
-                          developer: developer,
-                          onRegister: onRegister,
+                    onPressed: () async {
+                      final signIn = await Navigator.of(context).push<bool>(
+                        MaterialPageRoute(
+                          builder: (_) => SignUpForm(
+                            developer: developer,
+                            onRegister: onRegister,
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                      if (signIn == true && context.mounted) {
+                        Navigator.pop(context, true);
+                      }
+                    },
                     child: Row(
                       children: [
                         Icon(
@@ -93,8 +98,8 @@ class SignUp extends StatelessWidget {
                   const SizedBox(height: 16),
                 ],
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Already have an account? Sign In'),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Already have an account? Sign in'),
                 ),
               ],
             ),
@@ -228,16 +233,16 @@ const _skillGroups = <String, List<String>>{
   ],
 };
 
-class _SignUpForm extends StatefulWidget {
+class SignUpForm extends StatefulWidget {
   final bool developer;
   final RegisterAccount? onRegister;
-  const _SignUpForm({required this.developer, this.onRegister});
+  const SignUpForm({super.key, required this.developer, this.onRegister});
 
   @override
-  State<_SignUpForm> createState() => _SignUpFormState();
+  State<SignUpForm> createState() => _SignUpFormState();
 }
 
-class _SignUpFormState extends State<_SignUpForm> {
+class _SignUpFormState extends State<SignUpForm> {
   final _form = GlobalKey<FormState>();
   final firstName = TextEditingController();
   final lastName = TextEditingController();
@@ -508,7 +513,6 @@ class _SignUpFormState extends State<_SignUpForm> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('Account created'),
-          content: const Text('You can now sign in.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
@@ -517,7 +521,7 @@ class _SignUpFormState extends State<_SignUpForm> {
           ],
         ),
       );
-      if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+      if (mounted) Navigator.pop(context, true);
     } catch (error) {
       if (!mounted) return;
       await showDialog<void>(
@@ -876,17 +880,6 @@ class _SignUpFormState extends State<_SignUpForm> {
                       onPressed: busy ? null : submit,
                       child: Text(
                         busy ? 'Creating account...' : 'Create account',
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: busy
-                          ? null
-                          : () => Navigator.of(
-                              context,
-                            ).popUntil((route) => route.isFirst),
-                      child: Text(
-                        'Already have an account? Sign In',
-                        style: TextStyle(color: dark),
                       ),
                     ),
                   ],

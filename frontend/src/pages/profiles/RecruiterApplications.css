@@ -1,0 +1,440 @@
+
+/* ========================================
+   DEV-13 - Recruiter Applications
+   ======================================== */
+
+.recruiter-applications {
+  --ra-brown: #40302b;
+  --ra-beige: #f4f0e4;
+  --ra-yellow: #fff0ba;
+  --ra-blue: #c2d9e3;
+  --ra-green: #dfe8d7;
+  --ra-red: #eedbd5;
+  --ra-white: #fffcf7;
+  --ra-muted: #817469;
+  --ra-border: #e4ded2;
+
+  width: 100%;
+  color: var(--ra-brown);
+  box-sizing: border-box;
+}
+
+/* En-tête */
+
+.recruiter-applications .applications-heading {
+  margin-bottom: 30px;
+}
+
+.recruiter-applications .applications-heading p:first-child {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--ra-muted);
+}
+
+.recruiter-applications .applications-heading h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 400;
+  margin: 12px 0;
+  color: var(--ra-brown);
+}
+
+.recruiter-applications .applications-heading p {
+  color: var(--ra-muted);
+  font-size: 15px;
+}
+
+/* Cartes statistiques */
+
+.recruiter-applications .applications-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.recruiter-applications .application-stat {
+  padding: 25px;
+  min-height: 130px;
+  border-radius: 16px;
+  border: 1px solid var(--ra-border);
+  box-sizing: border-box;
+}
+
+.recruiter-applications .application-stat span {
+  font-size: 14px;
+}
+
+.recruiter-applications .application-stat h2 {
+  font-family: Georgia, serif;
+  font-size: 42px;
+  font-weight: 400;
+  margin: 15px 0 0;
+}
+
+.recruiter-applications .application-stat.total {
+  background: var(--ra-blue);
+}
+
+.recruiter-applications .application-stat.pending {
+  background: var(--ra-yellow);
+}
+
+.recruiter-applications .application-stat.accepted {
+  background: var(--ra-green);
+}
+
+.recruiter-applications .application-stat.rejected {
+  background: var(--ra-red);
+}
+
+/* Recherche et filtres */
+
+.recruiter-applications .applications-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.recruiter-applications .applications-filters input,
+.recruiter-applications .applications-filters select {
+  padding: 13px 16px;
+  border: 1px solid var(--ra-border);
+  border-radius: 10px;
+  background: var(--ra-white);
+  color: var(--ra-brown);
+  font-size: 14px;
+  min-width: 0;
+}
+
+.recruiter-applications .applications-filters input {
+  flex: 1;
+}
+
+.recruiter-applications .applications-filters select {
+  min-width: 160px;
+}
+
+.recruiter-applications input:focus,
+.recruiter-applications select:focus {
+  outline: 2px solid var(--ra-muted);
+  outline-offset: 2px;
+}
+
+/* Boutons */
+
+.recruiter-applications button {
+  background: var(--ra-brown);
+  color: white;
+  border: 1px solid transparent;
+  padding: 12px 18px;
+  border-radius: 9px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.recruiter-applications button:hover:not(:disabled) {
+  background: #62473b;
+}
+
+.recruiter-applications button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.recruiter-applications button:focus-visible {
+  outline: 2px solid var(--ra-muted);
+  outline-offset: 3px;
+}
+
+/* Liste des candidatures */
+
+.recruiter-applications .applications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.recruiter-applications .application-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  background: var(--ra-white);
+  border: 1px solid var(--ra-border);
+  border-radius: 15px;
+  transition: box-shadow 0.2s;
+}
+
+.recruiter-applications .application-card:hover {
+  box-shadow: 0 4px 15px rgba(64, 48, 43, 0.07);
+}
+
+/* Avatar du candidat */
+
+.recruiter-applications .application-avatar {
+  width: 55px;
+  height: 55px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ra-yellow);
+  color: var(--ra-brown);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+/* Informations du candidat */
+
+.recruiter-applications .application-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.recruiter-applications .application-info h3 {
+  font-size: 19px;
+  margin: 0 0 7px;
+}
+
+.recruiter-applications .application-info p {
+  color: var(--ra-muted);
+  margin: 4px 0;
+}
+
+.recruiter-applications .application-info small {
+  color: var(--ra-muted);
+  font-size: 12px;
+}
+
+/* Statuts */
+
+.recruiter-applications .application-status {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.recruiter-applications .application-status.sent {
+  background: var(--ra-yellow);
+  color: #795b16;
+}
+
+.recruiter-applications .application-status.accepted {
+  background: var(--ra-green);
+  color: #386641;
+}
+
+.recruiter-applications .application-status.rejected {
+  background: var(--ra-red);
+  color: #9d3939;
+}
+
+/* Aucune candidature */
+
+.recruiter-applications .applications-empty {
+  background: var(--ra-white);
+  border: 1px solid var(--ra-border);
+  border-radius: 16px;
+  text-align: center;
+  padding: 65px 25px;
+}
+
+.recruiter-applications .applications-empty h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 28px;
+  margin: 0 0 15px;
+}
+
+.recruiter-applications .applications-empty p {
+  color: var(--ra-muted);
+}
+
+/* Détails d'une candidature */
+
+.recruiter-applications .application-details {
+  background: var(--ra-white);
+  border: 1px solid var(--ra-border);
+  border-radius: 16px;
+  margin-top: 30px;
+  padding: 30px;
+  overflow-wrap: anywhere;
+}
+
+.recruiter-applications .application-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid var(--ra-border);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+
+.recruiter-applications .application-details h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 30px;
+  margin: 0;
+}
+
+.recruiter-applications .application-details h3 {
+  font-size: 20px;
+  margin-top: 25px;
+}
+
+.recruiter-applications .application-details p {
+  color: #6f6259;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* CV du candidat */
+
+.recruiter-applications .application-cv {
+  background: var(--ra-beige);
+  border-radius: 12px;
+  padding: 25px;
+  margin: 15px 0;
+}
+
+.recruiter-applications .application-cv h4 {
+  color: var(--ra-brown);
+  margin: 15px 0 8px;
+}
+
+.recruiter-applications .application-cv h4:first-child {
+  margin-top: 0;
+}
+
+/* Actions sur les candidatures */
+
+.recruiter-applications .application-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.recruiter-applications .accept-button {
+  background: #436348;
+}
+
+.recruiter-applications .accept-button:hover:not(:disabled) {
+  background: #345139;
+}
+
+.recruiter-applications .reject-button {
+  background: #a64d4d;
+}
+
+.recruiter-applications .reject-button:hover:not(:disabled) {
+  background: #873838;
+}
+
+.recruiter-applications .pending-button {
+  background: var(--ra-yellow);
+  color: var(--ra-brown);
+}
+
+.recruiter-applications .pending-button:hover:not(:disabled) {
+  background: #f2dfa0;
+}
+
+/* Messages de confirmation et d'erreur */
+
+.recruiter-applications .applications-error {
+  background: var(--ra-red);
+  color: #9d3939;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+.recruiter-applications .applications-success {
+  background: var(--ra-green);
+  color: #386641;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1100px) {
+  .recruiter-applications .applications-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recruiter-applications .application-card {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .recruiter-applications .applications-stats {
+    gap: 10px;
+  }
+
+  .recruiter-applications .application-stat {
+    padding: 15px;
+    min-height: 105px;
+  }
+
+  .recruiter-applications .applications-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recruiter-applications .applications-filters input,
+  .recruiter-applications .applications-filters select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .recruiter-applications .application-card {
+    padding: 15px;
+  }
+
+  .recruiter-applications .application-card button {
+    width: 100%;
+  }
+
+  .recruiter-applications .application-details {
+    padding: 18px;
+  }
+  /* Téléchargement du CV */
+
+.recruiter-applications .application-cv-download {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid var(--ra-border);
+  background: var(--ra-white);
+  border-radius: 12px;
+}
+
+.recruiter-applications .download-cv-button {
+  background: var(--ra-brown);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 9px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.recruiter-applications .download-cv-button:hover:not(:disabled) {
+  background: #62473b;
+}
+
+  .recruiter-applications .application-actions {
+    flex-direction: column;
+  }
+}

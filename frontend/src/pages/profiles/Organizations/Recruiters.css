@@ -1,0 +1,117 @@
+
+.organizations-page {
+  width: 100%;
+}
+
+.organizations-heading {
+  margin-bottom: 28px;
+}
+
+.organizations-heading > span {
+  color: #8d7b70;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.organizations-heading h1 {
+  color: #432f2e;
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.organizations-heading p {
+  color: #8d7b70;
+}
+
+.organizations-filters {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.organizations-filters input,
+.organizations-filters select {
+  padding: 13px 15px;
+  border: 1px solid #e5ded5;
+  border-radius: 10px;
+  background: #fffcf7;
+  color: #432f2e;
+}
+
+.organizations-filters input {
+  flex: 1;
+  min-width: 0;
+}
+
+.organizations-count {
+  color: #8d7b70;
+  margin-bottom: 18px;
+}
+
+.organizations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.organization-card {
+  padding: 22px;
+  background: #fffcf7;
+  border: 1px solid #e9e1d7;
+  border-radius: 15px;
+}
+
+.organization-logo {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #c4dae8;
+  color: #432f2e;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.organization-card h2 {
+  color: #432f2e;
+  font-size: 19px;
+  margin: 16px 0 6px;
+}
+
+.organization-domain,
+.organization-location {
+  color: #8d7b70;
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+.organization-description {
+  color: #665752;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 15px 0;
+}
+
+.organization-card a {
+  color: #432f2e;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.organization-card a:hover {
+  text-decoration: underline;
+}
+
+.organizations-empty {
+  padding: 30px;
+  text-align: center;
+  color: #8d7b70;
+}
+
+@media (max-width: 650px) {
+  .organizations-filters {
+    flex-direction: column;
+  }
+}

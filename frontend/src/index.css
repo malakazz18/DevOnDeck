@@ -1,0 +1,55 @@
+
+/* Importation des polices Google */
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* Réinitialisation des styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Couleurs et styles généraux */
+:root {
+  --paper: #f7f2e7;
+  --card: #fffdf7;
+  --line: rgba(67,47,46,.22);
+  --blue: #C4DAE8;
+  --butter: #FEEFB8;
+  --chocolate: #432F2E;
+}
+
+/* Style de la page */
+body {
+  font-family: "Manrope", sans-serif;
+  background-color: var(--paper);
+  color: var(--chocolate);
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* Styles des boutons et champs */
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+/* Liens */
+a {
+  text-decoration: none;
+}
+
+/* Images */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.signin-form h2, .signup-page h1, .signup-page h2 { font-family: "Bodoni Moda", Georgia, serif; }
+.notif-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.notif-item { width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 14px; text-align:left; font:inherit; color:var(--chocolate); background:var(--card); border:1px solid var(--line); border-radius:10px; cursor:pointer; transition:background .15s, border-color .15s, transform .15s; }
+.notif-item:hover:not(:disabled) { background:var(--butter); border-color:var(--chocolate); transform:translateY(-1px); }
+.notif-item:disabled { cursor:default; }
+.notif-body { display:grid; gap:2px; }
+.notif-date { flex-shrink:0; font-size:.78rem; opacity:.65; }

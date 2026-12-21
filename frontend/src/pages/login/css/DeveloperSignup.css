@@ -1,0 +1,153 @@
+
+/* ================================
+   DEVONDECK - DEVELOPER THEME
+================================ */
+
+.developer-page .signup-left {
+  background: #C4DAE8;
+}
+
+.developer-page .welcome-tag {
+  background: #FEEFB8;
+  color: #432F2E;
+}
+
+.developer-page .left-decoration span {
+  background: var(--card);
+  border-color: rgba(67, 47, 46, 0.12);
+}
+
+.developer-signup {
+  border-top: 4px solid #C4DAE8;
+}
+
+.developer-signup .form-tag {
+  color: #432F2E;
+}
+
+.developer-signup .role-card.active {
+  background: #f7f2e7;
+  border-color: #C4DAE8;
+  box-shadow: 0 4px 12px rgba(196, 218, 232, 0.15);
+}
+
+/* Description des compétences */
+
+.skills-description {
+  color: #7d6b64;
+  font-size: 13px;
+  margin-top: -8px;
+  margin-bottom: 12px;
+}
+
+/* Conteneur des compétences */
+
+.skills-checkbox-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+/* Chaque compétence */
+
+.skill-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+/* Checkbox */
+
+.skill-checkbox input {
+  width: 16px;
+  height: 16px;
+  accent-color: #432F2E;
+  cursor: pointer;
+}
+
+/* Compétence sélectionnée */
+
+.skill-checkbox.selected {
+  background: #f7f2e7;
+  border-color: #C4DAE8;
+  color: #432F2E;
+}
+
+/* Liste des compétences sélectionnées */
+
+.selected-skills {
+  margin-top: 15px;
+  font-size: 13px;
+  color: #7d6b64;
+}
+
+.selected-skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Petit badge */
+
+.selected-skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  background: #f7f2e7;
+  color: #432F2E;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.selected-skill-tag button {
+  border: none;
+  background: transparent;
+  color: #432F2E;
+  font-size: 17px;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .skills-checkbox-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.developer-signup .section-title {
+  border-bottom-color: #C4DAE8;
+}
+
+.developer-signup .form-group input:focus,
+.developer-signup .form-group textarea:focus {
+  border-color: #C4DAE8;
+  box-shadow: 0 0 0 3px rgba(196, 218, 232, 0.15);
+}
+
+.developer-signup .form-group .PhoneInput:focus-within {
+  border-color: #C4DAE8;
+}
+
+.developer-signup .signup-button {
+  background: #432F2E;
+}
+.developer-signup .signup-button:hover {
+  background: #432F2E;
+}

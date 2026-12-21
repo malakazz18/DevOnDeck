@@ -1,0 +1,232 @@
+
+.create-offer-page {
+  --brown: #432F2E;
+  --muted: #8D7B70;
+  --green: #B8D9C5;
+  --cream: #FFFEFC;
+  --yellow: #FEEFB8;
+  --line: #E9DED7;
+
+  width: 100%;
+  min-height: 100%;
+  padding: 12px 0 40px;
+  color: var(--brown);
+  font-family: "Manrope", "Segoe UI", sans-serif;
+}
+
+/* Main card */
+
+.create-offer-card {
+  width: 100%;
+  max-width: 950px;
+  margin: 0 auto;
+  padding: 38px 42px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(67, 47, 46, 0.06);
+}
+
+/* Header */
+
+.create-offer-header {
+  position: relative;
+  margin-bottom: 32px;
+  padding: 8px 0 27px;
+  border-bottom: 1px solid var(--line);
+}
+
+.create-offer-header::before {
+  content: "RECRUITER SPACE  /  NEW OPPORTUNITY";
+  display: inline-block;
+  margin-bottom: 17px;
+  padding: 8px 13px;
+  background: #EAF3EC;
+  border-radius: 30px;
+  color: #557B61;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.create-offer-header h1 {
+  margin: 0 0 10px;
+  color: var(--brown);
+  font-family: "Bodoni Moda", Georgia, serif;
+  font-size: clamp(30px, 4vw, 43px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+.create-offer-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Form layout */
+
+.create-offer-card form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 9px;
+}
+
+.form-group:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  color: var(--brown);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  min-height: 49px;
+  padding: 13px 15px;
+  border: 1px solid #E6DDD6;
+  border-radius: 9px;
+  outline: none;
+  background: #FFFEFC;
+  color: var(--brown);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.form-group textarea {
+  min-height: 155px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #B6A9A1;
+}
+
+.form-group input:hover,
+.form-group textarea:hover,
+.form-group select:hover {
+  border-color: #C5D8C9;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: #83AE91;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(131, 174, 145, 0.13);
+}
+
+.form-group small {
+  color: #9B8B82;
+  font-size: 11px;
+}
+
+/* Feedback messages */
+
+.success-message,
+.error-message {
+  margin: 0 0 22px;
+  padding: 14px 17px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.success-message {
+  border: 1px solid #C8E2CF;
+  background: #EDF6EF;
+  color: #376A47;
+}
+
+.error-message {
+  border: 1px solid #F0D1CC;
+  background: #FFF0ED;
+  color: #A33D32;
+}
+
+/* Publish button */
+
+.publish-offer-btn {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-width: 220px;
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 0 25px;
+  border: none;
+  border-radius: 9px;
+  background: var(--brown);
+  color: white;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.publish-offer-btn::after {
+  content: "  →";
+  font-size: 17px;
+}
+
+.publish-offer-btn:hover {
+  transform: translateY(-2px);
+  background: #604541;
+  box-shadow: 0 8px 20px rgba(67, 47, 46, 0.16);
+}
+
+.publish-offer-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+  .create-offer-page {
+    padding-top: 5px;
+  }
+
+  .create-offer-card {
+    padding: 26px 20px;
+    border-radius: 13px;
+  }
+
+  .create-offer-card form {
+    grid-template-columns: 1fr;
+    gap: 19px;
+  }
+
+  .form-group:nth-child(3) {
+    grid-column: auto;
+  }
+
+  .publish-offer-btn {
+    grid-column: auto;
+    width: 100%;
+  }
+
+  .create-offer-header h1 {
+    font-size: 32px;
+  }
+}
