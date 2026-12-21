@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 import PhotosUI
+import PDFKit
 import UniformTypeIdentifiers
 
 @main
@@ -20,6 +21,29 @@ import UniformTypeIdentifiers
         return
       }
       switch call.method {
+      case "renderCvPage":
+        guard let args = call.arguments as? [String: Any],
+              let data = args["bytes"] as? FlutterStandardTypedData,
+              let index = args["index"] as? Int else {
+          reply(FlutterError(code: "pdf", message: "Missing PDF page.", details: nil))
+          return
+        }
+        let maxSide = 2048 / UIScreen.main.scale
+        DispatchQueue.global(qos: .userInitiated).async {
+          guard let document = PDFDocument(data: data.data), !document.isLocked,
+                let page = document.page(at: index),
+                let png = page.thumbnail(of: CGSize(width: maxSide, height: maxSide),
+                                         for: .cropBox).pngData() else {
+            DispatchQueue.main.async {
+              reply(FlutterError(code: "pdf", message: "Cannot render this page.", details: nil))
+            }
+            return
+          }
+          let count = document.pageCount
+          DispatchQueue.main.async {
+            reply(["image": FlutterStandardTypedData(bytes: png), "count": count])
+          }
+        }
       case "pdf":
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.pdf], asCopy: true)
         picker.delegate = self

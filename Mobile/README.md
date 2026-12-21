@@ -20,7 +20,7 @@ If Flutter is missing from your Windows PATH, set it for this PowerShell session
 $env:Path = "$HOME\develop\flutter_windows_3.47.7-stable\flutter\bin;$env:Path"
 ```
 
-Sign in with an existing developer account. Development data belongs to the database on the backend machine. No account credentials are embedded in the app.
+The app opens on Sign Up for developers and recruiters. Registration does not start a session. Development data belongs to the database on the backend machine. No account credentials are embedded in the app.
 
 ## Server address
 
@@ -45,11 +45,11 @@ Android allows local HTTP in debug builds only. Use HTTPS for a deployed server.
 - **Inbox** shows recruiters and conversation previews. An open inbox or conversation refreshes every four seconds while active. Messages are limited to 2,000 characters.
 - **My CV** accepts a PDF up to 5 MB. Uploading replaces the stored PDF immediately. Text extraction suggests missing profile fields from English or French headings. Review the draft before saving. Image-only PDFs need a text layer. Edit the structured CV separately to maintain work, education, project and certificate entries.
 - **Profile** supports creation, editing, a square photo, up to five featured languages, other skills and work experience. Deleting a profile requires confirmation.
-- **Sign out** closes the Spring session. Login state is kept in memory only.
+- **Sign out** closes the Spring session. The session is kept in memory only.
 
 ## Team integration
 
-The standalone sign-in screen is in `lib/main.dart`. A shared router can mount `DeveloperWorkspace(api: api, user: user, onSignOut: logout)` with the same authenticated `Api` instance. The parent owns logout, expiration and disposal. The app uses the Spring session cookie and requests a CSRF token before writes.
+After authentication, pass the developer session to `DevOnDeck(session: (api: api, user: user))` for built-in logout and session expiry handling. Alternatively, a shared router can mount `DeveloperWorkspace(api: api, user: user, onSignOut: logout)` with the same authenticated `Api` instance. The parent owns logout, expiration and disposal. The app uses the Spring session cookie and requests a CSRF token before writes.
 
 The Android and iOS file pickers use the `devondeck/documents` platform channel. Neither picker needs broad storage access.
 

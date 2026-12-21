@@ -1,0 +1,199 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgb(47 31 30 / 52%);
+    backdrop-filter: blur(3px);
+}
+
+.popup {
+    --inset: 28px;
+    width: min(100%, 640px);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+    scroll-padding-bottom: 96px;
+    padding: 22px var(--inset) 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 18px 60px rgb(47 31 30 / 24%);
+}
+
+.entete {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.surtitre,
+.infos dt,
+.etiquette {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.entete h3 {
+    grid-area: 2 / 1 / 3 / -1;
+    font: 400 clamp(26px, 4vw, 32px)/1.16 var(--serif);
+    letter-spacing: -.035em;
+}
+
+.badge {
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.EN_ATTENTE { background: var(--butter); }
+.EN_COURS { background: var(--blue); }
+.RESOLUE { background: var(--sage); }
+
+.infos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-block: 20px;
+}
+
+.infos dd {
+    margin-top: 3px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.message {
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: var(--paper);
+}
+
+.message p {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+}
+
+.reponse {
+    display: grid;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.reponse textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+}
+
+.formGroup {
+    display: grid;
+    gap: 8px;
+    margin-block: 20px 24px;
+}
+
+.formGroup label {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.formGroup select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.buttons {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-inline: calc(-1 * var(--inset));
+    padding: 16px var(--inset) calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--card);
+    border-top: 1px solid var(--rule);
+}
+
+.submitButton,
+.resetButton {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .16s;
+}
+
+.submitButton {
+    background: var(--chocolate);
+    color: var(--butter);
+}
+
+.submitButton:hover { background: #2e1e1d; }
+
+.resetButton {
+    background: transparent;
+    color: var(--chocolate);
+}
+
+.resetButton:hover { background: var(--butter); }
+
+@media (max-width: 600px) {
+    .overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .popup {
+        --inset: 18px;
+        max-height: 94vh;
+        max-height: 94dvh;
+        padding-top: 16px;
+        border-radius: 18px 18px 0 0;
+    }
+
+    .infos { gap: 12px; }
+    .infos > div:nth-child(-n+2) { grid-column: 1 / -1; }
+    .submitButton { flex: 1; }
+    .submitButton, .resetButton { padding-inline: 14px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .popup { animation: monter .18s ease-out; }
+}
+
+@keyframes monter {
+    from { transform: translateY(12px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .submitButton, .resetButton { transition: none; }
+}

@@ -1,0 +1,111 @@
+.page { width: 100%; max-width: 1100px; color: var(--chocolate, #432F2E); }
+
+.tete {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.surtitre, .etiquette {
+    display: block;
+    color: #8d7b70;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.titre {
+    margin: 6px 0 8px;
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+    overflow-wrap: anywhere;
+}
+.titre em { font-weight: 400; }
+
+.sous { margin: 0; max-width: 520px; color: #8d7b70; font-size: 13px; line-height: 1.6; }
+
+.page .modifier {
+    flex: none;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid #432F2E;
+    border-radius: 8px;
+    background: #432F2E;
+    color: #FEEFB8;
+    font: 800 13px/1 "Manrope", sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.page .modifier:hover { background: #2e1e1d; }
+
+.erreur, .succes { margin: 0 0 16px; padding: 11px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.erreur { background: #fdecea; color: #b3261e; }
+.succes { background: #e6f0d5; color: #54682e; }
+
+/* Cartes de couleur, comme l'aperçu de l'organisation */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 104px;
+    padding: 16px;
+    background: var(--card, #fffdf7);
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 12px;
+}
+.stat span { color: #6b5a52; font-size: 11px; font-weight: 700; }
+.stat strong { font-family: "Bodoni Moda", Georgia, serif; font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
+.stat a { color: inherit; font-size: 14px; text-decoration: underline; }
+.bleu { background: #C4DAE8; border-color: transparent; }
+.beurre { background: #FEEFB8; border-color: transparent; }
+
+.grille { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.carte {
+    padding: 22px;
+    background: var(--card, #fffdf7);
+    border: 1px solid var(--line, rgba(67, 47, 46, 0.22));
+    border-radius: 12px;
+}
+.carte h2 { margin: 6px 0 14px; font-family: "Bodoni Moda", Georgia, serif; font-size: 22px; letter-spacing: -0.02em; }
+.description { margin: 0; color: #665752; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+
+.infos { display: grid; gap: 14px; margin: 0; }
+.infos dt { margin-bottom: 3px; color: #8d7b70; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.infos dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grille { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .tete { flex-direction: column; align-items: stretch; }
+    .page .modifier { width: 100%; min-height: 46px; font-size: 14px; }
+    .stats { gap: 10px; }
+}
+
+/* Design C: settings list */
+.entete { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.logo {
+    display: grid; place-items: center; flex: none; width: 64px; height: 64px;
+    border-radius: 16px; background: #432F2E; color: #FEEFB8; font-size: 30px; font-weight: 700;
+}
+.nom { flex: 1; margin: 0; font-family: "Bodoni Moda", Georgia, serif; font-size: 36px; }
+.liste { margin: 0; padding: 8px 28px; background: var(--card, #fffdf7); border-radius: 14px; }
+.ligne { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid #e8e0d2; }
+.ligne:last-child { border-bottom: 0; }
+.ligne dt { color: #6b5a55; }
+.ligne dd { margin: 0; font-weight: 700; white-space: pre-line; overflow-wrap: anywhere; }
+.vide { color: #6b5a55; font-weight: 400; }
+
+@media (max-width: 600px) {
+    .entete { flex-wrap: wrap; }
+    .ligne { grid-template-columns: 1fr; gap: 4px; }
+}

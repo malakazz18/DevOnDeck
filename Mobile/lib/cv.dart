@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'documents.dart';
@@ -40,10 +41,10 @@ class _CvState extends State<CvScreen> {
         final file = await pickDocument('pdf');
         if (file == null || !mounted) return;
         final bytes = file['bytes'] as Uint8List;
-        if (bytes.length > 5 * 1024 * 1024 ||
+        if (bytes.length > cvLimitBytes ||
             bytes.length < 5 ||
             String.fromCharCodes(bytes.take(5)) != '%PDF-') {
-          throw const ApiError('Choose a valid PDF up to 5 MB.');
+          throw const ApiError('Choose a valid PDF up to $cvLimitMb MB.');
         }
         await widget.api.request(
           '/workspace/cv/file',
@@ -97,15 +98,30 @@ class _CvState extends State<CvScreen> {
             style: titleStyle.copyWith(fontSize: 20),
           ),
           const Text(
-            'PDF up to 5 MB. Review suggested profile updates after upload.',
+            'PDF up to $cvLimitMb MB. Review suggested profile updates after upload.',
           ),
           gap,
-          FilledButton.icon(
-            onPressed: busy
-                ? null
-                : () => importPdf(upload: true, refresh: refresh),
-            icon: const Icon(Icons.upload_file),
-            label: Text(name.isEmpty ? 'Upload PDF' : 'Replace PDF'),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (name.isNotEmpty)
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () => open(context, _CvPreview(widget.api, name)),
+                  icon: const Icon(Icons.visibility_outlined),
+                  label: const Text('Preview PDF'),
+                ),
+              OutlinedButton.icon(
+                onPressed: busy
+                    ? null
+                    : () => importPdf(upload: true, refresh: refresh),
+                icon: const Icon(Icons.upload_file),
+                label: Text(name.isEmpty ? 'Upload PDF' : 'Replace PDF'),
+              ),
+            ],
           ),
           if (name.isNotEmpty)
             TextButton(
@@ -170,6 +186,127 @@ class _CvState extends State<CvScreen> {
       ],
     );
   });
+}
+
+class _CvPreview extends StatefulWidget {
+  final Api api;
+  final String name;
+  const _CvPreview(this.api, this.name);
+
+  @override
+  State<_CvPreview> createState() => _CvPreviewState();
+}
+
+class _CvPreviewState extends State<_CvPreview> {
+  Uint8List? pdf;
+  ui.Image? image;
+  int index = 0, count = 0;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    loadPage(0);
+  }
+
+  @override
+  void dispose() {
+    image?.dispose();
+    super.dispose();
+  }
+
+  Future<void> loadPage(int next) async {
+    setState(() {
+      index = next;
+      image?.dispose();
+      image = null;
+      error = null;
+    });
+    try {
+      pdf ??=
+          await widget.api.request('/workspace/cv/file', rawBytes: true)
+              as Uint8List;
+      if (!mounted) return;
+      final page = await renderCvPage(pdf!, index);
+      if (!mounted) return;
+      final decoded = await decodeImageFromList(page.image);
+      if (!mounted) {
+        decoded.dispose();
+        return;
+      }
+      setState(() {
+        image = decoded;
+        count = page.count;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => error = e is ApiError
+              ? e.message
+              : 'Unable to display this page.',
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.name, overflow: TextOverflow.ellipsis)),
+    body: SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: error != null
+                  ? Padding(
+                      padding: pad,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(error!, textAlign: TextAlign.center),
+                          gap,
+                          OutlinedButton(
+                            onPressed: () => loadPage(index),
+                            child: const Text('Try again'),
+                          ),
+                        ],
+                      ),
+                    )
+                  : image == null
+                  ? const CircularProgressIndicator()
+                  : InteractiveViewer(
+                      key: ValueKey(index),
+                      maxScale: 5,
+                      child: RawImage(image: image, fit: BoxFit.contain),
+                    ),
+            ),
+          ),
+          if (count > 0)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  tooltip: 'Previous page',
+                  onPressed: index > 0 && (image != null || error != null)
+                      ? () => loadPage(index - 1)
+                      : null,
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Text('Page ${index + 1} of $count'),
+                IconButton(
+                  tooltip: 'Next page',
+                  onPressed:
+                      index + 1 < count && (image != null || error != null)
+                      ? () => loadPage(index + 1)
+                      : null,
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class CvEditor extends StatefulWidget {
