@@ -30,9 +30,12 @@ public class MessageController {
     }
     private List<String> contactRoles(User user) {
         return switch (user.getRole()) {
-            case "DEVELOPER" -> List.of("DEVELOPER", "RECRUITER", "ADMIN");
-            case "RECRUITER" -> List.of("DEVELOPER", "ADMIN");
-            default -> throw new ResponseStatusException(FORBIDDEN);
+            case "DEVELOPER" ->
+                    List.of("DEVELOPER", "RECRUITER");
+            case "RECRUITER" ->
+                    List.of("DEVELOPER");
+            default ->
+                    throw new ResponseStatusException(FORBIDDEN);
         };
     }
     private User peer(User me, long id) {
