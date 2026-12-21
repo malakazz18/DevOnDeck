@@ -116,7 +116,7 @@ function Signup() {
             setError("Password must contain at least one number.");
             return;
           }
-        if (!/[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\/~`;']/.test(password))
+        if (!/[!@#$%^&*(),.?":{}|<>_\-+=[\]\\/~`;']/.test(password))
           {
             setError("Password must contain at least one special character.");
             return;
@@ -170,7 +170,7 @@ function Signup() {
             setError("Password must contain at least one number.");
             return;
           }
-        if (!/[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\/~`;']/.test(password))
+        if (!/[!@#$%^&*(),.?":{}|<>_\-+=[\]\\/~`;']/.test(password))
           {
             setError("Password must contain at least one special character.");
             return;

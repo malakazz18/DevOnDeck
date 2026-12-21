@@ -110,7 +110,6 @@ export function Dashboard({ role, children }) {
     catch (err) { setError(err.message); }
   }
   if (developer) return <DeveloperHome user={user} logout={logout} sessionError={error} />;
-  const applications = [];
   const home = "/recruiter-dashboard";
   const links = [["", "Overview"], ["/offers", "My offers"], ["/create", "Create offer"],
     ["/applications", "Applications"], ["/developers", "Talent search"], ["/messages", "Messages"], ["/notifications", "Notifications"],
@@ -187,6 +186,7 @@ function DeveloperHome({ user, logout, sessionError }) {
     || location.state?.section || "Overview";
 
   const [activity] = useResource("/workspace", false, 15000);
+  const [applications] = useResource(page === "Overview" ? "/applications/mine" : null, false, 15000);
 
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -221,7 +221,6 @@ function DeveloperHome({ user, logout, sessionError }) {
     setEditing(true);
   }
   const skills = p ? allSkills(p) : [];
-  const applications = [];
   const completed = [p?.biography, skills.length, p?.education, p?.portfolio, p?.experience || p?.workExperience].filter(Boolean).length;
   return <DeveloperWorkspace user={user} photo={p?.photo} page={page} go={go} edit={edit} logout={logout}>
     {sessionError && <p role="alert">{sessionError}</p>}

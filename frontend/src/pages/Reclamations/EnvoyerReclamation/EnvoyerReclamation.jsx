@@ -1,6 +1,5 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { createReclamation } from "../../../services/reclamationApi.js";
 import styles from "./EnvoyerReclamation.module.css";
 

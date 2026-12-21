@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { apiRoot, sessionRequest } from "../../services/profileApi";
 import { extractSuggestions } from "./cvSuggestions";
+import { cvLimitBytes, cvLimitMb } from "./cvRules";
 
 const sections = [
   { category: "work", label: "Work experience", item: "position", title: "Job title", org: "Employer" },
@@ -26,7 +27,10 @@ export default function DeveloperCv({ saved, onReview }) {
     try {
       const response = await sessionRequest("/workspace/cv/text");
       if (response.status === 401) { window.location.replace("/signin"); return; }
-      if (!response.ok) throw new Error("Text extraction failed. Try an unlocked PDF with selectable text.");
+      if (!response.ok) {
+        setMessage("Text extraction failed. Try an unlocked PDF with selectable text.");
+        return;
+      }
       const text = await response.text();
       const fields = extractSuggestions(text);
       if (Object.keys(fields).length) {
@@ -53,8 +57,8 @@ export default function DeveloperCv({ saved, onReview }) {
   async function submit(event, upload) {
     event.preventDefault();
     const form = event.currentTarget;
-    if (upload && (!file || file.size > 5 * 1024 * 1024)) {
-      setMessage("Choose a PDF up to 5 MB."); return;
+    if (upload && (!file || file.size > cvLimitBytes)) {
+      setMessage(`Choose a PDF up to ${cvLimitMb} MB.`); return;
     }
     setBusy(true); setMessage("");
     try {
@@ -65,7 +69,12 @@ export default function DeveloperCv({ saved, onReview }) {
       if (upload) body.append("file", file);
       const response = await sessionRequest(upload ? "/workspace/cv/file" : "/workspace/cv", "PUT", body);
       if (response.status === 401) { window.location.replace("/signin"); return; }
-      if (!response.ok) throw new Error(upload ? "Could not import the file. Choose a valid PDF up to 5 MB." : "Could not save your CV. Try again.");
+      if (!response.ok) {
+        setMessage(upload
+          ? `Could not import the file. Choose a valid PDF up to ${cvLimitMb} MB.`
+          : "Could not save your CV. Try again.");
+        return;
+      }
       const result = await response.json();
       if (upload) {
         setFilename(result.filename); setFile(null); form.reset();
@@ -102,7 +111,7 @@ export default function DeveloperCv({ saved, onReview }) {
     <form className="profile-form" onSubmit={event => submit(event, true)}>
       <h2>Import a CV</h2>
       {filename && <p>Saved file · <a href={apiRoot + "/workspace/cv/file"}>{filename}</a></p>}
-      <label>PDF document (up to 5 MB)<input required type="file" accept=".pdf,application/pdf" onChange={event => setFile(event.target.files[0])}/></label>
+      <label>PDF document (up to {cvLimitMb} MB)<input required type="file" accept=".pdf,application/pdf" onChange={event => setFile(event.target.files[0])}/></label>
       <button className="btn btn-outline" disabled={busy || !file}>{filename ? "Replace PDF" : "Import PDF"}</button>
     </form>
     {message && <p role="status">{message}</p>}

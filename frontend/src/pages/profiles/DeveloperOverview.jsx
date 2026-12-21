@@ -10,7 +10,8 @@ export default function DeveloperOverview({ user, today, skills, score, edit, go
   const { listings, error, warning, explanation } = useJobMatches(skills);
   const jobs = listings?.filter(job => job.percent > 0);
   const stats = [["Profile views", activity.profileViews], ["Matching jobs", jobs?.length ?? "—"],
-    ["Applications", applications.data?.length ?? "—"], ["Interviews", activity.entries.filter(a => a.kind === "INTERVIEW").length]];
+    ["Applications", applications.data?.length ?? "—"],
+    ["Accepted", applications.data?.filter(item => item.status === "ACCEPTED").length ?? "—"]];
   return <div className="overview" data-section={page}>
     <header className="dash-head">
       <div><p className="auth-kicker">{today}</p><h1>Hello, <em>{user.firstName || "developer"}.</em></h1>
@@ -51,6 +52,7 @@ export default function DeveloperOverview({ user, today, skills, score, edit, go
           <div className="card-head"><div><span className="card-kicker">Tracking</span><h2>My applications</h2></div>
             <button className="text-link" onClick={() => go("My applications")}>View all →</button></div>
           {applications.error && <p role="alert">{applications.error}</p>}
+          {!applications.data && !applications.error && <p role="status">Loading applications…</p>}
           {applications.data?.length === 0 && <p className="activity-empty">No applications yet.</p>}
           {applications.data?.slice(0, 3).map(item =>
             <article className="activity-row" key={item.id}>

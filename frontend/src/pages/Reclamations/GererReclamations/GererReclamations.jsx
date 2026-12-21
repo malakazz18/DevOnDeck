@@ -18,18 +18,24 @@ function GererReclamations() {
   const [statsErreur, setStatsErreur] = useState("");
   const [message, setMessage] = useState("");
 
-  async function chargerStats() {
-    try {
-      setStatsErreur("");
-      setStats(await getAdminDashboardStats());
-    } catch (e) {
-      setStatsErreur(e.message);
-    }
+  function chargerStats(isActive = () => true) {
+    return getAdminDashboardStats()
+      .then(data => {
+        if (isActive()) {
+          setStats(data);
+          setStatsErreur("");
+        }
+      })
+      .catch(e => { if (isActive()) setStatsErreur(e.message); });
   }
 
   useEffect(() => {
-    getReclamations().then(setReclamations).catch((e) => setErreur(e.message));
-    chargerStats();
+    let active = true;
+    getReclamations()
+      .then(data => { if (active) setReclamations(data); })
+      .catch(e => { if (active) setErreur(e.message); });
+    chargerStats(() => active);
+    return () => { active = false; };
   }, []);
 
   async function enregistrerStatut(nouveauStatut) {
@@ -98,7 +104,7 @@ function GererReclamations() {
         <section className={styles.statsSection} aria-label="Site statistics">
           <div className={styles.statsHeading}>
             <div><h2>Site statistics</h2><p>Current totals from the shared database</p></div>
-            <button type="button" onClick={chargerStats}>Refresh</button>
+            <button type="button" onClick={() => chargerStats()}>Refresh</button>
           </div>
           {statsErreur && <p className={styles.erreur} role="alert">{statsErreur}</p>}
           {!stats && !statsErreur && <p role="status">Loading statistics…</p>}

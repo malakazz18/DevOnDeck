@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import useVerrouillageDefilement from "../../../hooks/useVerrouillageDefilement.js";
 import { sessionRequest } from "../../../services/profileApi";
+import { cvLimitBytes, cvLimitMb, hasSavedCv } from "../../profiles/cvRules";
 import styles from "./FormulairePostuler.module.css";
 
 function uploadError(status) {
-  if (status === 413) return "This PDF is larger than 10 MB.";
+  if (status === 413) return `This PDF is larger than ${cvLimitMb} MB.`;
   if (status === 400 || status === 415) return "This file is not a valid PDF. Export it again as a PDF and retry.";
   if (status === 403) return "Your session has expired. Reload the page and sign in again.";
   return "The server could not save your CV (error " + status + "). Please try again.";
@@ -16,7 +17,6 @@ const taille = (octets) => (octets / 1024 / 1024 >= 1
 function FormulairePostuler(props) {
   const [lettre, setLettre] = useState("");
   const [erreur, setErreur] = useState("");
-  const [sending, setSending] = useState(false);
 
   // CV déjà enregistré (null = pas encore connu)
   const [cv, setCv] = useState(null);
@@ -29,20 +29,15 @@ function FormulairePostuler(props) {
 
   // Au chargement du popup : le développeur a-t-il déjà un CV ?
   useEffect(() => {
+    let active = true;
     sessionRequest("/workspace/cv")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        if (data) {
-          setCv({
-            filename: data.filename,
-            hasSummary: Boolean((data.fields?.summary || "").trim()),
-          });
-        }
-      })
-      .catch(() => {}); // si ça échoue, le serveur vérifiera au moment d'envoyer
+      .then(response => response.ok ? response.json() : undefined)
+      .then(data => { if (active) setCv(data); })
+      .catch(() => { if (active) setCv(undefined); });
+    return () => { active = false; };
   }, []);
 
-  const aDejaUnCv = Boolean(cv && (cv.filename || cv.hasSummary));
+  const aDejaUnCv = hasSavedCv(cv);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -59,8 +54,8 @@ function FormulairePostuler(props) {
         setErreurCv("Choose a PDF file.");
         return;
       }
-      if (fichier.size > 10 * 1024 * 1024) {
-        setErreurCv("The PDF must be  10 MB or smaller.");
+      if (fichier.size > cvLimitBytes) {
+        setErreurCv(`The PDF must be ${cvLimitMb} MB or smaller.`);
         return;
       }
     }
@@ -125,7 +120,7 @@ function FormulairePostuler(props) {
             rows="7"
             className={erreur ? styles.inputError : ""}
             value={lettre}
-            disabled={sending}
+            disabled={envoi}
             onChange={(e) => { setLettre(e.target.value); setErreur(""); }}
             placeholder="Introduce yourself in a few lines"
           />
@@ -137,8 +132,9 @@ function FormulairePostuler(props) {
 
   <p className={styles.cvStatut}>
     {cv === null && "Checking your saved CV…"}
+    {cv === undefined && "Unable to check your saved CV. It will be checked when you apply."}
     {cv && cv.filename && <>On file: <strong>{cv.filename}</strong>. It will be sent with your application.</>}
-    {cv && !cv.filename && cv.hasSummary && "No PDF yet: the summary saved in “My CV” will be sent."}
+    {cv && !cv.filename && aDejaUnCv && "Your saved CV details will be sent with this application."}
     {cv && !aDejaUnCv && "You have no CV yet. Attach a PDF to apply."}
   </p>
 
@@ -152,7 +148,7 @@ function FormulairePostuler(props) {
     />
     <span className={styles.depotBouton}>{fichier ? "Change file" : "Choose a PDF"}</span>
     <span className={styles.depotNom}>
-      {fichier ? <><strong>{fichier.name}</strong> · {taille(fichier.size)}</> : "PDF only, up to 10 MB"}
+      {fichier ? <><strong>{fichier.name}</strong> · {taille(fichier.size)}</> : `PDF only, up to ${cvLimitMb} MB`}
     </span>
   </label>
 
