@@ -140,21 +140,21 @@ class _VisitorScreenState extends State<VisitorScreen> {
     });
 
     try {
-      final result = await widget.api.list('/offers');
+      final result = await publicJobs(widget.api);
 
       if (!mounted) return;
 
       setState(() {
-        jobs = result
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
+        jobs = result.items;
+        jobsError = result.partial ? 'Some offers are unavailable.' : '';
         loadingJobs = false;
       });
     } catch (e) {
       if (!mounted) return;
 
       setState(() {
-        jobsError = 'Impossible de charger les offres.';
+        jobs = [];
+        jobsError = 'Could not load job offers.';
         loadingJobs = false;
       });
     }
@@ -810,6 +810,8 @@ class _VisitorScreenState extends State<VisitorScreen> {
             onChanged: (value) => setState(() => jobSearch = value),
           ),
           const SizedBox(height: 15),
+          if (!loadingJobs && jobsError.isNotEmpty && jobs.isNotEmpty)
+            TextButton(onPressed: loadJobs, child: Text('$jobsError Retry')),
           if (loadingJobs)
             const Center(
               child: Padding(
@@ -817,7 +819,7 @@ class _VisitorScreenState extends State<VisitorScreen> {
                 child: CircularProgressIndicator(color: brown),
               ),
             )
-          else if (jobsError.isNotEmpty)
+          else if (jobsError.isNotEmpty && jobs.isEmpty)
             _errorWidget(jobsError, loadJobs)
           else if (filteredJobs.isEmpty)
             _emptyWidget(
@@ -1200,7 +1202,7 @@ class _VisitorScreenState extends State<VisitorScreen> {
                                   context,
                                   widget.api,
                                   job,
-                                  isOffer: true,
+                                  isOffer: job['source'] != 'job',
                                 );
                               } else {
                                 if (widget.onApply != null) {

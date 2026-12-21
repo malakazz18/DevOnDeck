@@ -6,6 +6,9 @@ import 'client_web.dart' if (dart.library.io) 'client_io.dart';
 
 typedef Json = Map<String, dynamic>;
 
+const cvLimitMb = 10;
+const cvLimitBytes = cvLimitMb * 1024 * 1024;
+
 class ApiError implements Exception {
   final String message;
   final int? status;
@@ -68,7 +71,7 @@ class ApiError implements Exception {
         'An account with these details already exists.',
       409 => 'This change conflicts with existing data. Refresh and try again.',
       413 when path.startsWith('/workspace/cv') =>
-        'Choose a PDF smaller than 5 MB.',
+        'Choose a PDF up to $cvLimitMb MB.',
       413 => 'The upload is too large.',
       422 when path.startsWith('/workspace/cv') =>
         'Cannot read this PDF. Try a text-based, unlocked file.',

@@ -243,7 +243,7 @@ class _WorkspaceState extends State<DeveloperWorkspace> {
       final job = widget.pendingApplication;
       if (!mounted || job == null) return;
       widget.onPendingApplicationHandled?.call();
-      applyForJob(context, widget.api, job, isOffer: true);
+      applyForJob(context, widget.api, job, isOffer: job['source'] != 'job');
     });
   }
 
@@ -326,9 +326,9 @@ class Overview extends StatelessWidget {
     super.key,
   });
 
-  Future<int?> _applicationCount() async {
+  Future<List<Json>?> _applications() async {
     try {
-      return (await api.list('/applications/mine')).length;
+      return await api.list('/applications/mine');
     } on ApiError {
       return null;
     }
@@ -342,7 +342,7 @@ class Overview extends StatelessWidget {
           api.profile(),
           api.request('/workspace'),
           api.list('/messages/contacts'),
-          _applicationCount(),
+          _applications(),
         ]);
         return (data: data, matches: loadJobMatches(api, data[0] as Json?));
       },
@@ -350,7 +350,7 @@ class Overview extends StatelessWidget {
         final data = result.data;
         final p = data[0] as Json?;
         final stats = data[1] as Json;
-        final applicationCount = data[3] as int?;
+        final applications = data[3] as List<Json>?;
         final activity = (stats['entries'] as List).cast<Json>();
 
         Widget activityTile(Json item) {
@@ -529,12 +529,11 @@ class Overview extends StatelessWidget {
                       for (final item in {
                         'Profile views': stats['profileViews'],
                         'Matching jobs': matches.data?.jobs.length ?? '—',
-                        'Applications': applicationCount ?? '—',
-                        'Interviews': activity
-                            .where(
-                              (a) => a['kind'] == 'INTERVIEW',
-                            )
-                            .length,
+                        'Applications': applications?.length ?? '—',
+                        'Accepted': applications
+                                ?.where((a) => a['status'] == 'ACCEPTED')
+                                .length ??
+                            '—',
                       }.entries)
                         FractionallySizedBox(
                           widthFactor: .48,

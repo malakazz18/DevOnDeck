@@ -73,9 +73,7 @@ List<JobMatch> rankJobs({
   final matches = <JobMatch>[];
   final listings = <({Json listing, bool isOffer})>[
     for (final offer in offers)
-      if (offer['status'] == 'PUBLISHED' &&
-          (str(offer['deadline']).isEmpty ||
-              str(offer['deadline']).compareTo(date) >= 0))
+      if (isOpenOffer(offer, date))
         (listing: offer, isOffer: true),
     for (final job in jobs) (listing: job, isOffer: false),
   ];
@@ -115,14 +113,6 @@ List<JobMatch> rankJobs({
 Future<MatchReport?> loadJobMatches(Api api, Json? profile) async {
   final warnings = <String>[];
 
-  Future<List<Json>?> listings(String path) async {
-    try {
-      return await api.list(path);
-    } on ApiError {
-      return null;
-    }
-  }
-
   Future<String> readCv() async {
     final Json cv;
     try {
@@ -146,8 +136,8 @@ Future<MatchReport?> loadJobMatches(Api api, Json? profile) async {
   }
 
   final (offers, jobs, cv) = await (
-    listings('/offers'),
-    listings('/jobs'),
+    loadListings(api, '/offers'),
+    loadListings(api, '/jobs'),
     readCv(),
   ).wait;
   if (offers == null && jobs == null) {

@@ -112,7 +112,7 @@ void main() {
                 .selectedIndex,
             2,
           );
-          expect(find.text('No applications received yet.'), findsOneWidget);
+          expect(find.text('Manage Applications'), findsOneWidget);
           await tap(tester, bell);
           await tap(tester, find.text('Application update'));
           expect(api.applicantCalls, 2);

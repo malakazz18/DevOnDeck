@@ -6,6 +6,40 @@ import 'api.dart';
 import 'documents.dart';
 import 'ui.dart';
 
+bool isOpenOffer(Json offer, String today) {
+  final deadline = str(offer['deadline']);
+  return offer['status'] == 'PUBLISHED' &&
+      (deadline.isEmpty || deadline.compareTo(today) >= 0);
+}
+
+Future<List<Json>?> loadListings(Api api, String path) async {
+  try {
+    return await api.list(path);
+  } on ApiError {
+    return null;
+  }
+}
+
+// Keep the source through sign-in because both tables can contain the same ID.
+Future<({List<Json> items, bool partial})> publicJobs(Api api, {DateTime? now}) async {
+  final (offers, jobs) = await (
+    loadListings(api, '/offers'),
+    loadListings(api, '/jobs'),
+  ).wait;
+  if (offers == null && jobs == null) {
+    throw const ApiError('Could not load jobs. Please try again.');
+  }
+  final date = (now ?? DateTime.now()).toIso8601String().split('T').first;
+  return (
+    items: <Json>[
+      for (final offer in offers ?? <Json>[])
+        if (isOpenOffer(offer, date)) {...offer, 'source': 'offer'},
+      for (final job in jobs ?? <Json>[]) {...job, 'source': 'job'},
+    ],
+    partial: offers == null || jobs == null,
+  );
+}
+
 Future<void> applyForJob(
   BuildContext context,
   Api api,
@@ -76,10 +110,10 @@ class _JobApplicationSheetState extends State<_JobApplicationSheet> {
 
       final bytes = file['bytes'] as Uint8List;
       if (bytes.length < 5 ||
-          bytes.length > 5 * 1024 * 1024 ||
+          bytes.length > cvLimitBytes ||
           String.fromCharCodes(bytes.take(5)) != '%PDF-') {
         setState(() {
-          _error = 'Choose a valid PDF up to 5 MB.';
+          _error = 'Choose a valid PDF up to $cvLimitMb MB.';
         });
         return;
       }
@@ -137,7 +171,7 @@ class _JobApplicationSheetState extends State<_JobApplicationSheet> {
           403 => 'You are not allowed to apply to this offer.',
           404 => 'This offer is no longer available.',
           409 => 'You have already applied to this offer.',
-          413 => 'Choose a PDF smaller than 5 MB.',
+          413 => 'Choose a PDF up to $cvLimitMb MB.',
           _ => error.message,
         };
       });
@@ -340,7 +374,7 @@ class _JobApplicationSheetState extends State<_JobApplicationSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              'PDF only, up to 5 MB',
+              'PDF only, up to $cvLimitMb MB',
               style: TextStyle(color: muted, fontSize: 12),
             ),
           ],

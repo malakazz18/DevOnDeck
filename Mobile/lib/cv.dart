@@ -41,10 +41,10 @@ class _CvState extends State<CvScreen> {
         final file = await pickDocument('pdf');
         if (file == null || !mounted) return;
         final bytes = file['bytes'] as Uint8List;
-        if (bytes.length > 5 * 1024 * 1024 ||
+        if (bytes.length > cvLimitBytes ||
             bytes.length < 5 ||
             String.fromCharCodes(bytes.take(5)) != '%PDF-') {
-          throw const ApiError('Choose a valid PDF up to 5 MB.');
+          throw const ApiError('Choose a valid PDF up to $cvLimitMb MB.');
         }
         await widget.api.request(
           '/workspace/cv/file',
@@ -98,7 +98,7 @@ class _CvState extends State<CvScreen> {
             style: titleStyle.copyWith(fontSize: 20),
           ),
           const Text(
-            'PDF up to 5 MB. Review suggested profile updates after upload.',
+            'PDF up to $cvLimitMb MB. Review suggested profile updates after upload.',
           ),
           gap,
           Wrap(

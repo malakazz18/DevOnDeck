@@ -197,7 +197,7 @@ void main() {
   });
 
   // TEST 5 : Modifier le statut
-  testWidgets('Accept reject and set application as pending', (tester) async {
+  testWidgets('Rejection can be reversed but acceptance is final', (tester) async {
     final api = RecruiterTestApi();
 
     await tester.binding.setSurfaceSize(const Size(800, 1800));
@@ -211,17 +211,6 @@ void main() {
     );
 
     await tester.pumpAndSettle();
-
-    // Accepter
-    await tester.ensureVisible(find.text('Accept'));
-
-    await tester.tap(find.text('Accept'));
-
-    await tester.pumpAndSettle();
-
-    expect(api.applications.first['status'], 'ACCEPTED');
-
-    expect(find.text('Accepted'), findsOneWidget);
 
     // Refuser
     await tester.ensureVisible(find.text('Reject'));
@@ -244,6 +233,21 @@ void main() {
     expect(api.applications.first['status'], 'SENT');
 
     expect(find.text('Pending'), findsOneWidget);
+
+    // Accepter
+    await tester.ensureVisible(find.text('Accept'));
+
+    await tester.tap(find.text('Accept'));
+
+    await tester.pumpAndSettle();
+
+    expect(api.applications.first['status'], 'ACCEPTED');
+
+    expect(find.text('Accepted'), findsOneWidget);
+
+    expect(find.text('Accept'), findsNothing);
+    expect(find.text('Reject'), findsNothing);
+    expect(find.text('Set as pending'), findsNothing);
   });
 
   // TEST 6 : Télécharger le CV

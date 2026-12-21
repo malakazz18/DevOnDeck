@@ -5,6 +5,7 @@ import 'messages.dart';
 import 'profiles.dart';
 import 'workspace_header.dart';
 import 'recruiter.dart';
+import 'recruiter_applications.dart';
 
 /// Recruiter app: Home, Offers, Applications, Inbox, Profile
 /// (same sections as the website's organization workspace).
@@ -38,7 +39,7 @@ class _RecruiterHomeState extends State<RecruiterHome> {
             constraints: const BoxConstraints(maxWidth: 680),
             child: switch (page) {
               1 => OffersScreen(api),
-              2 => ApplicationsScreen(api, key: ValueKey(applicantsRevision)),
+              2 => RecruiterApplications(api: api, key: ValueKey(applicantsRevision)),
               3 => Messages(api, widget.user),
               4 => CompanyProfile(api),
               _ => RecruiterOverview(api, go, widget.user),
@@ -468,157 +469,6 @@ class _OfferFormState extends State<OfferForm> {
           child: Text(busy ? 'Saving…' : (widget.offer == null ? 'Publish offer' : 'Save changes')),
         ),
       ],
-    ),
-  );
-}
-
-// ---------- Applications received ----------
-class ApplicationsScreen extends StatelessWidget {
-  final Api api;
-  const ApplicationsScreen(this.api, {super.key});
-
-  @override
-  Widget build(BuildContext context) => Loaded<List<Json>>(
-    () => api.list('/recruiter/applications'),
-    (apps, refresh) => ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: pad,
-      children: [
-        heading('Applications'),
-        if (apps.isEmpty) const Text('No applications received yet.'),
-        for (final a in apps)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Material(
-              color: card,
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () async {
-                  await open(context, ApplicationDetails(api, a['id']));
-                  await refresh();
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: ink.withAlpha(45)),
-                  ),
-                  child: Row(
-                    children: [
-                      avatar([a['firstName'], a['lastName']].whereType<String>().join(' ')),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              [a['firstName'], a['lastName']].whereType<String>().join(' '),
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-                            ),
-                            Text('${str(a['jobTitle'])} · ${_day(a['appliedAt'])}',
-                                style: const TextStyle(color: muted)),
-                          ],
-                        ),
-                      ),
-                      _status(str(a['status'])),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-class ApplicationDetails extends StatefulWidget {
-  final Api api;
-  final dynamic id;
-  const ApplicationDetails(this.api, this.id, {super.key});
-  @override
-  State<ApplicationDetails> createState() => _ApplicationDetailsState();
-}
-
-class _ApplicationDetailsState extends State<ApplicationDetails> {
-  late Future<Json> future = load();
-  Future<Json> load() async => await widget.api.request('/recruiter/applications/${widget.id}') as Json;
-
-  Future<void> decide(String status) async {
-    try {
-      await widget.api.request('/recruiter/applications/${widget.id}/status', method: 'PATCH', data: {'status': status});
-      setState(() => future = load());
-      if (mounted) notice(context, status == 'ACCEPTED' ? 'Application accepted.' : 'Application rejected.');
-    } catch (e) {
-      if (mounted) notice(context, e);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Application')),
-    body: FutureBuilder<Json>(
-      future: future,
-      builder: (context, s) {
-        if (s.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-        if (s.hasError) return Center(child: Text('${s.error}'));
-        final d = s.data!;
-        final a = d['application'] as Json;
-        final cv = d['cv'] as Json?;
-        final name = [a['firstName'], a['lastName']].whereType<String>().join(' ');
-        return ListView(
-          padding: pad,
-          children: [
-            _box([
-              Row(children: [Expanded(child: Text(name, style: titleStyle.copyWith(fontSize: 24))), _status(str(a['status']))]),
-              const SizedBox(height: 4),
-              Text('${str(a['jobTitle'])} · ${_day(a['appliedAt'])}', style: const TextStyle(color: muted)),
-              const SizedBox(height: 14),
-              _small('Email'), Text(str(d['email']).isEmpty ? 'Not added' : str(d['email'])),
-              const SizedBox(height: 10),
-              _small('Phone'), Text(str(d['phone']).isEmpty ? 'Not added' : str(d['phone'])),
-            ]),
-            gap,
-            _box([
-              _small('Cover letter'),
-              const SizedBox(height: 6),
-              Text(str(d['coverLetter']).isEmpty ? 'No cover letter.' : str(d['coverLetter']), style: const TextStyle(height: 1.5)),
-            ]),
-            gap,
-            _box([
-              _small('CV'),
-              const SizedBox(height: 6),
-              if (cv == null)
-                const Text('No CV.')
-              else ...[
-                if (cv['hasDocument'] == true) Text('PDF: ${str(cv['filename'])}'),
-                if (str(cv['summary']).isNotEmpty) Text(str(cv['summary']), style: const TextStyle(height: 1.5)),
-                if (str(cv['skills']).isNotEmpty) ...[const SizedBox(height: 8), chips(words(str(cv['skills'])))],
-              ],
-            ]),
-            gap,
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      foregroundColor: ink,
-                      side: const BorderSide(color: ink),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    onPressed: () => decide('REJECTED'),
-                    child: const Text('Reject'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: FilledButton(onPressed: () => decide('ACCEPTED'), child: const Text('Accept'))),
-              ],
-            ),
-          ],
-        );
-      },
     ),
   );
 }

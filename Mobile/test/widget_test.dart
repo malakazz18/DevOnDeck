@@ -121,7 +121,7 @@ void main() {
     final api = SampleApi()
       ..applications = [
         {'id': 1, 'offerId': 10, 'status': 'SENT'},
-        {'id': 2, 'offerId': 11, 'status': 'SENT'},
+        {'id': 2, 'offerId': 11, 'status': 'ACCEPTED'},
       ];
     addTearDown(api.close);
     await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
@@ -135,6 +135,11 @@ void main() {
         find.descendant(of: tile, matching: find.text(value));
 
     expect(count('2'), findsOneWidget);
+    final accepted = find.ancestor(
+      of: find.text('Accepted'),
+      matching: find.byType(FractionallySizedBox),
+    );
+    expect(find.descendant(of: accepted, matching: find.text('1')), findsOneWidget);
     for (final empty in [true, false]) {
       api.applications = empty ? <Json>[] : null;
       await tester.tap(find.text('Profile'));

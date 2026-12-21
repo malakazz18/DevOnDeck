@@ -194,7 +194,8 @@ void main() {
   testWidgets('Workspace resumes the selected job application after sign-in', (
     tester,
   ) async {
-    final api = SampleApi();
+    final api = MatchApi();
+    api.cv['fields'] = <String, dynamic>{'skills': 'SQL'};
     addTearDown(api.close);
     var handled = false;
 
@@ -205,8 +206,9 @@ void main() {
           user: user,
           onSignOut: null,
           pendingApplication: {
+            'source': 'job',
             'id': 6,
-            'title': 'Platform engineer',
+            'title': 'Legacy platform engineer',
             'companyName': 'Example',
           },
           onPendingApplicationHandled: () => handled = true,
@@ -217,8 +219,12 @@ void main() {
 
     expect(handled, isTrue);
     expect(find.text('APPLICATION'), findsOneWidget);
-    expect(find.text('Platform engineer'), findsOneWidget);
+    expect(find.text('Legacy platform engineer'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Send my application'));
+    await tester.tap(find.text('Send my application'));
+    await tester.pumpAndSettle();
+    expect(api.submittedApplication, {'jobId': 6, 'coverLetter': ''});
   });
 
   testWidgets('Logo opens the main menu and returns to the signed-in profile', (
