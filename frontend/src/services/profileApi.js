@@ -1,5 +1,5 @@
 export const apiRoot = import.meta.env.VITE_API_ROOT ??
-  (import.meta.env.DEV ? "/api" : "http://localhost:8080/api");
+    (import.meta.env.DEV ? "/api" : "https://devondeck-7nnn.onrender.com/api");
 
 async function fetchSession(path, options) {
   let response;
