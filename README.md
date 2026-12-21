@@ -3,6 +3,8 @@
 DevOnDeck helps developers find jobs that fit their skills and helps recruiters find candidates. Developers can build a profile, import a CV, compare their skills with an offer and apply. Recruiters can review applications and message candidates directly.
 
 The React website and Flutter app use the same Spring Boot API and PostgreSQL database. A developer can apply on the website and see the updated application count in the mobile app after refreshing the dashboard.
+<img width="1800" height="1125" alt="image" src="https://github.com/user-attachments/assets/74007307-fd47-49a2-b0b8-7ea3654d5bef" />
+
 
 [Features](#features) · [Local setup](#local-setup) · [Try a complete workflow](#try-a-complete-workflow) · [Matching](#how-matching-works) · [API](#api-overview) · [Tests](#tests) · [Troubleshooting](#troubleshooting)
 
