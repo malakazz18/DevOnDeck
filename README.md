@@ -18,9 +18,6 @@ The React website and Flutter app use the same Spring Boot API and PostgreSQL da
 Developers and recruiters can submit complaints and receive in-app notifications. The **My applications** page on the web shows individual submissions. The mobile developer dashboard shows the total and accepted counts. Mobile administrators have access to complaint management.
 
 ## Architecture
-<img width="855" height="296" alt="image" src="https://github.com/user-attachments/assets/2065b113-f74b-4908-8919-6340da3ff51e" />
-
-
 | Branch | Directory | Contents |
 | --- | --- | --- |
 | [Dev-Web](https://github.com/nourbouzayeni/DevOnDeck/tree/Dev-Web) | [frontend/](frontend/) | React 19, React Router, Vite and CSS |
